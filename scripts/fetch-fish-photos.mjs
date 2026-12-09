@@ -54,9 +54,14 @@ async function json(url) {
   return null;
 }
 
-async function commonsFiles(latin) {
-  // 1) the species' Wikipedia lead image  2) files in the Commons category / search
+// Hand-picked files (chosen by looking at candidates) win over the automatic pick.
+let OVERRIDES = {};
+try { OVERRIDES = JSON.parse(await (await import("node:fs/promises")).readFile("scripts/photo-overrides.json", "utf8")); } catch {}
+
+async function commonsFiles(latin, id) {
+  // 0) a hand-picked file  1) the species' Wikipedia lead image  2) Commons search
   const out = [];
+  if (OVERRIDES[id]) return [OVERRIDES[id]];
   const sum = await json(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(latin)}`);
   const lead = sum?.originalimage?.source?.split("/").pop();
   if (lead) out.push(decodeURIComponent(lead));
@@ -93,18 +98,24 @@ let credits0 = {};
 try { credits0 = JSON.parse(await (await import("node:fs/promises")).readFile("src/data/photo-credits.json", "utf8")); } catch {}
 Object.assign(credits, credits0);
 for (const [id, latin] of Object.entries(SPECIES)) {
-  if (credits[id]) continue;
+  if (credits[id] && !(OVERRIDES[id] && credits[id].file !== OVERRIDES[id])) continue;
   let picked = null;
-  for (const f of await commonsFiles(latin)) {
+  for (const f of await commonsFiles(latin, id)) {
     picked = await info(f);
     if (picked) break;
   }
   if (!picked) {
-    console.log(`MISSING ${id} (${latin}) — candidates: ${(await commonsFiles(latin)).length}`);
+    console.log(`MISSING ${id} (${latin}) — candidates: ${(await commonsFiles(latin, id)).length}`);
     continue;
   }
-  const img = await fetch(picked.thumb, { headers: { "user-agent": UA } });
-  await writeFile(`public/fish/${id}.jpg`, Buffer.from(await img.arrayBuffer()));
+  try {
+    const img = await fetch(picked.thumb, { headers: { "user-agent": UA } });
+    if (!img.ok) throw new Error(String(img.status));
+    await writeFile(`public/fish/${id}.jpg`, Buffer.from(await img.arrayBuffer()));
+  } catch (err) {
+    console.log(`MISSING ${id}: image download failed (${err})`);
+    continue;
+  }
   credits[id] = { latin, ...picked };
   await writeFile("src/data/photo-credits.json", JSON.stringify(credits, null, 2) + "\n");
   console.log(`ok ${id}: ${picked.file} — ${picked.license} — ${picked.author}`);
