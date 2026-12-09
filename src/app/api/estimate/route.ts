@@ -13,8 +13,8 @@ const IDS = SPECIES.map((s) => s.id);
 const PT = { type: "object", properties: { x: { type: "number" }, y: { type: "number" } }, required: ["x", "y"], additionalProperties: false };
 const MARK = {
   type: "object",
-  properties: { x: { type: "number" }, y: { type: "number" }, cm: { type: "number" } },
-  required: ["x", "y", "cm"],
+  properties: { label: { type: "string" }, x: { type: "number" }, y: { type: "number" }, cm: { type: "number" } },
+  required: ["label", "x", "y", "cm"],
   additionalProperties: false,
 };
 const SCHEMA = {
@@ -25,11 +25,12 @@ const SCHEMA = {
     rulerVisible: { type: "boolean" },
     mark1: { anyOf: [MARK, { type: "null" }] },
     mark2: { anyOf: [MARK, { type: "null" }] },
+    markMid: { anyOf: [MARK, { type: "null" }] },
     snout: { anyOf: [PT, { type: "null" }] },
     tail: { anyOf: [PT, { type: "null" }] },
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
   },
-  required: ["speciesId", "speciesConfidence", "rulerVisible", "mark1", "mark2", "snout", "tail", "lengthCm"],
+  required: ["speciesId", "speciesConfidence", "rulerVisible", "mark1", "mark2", "markMid", "snout", "tail", "lengthCm"],
   additionalProperties: false,
 };
 
@@ -43,11 +44,12 @@ const prompt = (w: number, h: number) => `A recreational angler in Abu Dhabi pho
 ${LIST}
 
 2. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
-- mark1 and mark2: two graduation marks on the ruler or scale that you can read clearly, as far apart as possible, each with its value in centimetres (convert mm to cm). Put each point exactly on the mark's line, at the ruler's edge.
-  Use the centimetre scale, never inches. Long boards and tapes often print only the last digit (…8, 9, 0, 1, 2…): work out each mark's full value from the sequence and from where the board starts. A printed scale bar labelled with a length (for example "10 cm") counts as a scale: use its two ends.
+- mark1 and mark2: two numbered marks on the ruler or scale that you can read clearly, as far apart as possible. For each: label = the number printed at that mark exactly as you read it, cm = its value in centimetres (convert mm to cm; use the centimetre scale, never inches). Put each point exactly on the mark's line, at the ruler's edge.
+- markMid: a third numbered mark between mark1 and mark2, same fields. Read all three labels from left to right before answering: their values must rise or fall evenly along the ruler.
+  A printed scale bar labelled with a length (for example "10 cm") counts as a scale: use its two ends as mark1 and mark2 and set markMid to null.
 - snout: the tip of the fish's snout or mouth.
 - tail: the tip of the tail fin, the point furthest from the snout.
-If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2 to null. If the fish's ends are not visible, set snout and tail to null.
+If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2, markMid to null. If the fish's ends are not visible, set snout and tail to null.
 
 3. lengthCm: your own estimate of the fish's total length in cm from the scale, or null if there is no scale. Never guess a length without a scale.`;
 
@@ -108,6 +110,15 @@ export async function POST(req: Request) {
     const snout = rel(out.snout);
     const tail = rel(out.tail);
     const rulerCm = out.mark1 && out.mark2 ? Math.abs(out.mark2.cm - out.mark1.cm) : 0;
+    // Third mark: its position along mark1→mark2 must match its value. A misread label breaks this.
+    const m = rel(out.markMid);
+    let ruleOk = true;
+    if (a && b && m && out.mark1 && out.mark2 && out.markMid && out.mark2.cm !== out.mark1.cm) {
+      const dx = (b.x - a.x) * w, dy = (b.y - a.y) * h;
+      const t = (((m.x - a.x) * w) * dx + ((m.y - a.y) * h) * dy) / (dx * dx + dy * dy);
+      const want = (out.markMid.cm - out.mark1.cm) / (out.mark2.cm - out.mark1.cm);
+      ruleOk = Math.abs(t - want) < 0.08;
+    }
 
     // measurement maths: fish length in pixels ÷ pixels per cm (using real pixel distances)
     const px = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot((p.x - q.x) * w, (p.y - q.y) * h);
@@ -131,6 +142,7 @@ export async function POST(req: Request) {
     const unsure =
       lengthCm === null ||
       lengthCm < 8 ||
+      !ruleOk ||
       (method === "points" && (own === null || Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2));
 
     return NextResponse.json({
@@ -142,6 +154,8 @@ export async function POST(req: Request) {
       lengthCm,
       method,
       modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,
+      ruleOk,
+      labels: [out.mark1?.label, out.markMid?.label, out.mark2?.label],
       points: method === "points" ? { a, b, snout, tail, rulerCm } : null,
     });
   } catch {
