@@ -21,6 +21,7 @@ export default function CheckPage() {
   const photo = getPhoto();
   const [step, setStep] = useState<Step>(photo ? "estimating" : "start");
   const [species, setSpecies] = useState<Species | null>(null);
+  const [cands, setCands] = useState<Species[]>([]); // AI's likely fish when it isn't sure
   const [length, setLength] = useState("");
   const [noRuler, setNoRuler] = useState(false); // the AI looked and found no readable ruler
   const [askLength, setAskLength] = useState(false); // no length yet, for any reason
@@ -38,6 +39,7 @@ export default function CheckPage() {
     setLastPhoto(photo);
     setStep(photo ? "estimating" : "start");
     setSpecies(null);
+    setCands([]);
     setLength("");
     setNoRuler(false);
     setAskLength(false);
@@ -54,6 +56,11 @@ export default function CheckPage() {
       if (!live) return;
       const s = g?.speciesId ? findSpecies(g.speciesId) ?? null : null;
       setSpecies(s);
+      setCands(
+        (g?.candidates ?? [])
+          .map((id) => findSpecies(id))
+          .filter((x): x is Species => Boolean(x)),
+      );
       if (g?.lengthCm != null) setLength(String(g.lengthCm));
       if (g?.points) {
         const { a, b, snout, tail, rulerCm: cm } = g.points;
@@ -310,10 +317,23 @@ export default function CheckPage() {
           <span className="flex-1 text-xl font-bold">{name(species)}</span>
           <span className="px-2 font-medium text-sea">{t.change}</span>
         </button>
-      ) : (
-        <button onClick={() => setStep("fish")} className="h-16 w-full rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea">
-          {t.whichFish}
-        </button>
+      ) : cands.length > 0 ? (
+        <div>
+          <p className="text-ink-soft">{t.oneOfThese}</p>
+          <ul className="mt-2 divide-y divide-line">
+            {cands.map((c) => (
+              <li key={c.id}>
+                <button onClick={() => setSpecies(c)} className="flex w-full items-center gap-3 py-2 text-start">
+                  <FishPhoto id={c.id} alt={name(c)} className="h-14 w-20 rounded-xl" />
+                  <span className="flex-1 text-lg font-bold">{name(c)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button onClick={() => setStep("fish")} className="mt-2 h-12 w-full rounded-2xl border-2 border-sea bg-white font-bold text-sea">
+            {t.somethingElse}
+          </button>
+        </div>
       )}
 
       <div className="border-y border-line py-4">

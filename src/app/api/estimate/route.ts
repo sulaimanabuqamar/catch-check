@@ -30,6 +30,7 @@ const MARK = {
 const SCHEMA = {
   type: "object",
   properties: {
+    candidates: { type: "array", items: { type: "string", enum: IDS } },
     speciesId: { anyOf: [{ type: "string", enum: IDS }, { type: "null" }] },
     speciesConfidence: { type: "string", enum: ["high", "medium", "low"] },
     rulerVisible: { type: "boolean" },
@@ -42,6 +43,7 @@ const SCHEMA = {
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
   },
   required: [
+    "candidates",
     "speciesId",
     "speciesConfidence",
     "rulerVisible",
@@ -66,7 +68,7 @@ const prompt = (
   h: number,
 ) => `A recreational angler in Abu Dhabi photographed a fish, usually next to a ruler, tape measure or measuring board. The image is ${w}×${h} pixels.
 
-1. Species: pick the matching id from this list, or null if it is none of them or you are not reasonably sure.
+1. Species. candidates: up to 3 ids from this list that the fish could be, most likely first (empty if none fit). speciesId: the matching id, or null if it is none of them or you are not reasonably sure.
 ${LIST}
 
 2. rulerNumbers: every number printed along the ruler or scale, from left to right, exactly as printed (an empty list if there is none). Look closely: a tick line can run through a two-digit number.
@@ -213,9 +215,18 @@ function measure(out: any, w: number, h: number) {
       own !== null &&
       Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2);
 
+  const candidates: string[] = [
+    ...new Set<string>(
+      (out.candidates ?? []).filter(
+        (c: string) => IDS.includes(c) && c !== speciesId,
+      ),
+    ),
+  ].slice(0, 3);
+
   return {
     unsure,
     speciesId,
+    candidates,
     speciesConfidence: out.speciesConfidence,
     rulerVisible: Boolean(out.rulerVisible),
     lengthCm,

@@ -5,6 +5,7 @@ import { claudeSize } from "./resize";
 type Pt = { x: number; y: number }; // fractions of the photo's width / height
 export type Guess = {
   speciesId: string | null;
+  candidates: string[]; // other fish it could be, most likely first
   confident: boolean;
   lengthCm: number | null;
   unsure: boolean;
@@ -21,7 +22,11 @@ async function toJpeg(url: string) {
   c.width = w;
   c.height = h;
   c.getContext("2d")!.drawImage(img, 0, 0, w, h);
-  return { image: c.toDataURL("image/jpeg", 0.88).split(",")[1], width: w, height: h };
+  return {
+    image: c.toDataURL("image/jpeg", 0.88).split(",")[1],
+    width: w,
+    height: h,
+  };
 }
 
 /** Returns null when the guess isn't available (no key, offline, error) — the app then asks the angler. */
@@ -37,6 +42,7 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
     if (!d.ok) return null;
     return {
       speciesId: d.speciesId,
+      candidates: Array.isArray(d.candidates) ? d.candidates : [],
       confident: d.speciesConfidence !== "low",
       lengthCm: d.lengthCm,
       unsure: Boolean(d.unsure),
