@@ -31,12 +31,12 @@ export default function TripsPage() {
         const total = Object.values(counts).reduce((a, b) => a + b, 0);
         const isToday = date === today;
         return (
-          <section key={date} className="overflow-hidden rounded-3xl bg-white">
-            <header className={`flex items-baseline justify-between px-5 py-4 ${isToday ? "bg-ink text-white" : ""}`}>
+          <section key={date} className="border-t-2 border-line pt-4">
+            <header className="flex items-baseline justify-between">
               <h2 className="text-lg font-bold">{isToday ? t.today : formatDate(date, lang)}</h2>
-              <span className={isToday ? "text-sand" : "text-ink-soft"}>{t.fishKept(total)}</span>
+              <span className="text-ink-soft">{t.fishKept(total)}</span>
             </header>
-            <ul className="divide-y divide-line px-5">
+            <ul className="divide-y divide-line">
               {Object.entries(counts).map(([id, n]) => {
                 const s = findSpecies(id);
                 if (!s) return null;
@@ -54,7 +54,7 @@ export default function TripsPage() {
                 );
               })}
             </ul>
-            <div className="px-5 pb-5 pt-2">
+            <div className="pb-2 pt-2">
               <button
                 onClick={() =>
                   navigator.clipboard
@@ -62,7 +62,7 @@ export default function TripsPage() {
                     .then(() => setCopied(date))
                     .catch(() => {})
                 }
-                className="h-12 w-full rounded-2xl border-2 border-line font-medium"
+                className="h-12 w-full rounded-2xl border-2 border-line bg-white font-medium"
               >
                 {copied === date ? t.copied : t.copyReport}
               </button>

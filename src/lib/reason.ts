@@ -2,6 +2,14 @@ import type { Dict } from "./i18n";
 import type { Species } from "@/data/species";
 import type { VerdictType } from "./verdict";
 
+export const VERDICT_TEXT: Record<VerdictType, string> = {
+  KEEP: "text-keep",
+  RELEASE: "text-release",
+  CLOSED: "text-limit",
+  PROTECTED: "text-protected",
+  LIMIT: "text-limit",
+};
+
 export const VERDICT_BG: Record<VerdictType, string> = {
   KEEP: "bg-keep",
   RELEASE: "bg-release",

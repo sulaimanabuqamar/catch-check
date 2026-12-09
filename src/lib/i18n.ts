@@ -17,6 +17,7 @@ const en = {
 
   today: "Today",
   kept: "kept",
+  keptToday: "kept today",
   of: "/",
   checkAFish: "Check a fish",
   recent: "Recent checks",
@@ -54,7 +55,6 @@ const en = {
   reasonOk: "Legal size",
   reasonNoRule: "No size or daily limit",
   measuring: "Measuring your fish…",
-  ourGuess: "Our guess",
   change: "Change",
   noRuler: "No ruler found. Type the length.",
   measureByTap: "Measure by tapping",
@@ -103,6 +103,7 @@ const ar: Dict = {
 
   today: "اليوم",
   kept: "محتفظ بها",
+  keptToday: "محتفظ بها اليوم",
   of: "من",
   checkAFish: "افحص سمكة",
   recent: "آخر الفحوص",
@@ -140,7 +141,6 @@ const ar: Dict = {
   reasonOk: "حجم قانوني",
   reasonNoRule: "لا حد للحجم أو العدد",
   measuring: "جارٍ قياس السمكة…",
-  ourGuess: "تخميننا",
   change: "تغيير",
   noRuler: "لم نجد مسطرة. اكتب الطول.",
   measureByTap: "قِس باللمس",

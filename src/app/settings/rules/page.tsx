@@ -84,7 +84,7 @@ export default function RulesPage() {
         {x.back}
       </Link>
       <h1 className="text-2xl font-bold">{x.title}</h1>
-      <p className="rounded-2xl bg-sand-soft p-4">{x.legal} {x.checked}</p>
+      <p className="text-ink-soft">{x.legal} {x.checked}</p>
 
       <section>
         <h2 className="mb-2 text-lg font-bold">{x.privacy}</h2>
@@ -98,7 +98,7 @@ export default function RulesPage() {
       <section>
         <h2 className="mb-2 text-lg font-bold">{x.rules}</h2>
         <p className="mb-3 text-sm text-ink-soft">{x.dash}</p>
-        <div className="overflow-x-auto rounded-2xl bg-white">
+        <div className="overflow-x-auto">
           <table className="w-full text-start text-sm">
             <thead className="bg-foam">
               <tr>

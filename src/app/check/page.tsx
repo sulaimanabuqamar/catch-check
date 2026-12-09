@@ -21,7 +21,6 @@ export default function CheckPage() {
   const photo = getPhoto();
   const [step, setStep] = useState<Step>(photo ? "estimating" : "start");
   const [species, setSpecies] = useState<Species | null>(null);
-  const [guessed, setGuessed] = useState(false); // species came from the AI
   const [length, setLength] = useState("");
   const [noRuler, setNoRuler] = useState(false); // the AI looked and found no readable ruler
   const [askLength, setAskLength] = useState(false); // no length yet, for any reason
@@ -38,7 +37,6 @@ export default function CheckPage() {
     setLastPhoto(photo);
     setStep(photo ? "estimating" : "start");
     setSpecies(null);
-    setGuessed(false);
     setLength("");
     setNoRuler(false);
     setAskLength(false);
@@ -55,7 +53,6 @@ export default function CheckPage() {
       if (!live) return;
       const s = g?.speciesId ? findSpecies(g.speciesId) ?? null : null;
       setSpecies(s);
-      setGuessed(Boolean(s));
       if (g?.lengthCm != null) setLength(String(g.lengthCm));
       setNoRuler(Boolean(g) && g!.lengthCm == null);
       setAskLength(!g || g.lengthCm == null);
@@ -142,13 +139,12 @@ export default function CheckPage() {
               <button
                 onClick={() => {
                   setSpecies(s);
-                  setGuessed(false);
                   setStep("review");
                 }}
-                className="block w-full overflow-hidden rounded-2xl bg-white text-start"
+                className="block w-full text-start"
               >
-                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full" />
-                <p className="p-3 font-bold">{name(s)}</p>
+                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full rounded-2xl" />
+                <p className="pt-2 font-bold">{name(s)}</p>
               </button>
             </li>
           ))}
@@ -263,10 +259,10 @@ export default function CheckPage() {
           </div>
         ) : answered ? (
           <button onClick={finish} className="h-16 w-full rounded-2xl bg-ink text-lg font-bold text-white">
-            {t.thanks}
+            {t.done}
           </button>
         ) : (
-          <div className="rounded-3xl bg-white p-5">
+          <div>
             <p className="text-center text-xl font-bold">{t.wouldYou}</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[true, false].map((yes) => (
@@ -276,7 +272,7 @@ export default function CheckPage() {
                     sendEvent({ kind: "answer", speciesId: species.id, verdict: v, wouldHaveKept: yes });
                     setAnswered(true);
                   }}
-                  className="h-14 rounded-2xl border-2 border-line text-lg font-bold"
+                  className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-bold"
                 >
                   {yes ? t.yes : t.no}
                 </button>
@@ -299,12 +295,9 @@ export default function CheckPage() {
       )}
 
       {species ? (
-        <button onClick={() => setStep("fish")} className="flex w-full items-center gap-3 rounded-2xl bg-white p-2 text-start">
+        <button onClick={() => setStep("fish")} className="flex w-full items-center gap-3 text-start">
           <FishPhoto id={species.id} alt={name(species)} className="h-16 w-24 rounded-xl" />
-          <span className="flex-1">
-            {guessed && <span className="block text-sm text-ink-soft">{t.ourGuess}</span>}
-            <span className="text-xl font-bold">{name(species)}</span>
-          </span>
+          <span className="flex-1 text-xl font-bold">{name(species)}</span>
           <span className="px-2 font-medium text-sea">{t.change}</span>
         </button>
       ) : (
@@ -313,10 +306,10 @@ export default function CheckPage() {
         </button>
       )}
 
-      <div className="rounded-2xl bg-white p-4">
+      <div className="border-y border-line py-4">
         <p className="text-ink-soft">{noRuler ? t.noRuler : askLength ? t.typeLength : t.length}</p>
         <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
-          <button onClick={() => nudge(-0.5)} aria-label="−0.5" className="h-14 w-14 rounded-full bg-foam text-3xl font-bold">
+          <button onClick={() => nudge(-0.5)} aria-label="−0.5" className="h-14 w-14 rounded-full bg-white text-3xl font-bold">
             −
           </button>
           <div className="flex items-baseline gap-2">
@@ -330,7 +323,7 @@ export default function CheckPage() {
             />
             <span className="text-2xl">{t.cm}</span>
           </div>
-          <button onClick={() => nudge(0.5)} aria-label="+0.5" className="h-14 w-14 rounded-full bg-foam text-3xl font-bold">
+          <button onClick={() => nudge(0.5)} aria-label="+0.5" className="h-14 w-14 rounded-full bg-white text-3xl font-bold">
             +
           </button>
         </div>

@@ -29,9 +29,9 @@ export default function FishPage() {
           const st = fishStatus(s);
           return (
             <li key={s.id}>
-              <button onClick={() => setOpen(s)} className="block w-full overflow-hidden rounded-2xl bg-white text-start">
-                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full" />
-                <div className="p-3">
+              <button onClick={() => setOpen(s)} className="block w-full text-start">
+                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full rounded-2xl" />
+                <div className="pt-2">
                   <p className="font-bold leading-tight">{name(s)}</p>
                   <p className="mt-1 text-sm text-ink-soft">
                     {st === "protected" ? (
@@ -68,11 +68,11 @@ export default function FishPage() {
               <p className="rounded-2xl bg-protected p-4 text-lg font-bold text-white">{t.protectedLabel}</p>
             ) : (
               <dl className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-foam p-4">
+                <div>
                   <dt className="text-sm text-ink-soft">{t.minSize}</dt>
                   <dd className="text-2xl font-bold">{s.minCm !== null ? `${s.minCm} ${t.cm}` : t.noLimit}</dd>
                 </div>
-                <div className="rounded-2xl bg-foam p-4">
+                <div>
                   <dt className="text-sm text-ink-soft">{t.perDay}</dt>
                   <dd className="text-2xl font-bold">{s.perPerson ?? t.noLimit}</dd>
                 </div>

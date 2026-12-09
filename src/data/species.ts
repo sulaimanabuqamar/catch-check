@@ -149,7 +149,3 @@ export const PROHIBITED_OTHER = [
 export function findSpecies(id: string): Species | undefined {
   return SPECIES.find((s) => s.id === id);
 }
-
-export function displayName(s: Species): string {
-  return s.en ? `${s.local} · ${s.en}` : s.local;
-}

@@ -10,7 +10,7 @@ export default function FishPhoto({ id, className, alt }: { id: string; classNam
   const [broken, setBroken] = useState(false);
   if (!HAS[id] || broken) {
     return (
-      <div className={`flex items-center justify-center bg-sand-soft text-sand ${className ?? ""}`} role="img" aria-label={alt}>
+      <div className={`flex items-center justify-center bg-line/60 text-ink-soft/25 ${className ?? ""}`} role="img" aria-label={alt}>
         <svg viewBox="0 0 64 32" className="w-1/2" fill="currentColor" aria-hidden>
           <path d="M2 16C10 4 30 2 44 11l14-8v26l-14-8C30 30 10 28 2 16Z" />
         </svg>

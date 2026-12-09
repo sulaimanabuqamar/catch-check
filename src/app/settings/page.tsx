@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { getConsent, isDemo, setConsent, setDemo, setLang, clearData } from "@/lib/store";
 import { useLang } from "@/components/useLang";
-import { ChevronIcon } from "@/components/icons";
 
 function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -21,14 +20,14 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) =
 
 export default function SettingsPage() {
   const { t, lang } = useLang();
-  const row = "flex min-h-16 items-center justify-between gap-4 px-5 py-3";
+  const row = "flex min-h-16 items-center justify-between gap-4 py-3";
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-bold">{t.settings}</h1>
 
-      <section className="rounded-3xl bg-white p-5">
+      <section>
         <p className="mb-3 font-medium">{t.language}</p>
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-foam p-1">
+        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-line/60 p-1">
           {(["en", "ar"] as const).map((l) => (
             <button
               key={l}
@@ -42,7 +41,7 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="divide-y divide-line rounded-3xl bg-white">
+      <section className="divide-y divide-line border-y border-line">
         <div className={row}>
           <div>
             <p className="font-medium">{t.demoMode}</p>
@@ -55,8 +54,7 @@ export default function SettingsPage() {
           <Toggle on={getConsent() === true} onChange={setConsent} label={t.saveTrips} />
         </div>
         <Link href="/settings/rules" className={row}>
-          <span className="font-medium">{t.rulesPrivacy}</span>
-          <ChevronIcon />
+          <span className="font-medium text-sea underline">{t.rulesPrivacy}</span>
         </Link>
       </section>
 
