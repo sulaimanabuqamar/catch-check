@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Catch Check · فحص الصيد
 
-## Getting Started
+**Tatweer Hackathon Edition 2 (Al Dhafra) — Track 1: Environment.** Built by Sulaiman AbuQamar.
 
-First, run the development server:
+An angler photographs a fish next to a ruler (or types its length). Catch Check says whether it may be kept under Abu Dhabi's recreational fishing rules — **KEEP / RELEASE (undersize) / PROTECTED / LIMIT REACHED** — and shows the rule and its source on every verdict. It keeps a trip log against the daily limits and drafts a post-trip catch summary.
+
+- **What we protect:** Abu Dhabi's fish stocks, including Al Dhafra's coast.
+- **What threatens them:** keeping undersized, protected or over-limit fish.
+- **Evidence it reduces harm:** after every release verdict the app asks, anonymously, *"Would you have kept this fish?"*. Each "yes" is a fish the app returned to the sea.
+
+## Status
+
+| Part | State |
+|---|---|
+| Check screen (species, length, verdict with sources) | Working |
+| Measure on photo (tap ruler marks, nose, tail) — photo never leaves the phone | Working |
+| Trip log vs daily limit | Working (on-device) |
+| Catch report draft | Working — **not** EAD's official form |
+| Anonymous proof counter | API built; storage not connected yet |
+| Species suggestion from the photo | Not built |
+| Protected-waters warnings | Coming — not shown until an official source is found |
+| Offline use | Service worker caches the app and the rules table |
+
+## Rules sources (all opened 2026-12-09)
+
+1. EAD, *2023 Recreational Fishing* factsheet (Decision No. 4 of 2023) — daily limits for 24 species, prohibited species, protected-area ban. https://www.ead.gov.ae/-/media/Project/EAD/EAD/Documents/KnowledgeHub/Resources-and-Materials/EN-Recreational-Fishing-Factsheet-2023.pdf
+2. MOCCAE, *Minimum lengths of fish allowed to catch and market, according to Ministerial Decree No. 580 for the year 2015* (poster). https://moccae.gov.ae/assets/c31a563b/fish_lengths_poster.pdf.aspx
+3. Abu Dhabi Media Office, 27 Apr 2026 — Ministerial Decisions No. 74 and 75 of 2026 (breeding-season rule cancelled; Badah allowed for the rest of 2026 only). https://www.mediaoffice.abudhabi/en/environment/under-directives-of-hamdan-bin-zayed-environment-agency-abu-dhabi-implements-ministerial-decisions-reshaping-emirates-fishing-regulations-for-2026/
+4. Abu Dhabi Media Office, 13 Jun 2023 — EAD Decision No. 4 of 2023 (catch report after each trip). https://www.mediaoffice.abudhabi/en/environment/environment-agency-abu-dhabi-issues-decision-to-regulate-recreational-fishing-and-fishing-competitions-in-the-emirate/
+5. u.ae, *Regulating fishing practices* — lists Ministerial Decree No. 135 of 2017 (Badah ban in Abu Dhabi). https://u.ae/en/information-and-services/environment-and-energy/animal-welfare/regulating-fishing-practices
+6. Al Ittihad, 1 Aug 2025 — Arabic names of the 24 limited species. (URL in `src/data/sources.ts`)
+
+Where the sources leave a gap, the app says so instead of guessing. Rows whose Arabic–English name match is our own reading are marked **"Unverified — check EAD"**.
+
+## Privacy
+
+No names, phone numbers, locations or photos are stored. Photos are drawn on the phone and never uploaded. The trip log stays on the phone. With consent, the counter receives only: species, verdict, yes/no, and the day.
+
+## AI tools used
+
+- **Claude** (Anthropic) — research of the rules sources and planning.
+- **Claude Code** (Anthropic) — writing the code in this repository.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+*Catch Check is guidance, not legal advice. EAD's current rules always win.*
