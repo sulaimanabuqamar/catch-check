@@ -4,7 +4,15 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { findSpecies, SPECIES, Species } from "@/data/species";
 import { check, type VerdictType } from "@/lib/verdict";
-import { getPhoto, keptToday, markKept, saveCheck, sendEvent, setPhoto, type CheckRecord } from "@/lib/store";
+import {
+  getPhoto,
+  keptToday,
+  markKept,
+  saveCheck,
+  sendEvent,
+  setPhoto,
+  type CheckRecord,
+} from "@/lib/store";
 import { estimate } from "@/lib/estimate";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
 import { useLang } from "@/components/useLang";
@@ -30,7 +38,11 @@ export default function CheckPage() {
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
   const [aspect, setAspect] = useState(1);
-  const [result, setResult] = useState<{ rec: CheckRecord; v: VerdictType; before: number } | null>(null);
+  const [result, setResult] = useState<{
+    rec: CheckRecord;
+    v: VerdictType;
+    before: number;
+  } | null>(null);
   const [answered, setAnswered] = useState(false);
 
   // a new photo (from the camera button) restarts the flow
@@ -54,7 +66,7 @@ export default function CheckPage() {
     let live = true;
     estimate(photo).then((g) => {
       if (!live) return;
-      const s = g?.speciesId ? findSpecies(g.speciesId) ?? null : null;
+      const s = g?.speciesId ? (findSpecies(g.speciesId) ?? null) : null;
       setSpecies(s);
       setCands(
         (g?.candidates ?? [])
@@ -79,13 +91,19 @@ export default function CheckPage() {
 
   const list = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return k ? SPECIES.filter((s) => [s.local, s.ar, s.en ?? ""].some((n) => n.toLowerCase().includes(k))) : SPECIES;
+    return k
+      ? SPECIES.filter((s) =>
+          [s.local, s.ar, s.en ?? ""].some((n) => n.toLowerCase().includes(k)),
+        )
+      : SPECIES;
   }, [q]);
 
   const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, (a.y - b.y) * aspect);
   const measured =
     pts.length === 4 && dist(pts[0], pts[1]) > 0
-      ? Math.round((dist(pts[2], pts[3]) / dist(pts[0], pts[1])) * rulerCm * 2) / 2
+      ? Math.round(
+          (dist(pts[2], pts[3]) / dist(pts[0], pts[1])) * rulerCm * 2,
+        ) / 2
       : null;
 
   function finish() {
@@ -96,7 +114,11 @@ export default function CheckPage() {
   function runCheck(s: Species) {
     const cm = length.trim() === "" ? null : Number(length);
     const before = keptToday(s.id);
-    const v = check(s, cm !== null && !Number.isNaN(cm) ? cm : null, before).type;
+    const v = check(
+      s,
+      cm !== null && !Number.isNaN(cm) ? cm : null,
+      before,
+    ).type;
     const rec = saveCheck({ speciesId: s.id, lengthCm: cm, verdict: v });
     sendEvent({ kind: "check", speciesId: s.id, verdict: v });
     setResult({ rec, v, before });
@@ -113,11 +135,17 @@ export default function CheckPage() {
   if (step === "start") {
     return (
       <div className="flex min-h-[70dvh] flex-col justify-center gap-4">
-        <CameraInput ariaLabel={t.takePhoto} className="flex h-40 flex-col items-center justify-center gap-2 rounded-3xl bg-sea text-xl font-medium text-white">
+        <CameraInput
+          ariaLabel={t.takePhoto}
+          className="flex h-40 flex-col items-center justify-center gap-2 rounded-3xl bg-sea text-xl font-medium text-white"
+        >
           <CameraIcon />
           {t.takePhoto}
         </CameraInput>
-        <button onClick={() => setStep("review")} className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium">
+        <button
+          onClick={() => setStep("review")}
+          className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium"
+        >
           {t.typeLength}
         </button>
       </div>
@@ -130,7 +158,11 @@ export default function CheckPage() {
       <div className="space-y-5">
         <div className="relative overflow-hidden rounded-3xl bg-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt="" className="aspect-[4/3] w-full object-cover opacity-80" />
+          <img
+            src={photo}
+            alt=""
+            className="aspect-[4/3] w-full object-cover opacity-80"
+          />
           <div className="absolute inset-x-0 bottom-0 h-2 overflow-hidden bg-ink/40">
             <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-sand" />
           </div>
@@ -147,7 +179,12 @@ export default function CheckPage() {
     return (
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">{t.whichFish}</h1>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchFish} className="h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={t.searchFish}
+          className="h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg"
+        />
         <ul className="grid grid-cols-2 gap-3">
           {list.map((s) => (
             <li key={s.id}>
@@ -158,7 +195,11 @@ export default function CheckPage() {
                 }}
                 className="block w-full text-start"
               >
-                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full rounded-2xl" />
+                <FishPhoto
+                  id={s.id}
+                  alt={name(s)}
+                  className="aspect-[4/3] w-full rounded-2xl"
+                />
                 <p className="pt-2 font-bold">{name(s)}</p>
               </button>
             </li>
@@ -182,11 +223,22 @@ export default function CheckPage() {
             src={photo}
             alt=""
             className="w-full select-none"
-            onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
+            onLoad={(e) =>
+              setAspect(
+                e.currentTarget.naturalHeight / e.currentTarget.naturalWidth ||
+                  1,
+              )
+            }
             onClick={(e) => {
               if (pts.length >= 4) return;
               const r = e.currentTarget.getBoundingClientRect();
-              setPts([...pts, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }]);
+              setPts([
+                ...pts,
+                {
+                  x: (e.clientX - r.left) / r.width,
+                  y: (e.clientY - r.top) / r.height,
+                },
+              ]);
             }}
           />
           <Marks pts={pts} />
@@ -205,7 +257,11 @@ export default function CheckPage() {
           </div>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <button onClick={() => setPts(pts.slice(0, -1))} disabled={!pts.length} className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium disabled:opacity-40">
+          <button
+            onClick={() => setPts(pts.slice(0, -1))}
+            disabled={!pts.length}
+            className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium disabled:opacity-40"
+          >
             {t.undo}
           </button>
           <button
@@ -233,12 +289,24 @@ export default function CheckPage() {
         <div className="relative overflow-hidden rounded-3xl">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={name(species)} className="aspect-[4/3] w-full object-cover" />
+            <img
+              src={photo}
+              alt={name(species)}
+              className="aspect-[4/3] w-full object-cover"
+            />
           ) : (
-            <FishPhoto id={species.id} alt={name(species)} className="aspect-[4/3] w-full" />
+            <FishPhoto
+              id={species.id}
+              alt={name(species)}
+              className="aspect-[4/3] w-full"
+            />
           )}
-          <div className={`stamp absolute inset-x-0 bottom-0 px-5 py-4 text-white ${VERDICT_BG[v]}`}>
-            <p className="text-[clamp(2.4rem,13vw,3.6rem)] font-bold leading-none">{t[v]}</p>
+          <div
+            className={`stamp absolute inset-x-0 bottom-0 px-5 py-4 text-white ${VERDICT_BG[v]}`}
+          >
+            <p className="text-[clamp(2.4rem,13vw,3.6rem)] font-bold leading-none">
+              {t[v]}
+            </p>
             <p className="mt-2 text-lg">{shortReason(t, species, v, before)}</p>
           </div>
         </div>
@@ -262,12 +330,18 @@ export default function CheckPage() {
             >
               {t.keepIt}
             </button>
-            <button onClick={finish} className="h-16 rounded-2xl border-2 border-line bg-white text-lg font-medium">
+            <button
+              onClick={finish}
+              className="h-16 rounded-2xl border-2 border-line bg-white text-lg font-medium"
+            >
               {t.releaseIt}
             </button>
           </div>
         ) : answered ? (
-          <button onClick={finish} className="h-16 w-full rounded-2xl bg-ink text-lg font-bold text-white">
+          <button
+            onClick={finish}
+            className="h-16 w-full rounded-2xl bg-ink text-lg font-bold text-white"
+          >
             {t.done}
           </button>
         ) : (
@@ -278,7 +352,12 @@ export default function CheckPage() {
                 <button
                   key={String(yes)}
                   onClick={() => {
-                    sendEvent({ kind: "answer", speciesId: species.id, verdict: v, wouldHaveKept: yes });
+                    sendEvent({
+                      kind: "answer",
+                      speciesId: species.id,
+                      verdict: v,
+                      wouldHaveKept: yes,
+                    });
                     setAnswered(true);
                   }}
                   className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-bold"
@@ -294,7 +373,10 @@ export default function CheckPage() {
   }
 
   // ---------- review: the guess, editable
-  const needsLength = species !== null && species.minCm !== null && !species.protected?.some((p) => !p.from);
+  const needsLength =
+    species !== null &&
+    species.minCm !== null &&
+    !species.protected?.some((p) => !p.from);
   const canCheck = species !== null && (!needsLength || length.trim() !== "");
   return (
     <div className="space-y-5">
@@ -305,15 +387,27 @@ export default function CheckPage() {
             src={photo}
             alt=""
             className="w-full"
-            onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
+            onLoad={(e) =>
+              setAspect(
+                e.currentTarget.naturalHeight / e.currentTarget.naturalWidth ||
+                  1,
+              )
+            }
           />
           {pts.length === 4 && <Marks pts={pts} />}
         </div>
       )}
 
       {species ? (
-        <button onClick={() => setStep("fish")} className="flex w-full items-center gap-3 text-start">
-          <FishPhoto id={species.id} alt={name(species)} className="h-16 w-24 rounded-xl" />
+        <button
+          onClick={() => setStep("fish")}
+          className="flex w-full items-center gap-3 text-start"
+        >
+          <FishPhoto
+            id={species.id}
+            alt={name(species)}
+            className="h-16 w-24 rounded-xl"
+          />
           <span className="flex-1 text-xl font-bold">{name(species)}</span>
           <span className="px-2 font-medium text-sea">{t.change}</span>
         </button>
@@ -323,25 +417,52 @@ export default function CheckPage() {
           <ul className="mt-2 divide-y divide-line">
             {cands.map((c) => (
               <li key={c.id}>
-                <button onClick={() => setSpecies(c)} className="flex w-full items-center gap-3 py-2 text-start">
-                  <FishPhoto id={c.id} alt={name(c)} className="h-14 w-20 rounded-xl" />
+                <button
+                  onClick={() => setSpecies(c)}
+                  className="flex w-full items-center gap-3 py-2 text-start"
+                >
+                  <FishPhoto
+                    id={c.id}
+                    alt={name(c)}
+                    className="h-14 w-20 rounded-xl"
+                  />
                   <span className="flex-1 text-lg font-bold">{name(c)}</span>
                 </button>
               </li>
             ))}
           </ul>
-          <button onClick={() => setStep("fish")} className="mt-2 h-12 w-full rounded-2xl border-2 border-sea bg-white font-bold text-sea">
+          <button
+            onClick={() => setStep("fish")}
+            className="mt-2 h-12 w-full rounded-2xl border-2 border-sea bg-white font-bold text-sea"
+          >
             {t.somethingElse}
           </button>
         </div>
+      ) : (
+        <button
+          onClick={() => setStep("fish")}
+          className="h-16 w-full rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea"
+        >
+          {t.whichFish}
+        </button>
       )}
 
       <div className="border-y border-line py-4">
         <p className={unsure ? "font-bold text-limit" : "text-ink-soft"}>
-          {noRuler ? t.noRuler : askLength ? t.typeLength : unsure ? t.checkLength : t.length}
+          {noRuler
+            ? t.noRuler
+            : askLength
+              ? t.typeLength
+              : unsure
+                ? t.checkLength
+                : t.length}
         </p>
         <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
-          <button onClick={() => nudge(-0.5)} aria-label="−0.5" className="h-14 w-14 rounded-full bg-white text-3xl font-bold">
+          <button
+            onClick={() => nudge(-0.5)}
+            aria-label="−0.5"
+            className="h-14 w-14 rounded-full bg-white text-3xl font-bold"
+          >
             −
           </button>
           <div className="flex items-baseline gap-2">
@@ -358,12 +479,19 @@ export default function CheckPage() {
             />
             <span className="text-2xl">{t.cm}</span>
           </div>
-          <button onClick={() => nudge(0.5)} aria-label="+0.5" className="h-14 w-14 rounded-full bg-white text-3xl font-bold">
+          <button
+            onClick={() => nudge(0.5)}
+            aria-label="+0.5"
+            className="h-14 w-14 rounded-full bg-white text-3xl font-bold"
+          >
             +
           </button>
         </div>
         {photo && (askLength || pts.length === 4) && (
-          <button onClick={() => setStep("measure")} className="mt-3 w-full text-center font-medium text-sea underline">
+          <button
+            onClick={() => setStep("measure")}
+            className="mt-3 w-full text-center font-medium text-sea underline"
+          >
             {pts.length === 4 ? t.adjust : t.measureByTap}
           </button>
         )}
@@ -384,9 +512,34 @@ export default function CheckPage() {
 function Marks({ pts }: { pts: Pt[] }) {
   return (
     <>
-      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-        {pts.length >= 2 && <line x1={pts[0].x * 100} y1={pts[0].y * 100} x2={pts[1].x * 100} y2={pts[1].y * 100} stroke="#e8d9b5" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
-        {pts.length >= 4 && <line x1={pts[2].x * 100} y1={pts[2].y * 100} x2={pts[3].x * 100} y2={pts[3].y * 100} stroke="#ffffff" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+      <svg
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        {pts.length >= 2 && (
+          <line
+            x1={pts[0].x * 100}
+            y1={pts[0].y * 100}
+            x2={pts[1].x * 100}
+            y2={pts[1].y * 100}
+            stroke="#e8d9b5"
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
+        {pts.length >= 4 && (
+          <line
+            x1={pts[2].x * 100}
+            y1={pts[2].y * 100}
+            x2={pts[3].x * 100}
+            y2={pts[3].y * 100}
+            stroke="#ffffff"
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
       </svg>
       {pts.map((p, i) => (
         <span
