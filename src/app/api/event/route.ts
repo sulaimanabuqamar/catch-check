@@ -1,14 +1,19 @@
 // Anonymous proof counter. Stores only: kind, species id, verdict, yes/no, day.
-// No IP address, name, phone, location or photo is stored.
+// No IP address, name, phone, location or photo is stored. Demo mode never calls this.
 import { NextResponse } from "next/server";
 import { SPECIES } from "@/data/species";
+import { db, ensureTable } from "@/lib/db";
 
 const VERDICTS = ["KEEP", "RELEASE", "CLOSED", "PROTECTED", "LIMIT"];
 
 export async function POST(req: Request) {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return NextResponse.json({ ok: false, reason: "counter not configured" }, { status: 503 });
+  const sql = db();
+  if (!sql) return NextResponse.json({ ok: false, reason: "counter not configured" }, { status: 503 });
+
+  // only this app's own pages may write
+  const origin = req.headers.get("origin");
+  const host = req.headers.get("host");
+  if (origin && host && new URL(origin).host !== host) return NextResponse.json({ ok: false }, { status: 403 });
 
   let body: { kind?: string; speciesId?: string; verdict?: string; wouldHaveKept?: boolean };
   try {
@@ -20,18 +25,18 @@ export async function POST(req: Request) {
   const speciesOk = SPECIES.some((s) => s.id === body.speciesId);
   const verdictOk = VERDICTS.includes(body.verdict ?? "");
   if (!kind || !speciesOk || !verdictOk) return NextResponse.json({ ok: false }, { status: 400 });
+  if (kind === "answer" && (body.verdict === "KEEP" || typeof body.wouldHaveKept !== "boolean")) {
+    return NextResponse.json({ ok: false }, { status: 400 });
+  }
 
-  const row = {
-    kind,
-    species_id: body.speciesId,
-    verdict: body.verdict,
-    would_have_kept: kind === "answer" ? Boolean(body.wouldHaveKept) : null,
-    day: new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10),
-  };
-  const res = await fetch(`${url}/rest/v1/events`, {
-    method: "POST",
-    headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", prefer: "return=minimal" },
-    body: JSON.stringify(row),
-  });
-  return NextResponse.json({ ok: res.ok }, { status: res.ok ? 200 : 502 });
+  const day = new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10);
+  try {
+    await ensureTable(sql);
+    await sql`
+      INSERT INTO events (kind, species_id, verdict, would_have_kept, day)
+      VALUES (${kind}, ${body.speciesId!}, ${body.verdict!}, ${kind === "answer" ? body.wouldHaveKept! : null}, ${day})`;
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 502 });
+  }
 }
