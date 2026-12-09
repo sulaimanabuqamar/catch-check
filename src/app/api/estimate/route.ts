@@ -23,6 +23,7 @@ const SCHEMA = {
     speciesId: { anyOf: [{ type: "string", enum: IDS }, { type: "null" }] },
     speciesConfidence: { type: "string", enum: ["high", "medium", "low"] },
     rulerVisible: { type: "boolean" },
+    rulerNumbers: { type: "array", items: { type: "string" } },
     mark1: { anyOf: [MARK, { type: "null" }] },
     mark2: { anyOf: [MARK, { type: "null" }] },
     markMid: { anyOf: [MARK, { type: "null" }] },
@@ -30,7 +31,7 @@ const SCHEMA = {
     tail: { anyOf: [PT, { type: "null" }] },
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
   },
-  required: ["speciesId", "speciesConfidence", "rulerVisible", "mark1", "mark2", "markMid", "snout", "tail", "lengthCm"],
+  required: ["speciesId", "speciesConfidence", "rulerVisible", "rulerNumbers", "mark1", "mark2", "markMid", "snout", "tail", "lengthCm"],
   additionalProperties: false,
 };
 
@@ -43,15 +44,17 @@ const prompt = (w: number, h: number) => `A recreational angler in Abu Dhabi pho
 1. Species: pick the matching id from this list, or null if it is none of them or you are not reasonably sure.
 ${LIST}
 
-2. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
-- mark1 and mark2: two numbered marks on the ruler or scale that you can read clearly, as far apart as possible. For each: label = the number printed at that mark exactly as you read it, cm = its value in centimetres (convert mm to cm; use the centimetre scale, never inches). Put each point exactly on the mark's line, at the ruler's edge.
+2. rulerNumbers: every number printed along the ruler or scale, from left to right, exactly as printed (an empty list if there is none). Look closely: a tick line can run through a two-digit number.
+
+3. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
+- mark1 and mark2: two numbered marks on the ruler or scale that you can read clearly, as far apart as possible. For each: label = the number printed at that mark, as it appears in rulerNumbers, cm = its value in centimetres (convert mm to cm; use the centimetre scale, never inches). Put each point exactly on the mark's line, at the ruler's edge.
 - markMid: a third numbered mark between mark1 and mark2, same fields. Read all three labels from left to right before answering: their values must rise or fall evenly along the ruler.
   A printed scale bar labelled with a length (for example "10 cm") counts as a scale: use its two ends as mark1 and mark2 and set markMid to null.
 - snout: the tip of the fish's snout or mouth.
 - tail: the tip of the tail fin, the point furthest from the snout.
 If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2, markMid to null. If the fish's ends are not visible, set snout and tail to null.
 
-3. lengthCm: your own estimate of the fish's total length in cm from the scale, or null if there is no scale. Never guess a length without a scale.`;
+4. lengthCm: your own estimate of the fish's total length in cm from the scale, or null if there is no scale. Never guess a length without a scale.`;
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
@@ -119,6 +122,19 @@ export async function POST(req: Request) {
       const want = (out.markMid.cm - out.mark1.cm) / (out.mark2.cm - out.mark1.cm);
       ruleOk = Math.abs(t - want) < 0.08;
     }
+    // The two marks' labels must be in the list of printed numbers, and the gap between them
+    // in that list must match their difference in value.
+    const nums: number[] = (out.rulerNumbers ?? []).map((x: string) => parseFloat(String(x).replace(",", "."))).filter((x: number) => Number.isFinite(x));
+    if (ruleOk && out.mark1 && out.mark2 && nums.length >= 3) {
+      const i1 = nums.indexOf(parseFloat(out.mark1.label));
+      const i2 = nums.indexOf(parseFloat(out.mark2.label));
+      const step = Math.abs(nums[1] - nums[0]);
+      if (i1 < 0 || i2 < 0 || !(step > 0)) ruleOk = false;
+      else {
+        const valueGap = Math.abs(parseFloat(out.mark2.label) - parseFloat(out.mark1.label));
+        ruleOk = Math.abs(Math.abs(i2 - i1) * step - valueGap) <= step * 0.5;
+      }
+    }
 
     // measurement maths: fish length in pixels ÷ pixels per cm (using real pixel distances)
     const px = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot((p.x - q.x) * w, (p.y - q.y) * h);
@@ -156,6 +172,7 @@ export async function POST(req: Request) {
       modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,
       ruleOk,
       labels: [out.mark1?.label, out.markMid?.label, out.mark2?.label],
+      rulerNumbers: out.rulerNumbers,
       points: method === "points" ? { a, b, snout, tail, rulerCm } : null,
     });
   } catch {
