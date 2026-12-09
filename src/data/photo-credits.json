@@ -80,15 +80,6 @@
     "license": "Public domain",
     "licenseUrl": null
   },
-  "jash-um-al-hala": {
-    "latin": "Carangoides bajad",
-    "file": "Carangoides bajad 3.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Carangoides_bajad_3.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Carangoides_bajad_3.jpg/960px-Carangoides_bajad_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Unknown",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
-  },
   "jash-sal": {
     "latin": "Carangoides malabaricus",
     "file": "Malabar trevally 2.JPG",
@@ -143,15 +134,6 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
   },
-  "badah": {
-    "latin": "Gerres longirostris",
-    "file": "Gerres longirostris Landaagiraavaru.JPG",
-    "page": "https://commons.wikimedia.org/wiki/File:Gerres_longirostris_Landaagiraavaru.JPG",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Gerres_longirostris_Landaagiraavaru.JPG/960px-Gerres_longirostris_Landaagiraavaru.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Ahmed Abdul Rahman",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
-  },
   "yanam": {
     "latin": "Plectorhinchus sordidus",
     "file": "Gaterin gueule rouge (Plectorhinchus sordidus) (Ifremer 00764-87596).jpg",
@@ -163,12 +145,12 @@
   },
   "zeraidi": {
     "latin": "Gnathanodon speciosus",
-    "file": "Gnathanodon speciosus 1.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Gnathanodon_speciosus_1.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Gnathanodon_speciosus_1.jpg/960px-Gnathanodon_speciosus_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Stan Shebs",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "file": "Gnathanodon speciosus 239343842.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gnathanodon_speciosus_239343842.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Gnathanodon_speciosus_239343842.jpg/960px-Gnathanodon_speciosus_239343842.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "pavlaki1968",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
   },
   "shekhali": {
     "latin": "Lethrinus lentjan",
@@ -178,33 +160,6 @@
     "author": "Jean-Lou Justine",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
-  },
-  "yamah": {
-    "latin": "Lethrinus borbonicus",
-    "file": "Lethrinus borbonicus.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Lethrinus_borbonicus.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Lethrinus_borbonicus.jpg/960px-Lethrinus_borbonicus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Jean-Paul Boerekamps",
-    "license": "CC0",
-    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
-  },
-  "nisar": {
-    "latin": "Lutjanus ehrenbergii",
-    "file": "Ehrenberg's Snapper, Lutjanus ehrenbergi at Gota Kebir, St John's reefs, Red Sea, Egypt -SCUBA (6325516977).jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Ehrenberg%27s_Snapper,_Lutjanus_ehrenbergi_at_Gota_Kebir,_St_John%27s_reefs,_Red_Sea,_Egypt_-SCUBA_(6325516977).jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Ehrenberg%27s_Snapper%2C_Lutjanus_ehrenbergi_at_Gota_Kebir%2C_St_John%27s_reefs%2C_Red_Sea%2C_Egypt_-SCUBA_%286325516977%29.jpg/960px-Ehrenberg%27s_Snapper%2C_Lutjanus_ehrenbergi_at_Gota_Kebir%2C_St_John%27s_reefs%2C_Red_Sea%2C_Egypt_-SCUBA_%286325516977%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Derek Keats from Johannesburg, South Africa",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
-  },
-  "aqlah": {
-    "latin": "Lutjanus fulviflamma",
-    "file": "Pargo de mancha negra (Lutjanus fulviflamma), mar Rojo, Egipto, 2023-04-15, DD 89.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Pargo_de_mancha_negra_(Lutjanus_fulviflamma),_mar_Rojo,_Egipto,_2023-04-15,_DD_89.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Pargo_de_mancha_negra_%28Lutjanus_fulviflamma%29%2C_mar_Rojo%2C_Egipto%2C_2023-04-15%2C_DD_89.jpg/960px-Pargo_de_mancha_negra_%28Lutjanus_fulviflamma%29%2C_mar_Rojo%2C_Egipto%2C_2023-04-15%2C_DD_89.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Diego Delso",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   "farsh": {
     "latin": "Diagramma pictum",
@@ -244,12 +199,12 @@
   },
   "great-barracuda": {
     "latin": "Sphyraena barracuda",
-    "file": "Sphyraena barracuda01.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Sphyraena_barracuda01.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Sphyraena_barracuda01.jpg/960px-Sphyraena_barracuda01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Liné1",
-    "license": "CC BY 2.5",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+    "file": "Grand barracuda (Sphyraena barracuda) (Ifremer 00764-87612).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Grand_barracuda_(Sphyraena_barracuda)_(Ifremer_00764-87612).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Grand_barracuda_%28Sphyraena_barracuda%29_%28Ifremer_00764-87612%29.jpg/960px-Grand_barracuda_%28Sphyraena_barracuda%29_%28Ifremer_00764-87612%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Hugues Evano (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE), F-97420 Le Port, France)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
   },
   "shark": {
     "latin": "Carcharhinus limbatus",

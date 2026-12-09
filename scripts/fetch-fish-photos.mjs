@@ -39,7 +39,8 @@ const SPECIES = {
   parrotfish: "Scarus ghobban",
 };
 // Species whose only licensed images are drawings: show the plain outline instead.
-const SKIP = new Set(["hamour-mukhatat", "sailfish"]);
+// only drawings or in-water photos on Commons (Rayan: "Out of the water", no drawings) -> outline
+const SKIP = new Set(["hamour-mukhatat", "sailfish", "aqlah", "badah", "jash-um-al-hala", "nisar", "yamah"]);
 const FREE = /^(cc0|cc[- ]by|cc[- ]by[- ]sa|public domain|pd)/i;
 const strip = (s = "") => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 

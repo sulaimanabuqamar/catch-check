@@ -73,7 +73,7 @@ Where the sources leave a gap, the app says so instead of guessing. Rows whose A
 
 ## Fish photos
 
-Every photo is from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA or public domain). Author, licence and source page for each photo are in `src/data/photo-credits.json` and on the app's Rules & Privacy page. `scripts/fetch-fish-photos.mjs` shows how they were found. All photos show the fish out of the water; drawings are not used. Species with no suitable licensed photo show a plain outline instead.
+Every photo is from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA or public domain). Author, licence and source page for each photo are in `src/data/photo-credits.json` and on the app's Rules & Privacy page. `scripts/fetch-fish-photos.mjs` shows how they were found. All photos show the fish out of the water; drawings are not used. Species with no suitable licensed out-of-water photo (15 of 40) show a plain outline instead.
 
 ## Privacy
 

@@ -1,6 +1,6 @@
 // Catch Check service worker: cache first, refresh in the background.
 // The rules ship inside the app bundle, so a cached app = cached rules. Fish photos are cached as they are viewed.
-const CACHE = "catch-check-v3";
+const CACHE = "catch-check-v4";
 const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules"];
 
 self.addEventListener("install", (e) => {
