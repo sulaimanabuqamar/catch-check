@@ -24,6 +24,15 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 | Protected-waters warnings | Coming — not shown until an official source is found |
 | Offline use | Service worker caches the app, rules and viewed fish photos |
 
+## Screenshots
+
+Phone screenshots with demo data (English and Arabic) are in `docs/screenshots/`, taken by `scripts/screenshots.mjs`.
+
+| Home | Fish | Trips | Verdict |
+|---|---|---|---|
+| ![](docs/screenshots/en-home.png) | ![](docs/screenshots/en-fish.png) | ![](docs/screenshots/en-trips.png) | ![](docs/screenshots/en-verdict-release.png) |
+| ![](docs/screenshots/ar-home.png) | ![](docs/screenshots/ar-fish.png) | ![](docs/screenshots/ar-trips.png) | ![](docs/screenshots/ar-verdict-release.png) |
+
 ## Rules sources (all opened 2026-12-09)
 
 1. EAD, *2023 Recreational Fishing* factsheet (Decision No. 4 of 2023) — daily limits for 24 species, prohibited species, protected-area ban. https://www.ead.gov.ae/-/media/Project/EAD/EAD/Documents/KnowledgeHub/Resources-and-Materials/EN-Recreational-Fishing-Factsheet-2023.pdf

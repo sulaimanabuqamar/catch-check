@@ -17,6 +17,7 @@ const en = {
 
   today: "Today",
   kept: "kept",
+  of: "/",
   checkAFish: "Check a fish",
   recent: "Recent checks",
   noChecks: "Your checks will show here.",
@@ -96,6 +97,7 @@ const ar: Dict = {
 
   today: "اليوم",
   kept: "محتفظ بها",
+  of: "من",
   checkAFish: "افحص سمكة",
   recent: "آخر الفحوص",
   noChecks: "ستظهر فحوصك هنا.",

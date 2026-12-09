@@ -37,7 +37,7 @@ export default function Home() {
                   <span>{name(s)}</span>
                   <span className={full ? "font-bold text-sand" : ""}>
                     {n}
-                    {s.perPerson !== null && <span className="text-white/60"> / {s.perPerson}</span>}
+                    {s.perPerson !== null && <span className="text-white/60"> {t.of} {s.perPerson}</span>}
                   </span>
                 </li>
               );

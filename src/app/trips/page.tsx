@@ -48,7 +48,7 @@ export default function TripsPage() {
                     <span className="flex-1 font-medium">{name(s)}</span>
                     <span className={`text-lg font-bold ${full && isToday ? "text-limit" : ""}`}>
                       {n}
-                      {limit !== null && <span className="font-normal text-ink-soft"> / {limit}</span>}
+                      {limit !== null && <span className="font-normal text-ink-soft"> {t.of} {limit}</span>}
                     </span>
                   </li>
                 );
