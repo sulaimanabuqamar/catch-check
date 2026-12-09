@@ -29,7 +29,7 @@ const PROMPT = `A recreational angler in Abu Dhabi photographed a fish, usually 
 1. Species: pick the matching id from this list, or null if it is none of them or you are not reasonably sure.
 ${LIST}
 
-2. Length: if a ruler, tape measure or measuring board with centimetre marks is visible, read its scale and estimate the fish's TOTAL length, from the tip of the snout to the tip of the tail, in centimetres, rounded to 0.5. Use the spacing of the marks to extend the scale if the fish is longer than the visible part. If no scale with readable marks is visible, set rulerVisible false and lengthCm null. Never guess a length without a scale.`;
+2. Length: look for any measuring scale next to the fish: a ruler, tape measure, measuring board, scale bar, or printed scale with cm or mm marks. If one is visible, ALWAYS give your best estimate of the fish's TOTAL length, from the tip of the snout to the tip of the tail, in centimetres, rounded to 0.5. Method: find two marks you can read clearly, work out how long one centimetre is in the photo, and apply that to the fish; extend the scale if the fish is longer than the visible ruler. Give a number even if the marks are partly unclear. Only if there is no measuring scale at all, set rulerVisible false and lengthCm null. Never guess a length without a scale.`;
 
 export async function POST(req: Request) {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -57,8 +57,8 @@ export async function POST(req: Request) {
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
-        max_tokens: 400,
-        output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
+        max_tokens: 2000,
+        output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
         messages: [
           {
             role: "user",
