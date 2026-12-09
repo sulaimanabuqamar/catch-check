@@ -32,6 +32,8 @@ export type Species = {
     to?: string; // YYYY-MM-DD inclusive; omitted = open-ended
   }[];
   exceptions?: { source: string; note: string; from?: string; to?: string }[];
+  /** Set when the species is on neither EAD list: allowed with no size or daily limit, per this source. */
+  openSource?: string;
 };
 
 const FS = "ead-factsheet-2023";
@@ -84,6 +86,42 @@ export const SPECIES: Species[] = [
     protected: [{ source: FS, reason: "EAD lists painted sweetlips among species recreational anglers may not catch, trade, keep or damage. The national length chart also lists Farsh at 36 cm, but for recreational anglers in Abu Dhabi EAD's list says do not keep it at any size." }],
   },
 
+  // --- Prohibited for recreational anglers in Abu Dhabi (EAD factsheet 2023, "It is prohibited to catch,
+  //     trade, keep or cause damage to"). Arabic names are standard names, not from the factsheet.
+  ...(
+    [
+      ["shark", "Shark (all kinds)", "القرش", "Carcharhinus spp. and others"],
+      ["ray", "Ray (all kinds)", "اللخمة", null],
+      ["sailfish", "Sailfish", "سمكة الشراع", "Istiophorus platypterus"],
+      ["parrotfish", "Yellowscale parrotfish", "سمكة الببغاء", "Scarus ghobban"],
+      ["yellowfin-hind", "Yellowfin hind", "هامور أصفر الزعانف", "Cephalopholis hemistiktos"],
+    ] as const
+  ).map(
+    ([id, en, ar, latin]): Species => ({
+      id, local: en, ar, en, latin, nameMatch: "order",
+      minCm: null, perPerson: null, perBoat: null,
+      protected: [{ source: FS, reason: `EAD lists ${en.toLowerCase()} among the living aquatic resources recreational anglers may not catch, trade, keep or damage.` }],
+    }),
+  ),
+
+  // --- Common Abu Dhabi catches on NEITHER list. EAD's factsheet allows "the fishing of all types of
+  //     fish except for (24) types" with daily limits; these are not among the 24, not prohibited, and
+  //     have no length on the Decree 580/2015 chart → open, shown as "no size or daily limit".
+  ...(
+    [
+      ["sultan-ibrahim", "Sultan Ibrahim", "سلطان إبراهيم", null, null],
+      ["kawakawa", "Kawakawa (tuna)", "التونة الصغيرة", "Kawakawa (little tunny)", "Euthynnus affinis"],
+      ["yellowfin-tuna", "Yellowfin tuna", "التونة صفراء الزعانف", "Yellowfin tuna", "Thunnus albacares"],
+      ["dorado", "Dorado", "الدورادو", "Mahi-mahi (dolphinfish)", "Coryphaena hippurus"],
+      ["great-barracuda", "Great barracuda", "الباراكودا الكبيرة", "Great barracuda", "Sphyraena barracuda"],
+    ] as const
+  ).map(
+    ([id, local, ar, en, latin]): Species => ({
+      id, local, ar, en, latin, nameMatch: "none",
+      minCm: null, perPerson: null, perBoat: null, openSource: FS,
+    }),
+  ),
+
   // --- On the Decree 580/2015 length poster, no daily limit on EAD's list.
   // English name not given on the poster, so not shown.
   { id: "senksar", local: "Senksar", ar: "سنكسر", en: null, latin: null, nameMatch: "none", minCm: 35, perPerson: null, perBoat: null, lengthSource: L580 },
@@ -106,6 +144,7 @@ export const PROHIBITED_OTHER = [
   "Dugongs",
   "Coral reefs",
 ];
+// (Sharks, rays, sailfish, yellowscale parrotfish and yellowfin hind are also in SPECIES so anglers can check them.)
 
 export function findSpecies(id: string): Species | undefined {
   return SPECIES.find((s) => s.id === id);

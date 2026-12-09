@@ -11,7 +11,7 @@ const en = {
   chooseLanguage: "Choose your language",
   consentTitle: "Save your trips?",
   consentBody:
-    "We keep your trips on this phone. We also count anonymous answers, never your name, number, location or photos.",
+    "We keep your trips on this phone. Your photo is checked once by AI to measure the fish, then deleted. We count anonymous answers, never your name, number or location.",
   agree: "Yes, save",
   notNow: "Not now",
 
@@ -52,6 +52,12 @@ const en = {
   reasonProtected: "Do not keep",
   reasonLeft: (n: number) => (n === 0 ? "Last one allowed today" : `${n} more allowed today`),
   reasonOk: "Legal size",
+  reasonNoRule: "No size or daily limit",
+  measuring: "Measuring your fish…",
+  ourGuess: "Our guess",
+  change: "Change",
+  noRuler: "No ruler found. Type the length.",
+  measureByTap: "Measure by tapping",
   keepIt: "Keep it",
   releaseIt: "Release it",
   wouldYou: "Would you have kept it?",
@@ -91,7 +97,7 @@ const ar: Dict = {
   chooseLanguage: "اختر لغتك",
   consentTitle: "حفظ رحلاتك؟",
   consentBody:
-    "نحفظ رحلاتك على هذا الهاتف فقط. ونعدّ الإجابات دون اسمك أو رقمك أو موقعك أو صورك.",
+    "نحفظ رحلاتك على هذا الهاتف فقط. يفحص الذكاء الاصطناعي صورتك مرة واحدة لقياس السمكة ثم تُحذف. ونعدّ الإجابات دون اسمك أو رقمك أو موقعك.",
   agree: "نعم، احفظ",
   notNow: "ليس الآن",
 
@@ -132,6 +138,12 @@ const ar: Dict = {
   reasonProtected: "لا تحتفظ بها",
   reasonLeft: (n: number) => (n === 0 ? "هذه آخر سمكة مسموحة اليوم" : `يسمح لك بـ ${n} أخرى اليوم`),
   reasonOk: "حجم قانوني",
+  reasonNoRule: "لا حد للحجم أو العدد",
+  measuring: "جارٍ قياس السمكة…",
+  ourGuess: "تخميننا",
+  change: "تغيير",
+  noRuler: "لم نجد مسطرة. اكتب الطول.",
+  measureByTap: "قِس باللمس",
   keepIt: "سأحتفظ بها",
   releaseIt: "سأطلقها",
   wouldYou: "هل كنت ستحتفظ بها؟",

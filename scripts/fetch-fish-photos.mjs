@@ -30,7 +30,16 @@ const SPECIES = {
   nisar: "Lutjanus ehrenbergii",
   aqlah: "Lutjanus fulviflamma",
   farsh: "Diagramma pictum",
+  kawakawa: "Euthynnus affinis",
+  "yellowfin-tuna": "Thunnus albacares",
+  dorado: "Coryphaena hippurus",
+  "great-barracuda": "Sphyraena barracuda",
+  shark: "Carcharhinus limbatus",
+  sailfish: "Istiophorus platypterus",
+  parrotfish: "Scarus ghobban",
 };
+// Species whose only licensed images are drawings: show the plain outline instead.
+const SKIP = new Set(["hamour-mukhatat", "sailfish"]);
 const FREE = /^(cc0|cc[- ]by|cc[- ]by[- ]sa|public domain|pd)/i;
 const strip = (s = "") => s.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 
@@ -98,6 +107,7 @@ let credits0 = {};
 try { credits0 = JSON.parse(await (await import("node:fs/promises")).readFile("src/data/photo-credits.json", "utf8")); } catch {}
 Object.assign(credits, credits0);
 for (const [id, latin] of Object.entries(SPECIES)) {
+  if (SKIP.has(id)) { delete credits[id]; continue; }
   if (credits[id] && !(OVERRIDES[id] && credits[id].file !== OVERRIDES[id])) continue;
   let picked = null;
   for (const f of await commonsFiles(latin, id)) {

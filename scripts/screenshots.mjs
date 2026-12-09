@@ -38,6 +38,7 @@ async function run(lang) {
   // verdict: type-the-length path, shaari at 24 cm -> RELEASE
   await page.goto(`${URL}/check`);
   await page.locator("button").filter({ hasText: lang === "ar" ? "اكتب الطول" : "Type the length" }).click();
+  await page.locator("button").filter({ hasText: lang === "ar" ? "ما نوع السمكة؟" : "Which fish?" }).click();
   await page.locator("ul button").filter({ hasText: lang === "ar" ? "الشعري" : "Shaari" }).first().click();
   await page.locator("input[inputmode=decimal]").fill("24");
   await page.locator("button").filter({ hasText: lang === "ar" ? "افحص" : "Check" }).last().click();
@@ -46,6 +47,7 @@ async function run(lang) {
   // verdict: hamour 52 cm -> KEEP (demo already has 2 hamour today -> LIMIT REACHED)
   await page.goto(`${URL}/check`);
   await page.locator("button").filter({ hasText: lang === "ar" ? "اكتب الطول" : "Type the length" }).click();
+  await page.locator("button").filter({ hasText: lang === "ar" ? "ما نوع السمكة؟" : "Which fish?" }).click();
   await page.locator("ul button").filter({ hasText: lang === "ar" ? "الهامور" : "Hamour" }).first().click();
   await page.locator("input[inputmode=decimal]").fill("52");
   await page.locator("button").filter({ hasText: lang === "ar" ? "افحص" : "Check" }).last().click();
@@ -53,6 +55,11 @@ async function run(lang) {
 
   await page.goto(`${URL}/check`);
   await shot(`${lang}-camera`);
+  // camera path: a photo goes in, the app guesses (or asks for the length if no guess is available)
+  await page.goto(URL);
+  await page.locator("nav input[type=file]").setInputFiles("public/fish/safi.jpg");
+  await page.waitForTimeout(6000);
+  await shot(`${lang}-review`);
 }
 
 await run("en");

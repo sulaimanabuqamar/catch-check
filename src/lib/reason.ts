@@ -21,6 +21,7 @@ export function shortReason(t: Dict, s: Species, v: VerdictType, keptBefore: num
   if (v === "PROTECTED") return t.reasonProtected;
   if (v === "RELEASE") return t.reasonMin(s.minCm ?? 0);
   if (v === "LIMIT") return t.reasonLimit(s.perPerson ?? 0);
+  if (s.openSource) return t.reasonNoRule;
   if (s.perPerson !== null) return t.reasonLeft(Math.max(0, s.perPerson - keptBefore - 1));
   return t.reasonOk;
 }

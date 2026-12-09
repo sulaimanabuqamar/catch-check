@@ -33,13 +33,13 @@ const TEXT = {
     privacy: "Privacy",
     privacyText: [
       "Trips and checks are stored only on this phone.",
-      "Photos are never uploaded.",
+      "Each photo is sent once to Anthropic's Claude AI to guess the fish and its length, then discarded. The app never stores photos.",
       "With your consent, the app counts anonymous checks and yes/no answers: species, verdict and day only. No name, number, location or photo.",
       "Demo mode data is never sent or counted.",
     ],
     photos: "Photo credits",
     noPhoto: "No licensed photo found for:",
-    latin: "Latin names are standard references, not part of the legal text.",
+    latin: "Latin names are standard references, not part of the legal text. Fish on neither EAD list (e.g. Sultan Ibrahim, tuna, dorado) are allowed with no size or daily limit, because EAD's factsheet allows all fish except the 24 with limits and the prohibited list.",
   },
   ar: {
     back: "الإعدادات",
@@ -63,13 +63,13 @@ const TEXT = {
     privacy: "الخصوصية",
     privacyText: [
       "تحفظ الرحلات والفحوص على هذا الهاتف فقط.",
-      "لا ترفع الصور أبداً.",
+      "تُرسل كل صورة مرة واحدة إلى الذكاء الاصطناعي Claude من Anthropic لتخمين نوع السمكة وطولها ثم تُحذف. التطبيق لا يحفظ الصور.",
       "بموافقتك، يعدّ التطبيق الفحوص وإجابات نعم/لا دون أي بيانات شخصية: النوع والنتيجة واليوم فقط.",
       "بيانات وضع العرض لا ترسل ولا تحتسب.",
     ],
     photos: "حقوق الصور",
     noPhoto: "لم نجد صورة مرخصة لـ:",
-    latin: "الأسماء اللاتينية مرجعية وليست جزءاً من النص القانوني.",
+    latin: "الأسماء اللاتينية مرجعية وليست جزءاً من النص القانوني. الأسماك غير المدرجة في قائمتي هيئة البيئة (مثل سلطان إبراهيم والتونة والدورادو) مسموح صيدها دون حد للحجم أو العدد، لأن نشرة الهيئة تسمح بصيد كل الأسماك عدا 24 نوعاً محدودة الكمية والأنواع المحظورة.",
   },
 };
 

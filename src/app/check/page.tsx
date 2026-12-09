@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { SPECIES, Species } from "@/data/species";
+import { findSpecies, SPECIES, Species } from "@/data/species";
 import { check, type VerdictType } from "@/lib/verdict";
 import { getPhoto, keptToday, markKept, saveCheck, sendEvent, setPhoto, type CheckRecord } from "@/lib/store";
+import { estimate } from "@/lib/estimate";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
 import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
@@ -12,33 +13,60 @@ import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
 
 type Pt = { x: number; y: number };
-type Step = "start" | "measure" | "fish" | "length" | "verdict";
+type Step = "start" | "estimating" | "review" | "measure" | "fish" | "verdict";
 
 export default function CheckPage() {
   const { t, name } = useLang();
   const router = useRouter();
   const photo = getPhoto();
-  const [step, setStep] = useState<Step>(photo ? "measure" : "start");
+  const [step, setStep] = useState<Step>(photo ? "estimating" : "start");
+  const [species, setSpecies] = useState<Species | null>(null);
+  const [guessed, setGuessed] = useState(false); // species came from the AI
+  const [length, setLength] = useState("");
+  const [noRuler, setNoRuler] = useState(false);
+  const [q, setQ] = useState("");
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
   const [aspect, setAspect] = useState(1);
-  const [species, setSpecies] = useState<Species | null>(null);
-  const [length, setLength] = useState("");
-  const [q, setQ] = useState("");
   const [result, setResult] = useState<{ rec: CheckRecord; v: VerdictType; before: number } | null>(null);
   const [answered, setAnswered] = useState(false);
 
-  // a new photo taken from the nav while on this page restarts the flow
+  // a new photo (from the camera button) restarts the flow
   const [lastPhoto, setLastPhoto] = useState(photo);
   if (photo !== lastPhoto) {
     setLastPhoto(photo);
-    setStep(photo ? "measure" : "start");
-    setPts([]);
+    setStep(photo ? "estimating" : "start");
     setSpecies(null);
+    setGuessed(false);
     setLength("");
+    setNoRuler(false);
+    setPts([]);
     setResult(null);
     setAnswered(false);
   }
+
+  // ask the AI for the fish and its length as soon as there is a photo
+  useEffect(() => {
+    if (!photo || step !== "estimating") return;
+    let live = true;
+    estimate(photo).then((g) => {
+      if (!live) return;
+      const s = g?.speciesId ? findSpecies(g.speciesId) ?? null : null;
+      setSpecies(s);
+      setGuessed(Boolean(s));
+      if (g?.lengthCm != null) setLength(String(g.lengthCm));
+      setNoRuler(!g || g.lengthCm == null);
+      setStep("review");
+    });
+    return () => {
+      live = false;
+    };
+  }, [photo, step]);
+
+  const list = useMemo(() => {
+    const k = q.trim().toLowerCase();
+    return k ? SPECIES.filter((s) => [s.local, s.ar, s.en ?? ""].some((n) => n.toLowerCase().includes(k))) : SPECIES;
+  }, [q]);
 
   const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, (a.y - b.y) * aspect);
   const measured =
@@ -46,18 +74,13 @@ export default function CheckPage() {
       ? Math.round((dist(pts[2], pts[3]) / dist(pts[0], pts[1])) * rulerCm * 2) / 2
       : null;
 
-  const list = useMemo(() => {
-    const k = q.trim().toLowerCase();
-    return k ? SPECIES.filter((s) => [s.local, s.ar, s.en ?? ""].some((n) => n.toLowerCase().includes(k))) : SPECIES;
-  }, [q]);
-
   function finish() {
     setPhoto(null);
     router.push("/");
   }
 
-  function runCheck(s: Species, lenText: string) {
-    const cm = lenText.trim() === "" ? null : Number(lenText);
+  function runCheck(s: Species) {
+    const cm = length.trim() === "" ? null : Number(length);
     const before = keptToday(s.id);
     const v = check(s, cm !== null && !Number.isNaN(cm) ? cm : null, before).type;
     const rec = saveCheck({ speciesId: s.id, lengthCm: cm, verdict: v });
@@ -66,7 +89,12 @@ export default function CheckPage() {
     setStep("verdict");
   }
 
-  // ---------- start (no photo yet)
+  const nudge = (d: number) => {
+    const n = Number(length) || 0;
+    setLength(String(Math.max(0, Math.round((n + d) * 2) / 2)));
+  };
+
+  // ---------- no photo yet
   if (step === "start") {
     return (
       <div className="flex min-h-[70dvh] flex-col justify-center gap-4">
@@ -74,14 +102,59 @@ export default function CheckPage() {
           <CameraIcon />
           {t.takePhoto}
         </CameraInput>
-        <button onClick={() => setStep("fish")} className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium">
+        <button onClick={() => setStep("review")} className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium">
           {t.typeLength}
         </button>
       </div>
     );
   }
 
-  // ---------- measure on the photo
+  // ---------- AI is measuring
+  if (step === "estimating" && photo) {
+    return (
+      <div className="space-y-5">
+        <div className="relative overflow-hidden rounded-3xl bg-ink">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo} alt="" className="aspect-[4/3] w-full object-cover opacity-80" />
+          <div className="absolute inset-x-0 bottom-0 h-2 overflow-hidden bg-ink/40">
+            <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-sand" />
+          </div>
+        </div>
+        <p className="text-center text-xl font-bold" aria-live="polite">
+          {t.measuring}
+        </p>
+      </div>
+    );
+  }
+
+  // ---------- pick the fish
+  if (step === "fish") {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">{t.whichFish}</h1>
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchFish} className="h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg" />
+        <ul className="grid grid-cols-2 gap-3">
+          {list.map((s) => (
+            <li key={s.id}>
+              <button
+                onClick={() => {
+                  setSpecies(s);
+                  setGuessed(false);
+                  setStep("review");
+                }}
+                className="block w-full overflow-hidden rounded-2xl bg-white text-start"
+              >
+                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full" />
+                <p className="p-3 font-bold">{name(s)}</p>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  // ---------- measure by tapping (fallback when no ruler was read)
   if (step === "measure" && photo) {
     const prompts = [t.tapZero, t.tapMark(rulerCm), t.tapNose, t.tapTail];
     return (
@@ -102,10 +175,6 @@ export default function CheckPage() {
               setPts([...pts, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }]);
             }}
           />
-          <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-            {pts.length >= 2 && <line x1={pts[0].x * 100} y1={pts[0].y * 100} x2={pts[1].x * 100} y2={pts[1].y * 100} stroke="#e8d9b5" strokeWidth="0.8" />}
-            {pts.length >= 4 && <line x1={pts[2].x * 100} y1={pts[2].y * 100} x2={pts[3].x * 100} y2={pts[3].y * 100} stroke="#ffffff" strokeWidth="0.8" />}
-          </svg>
           {pts.map((p, i) => (
             <span
               key={i}
@@ -132,73 +201,17 @@ export default function CheckPage() {
             {t.undo}
           </button>
           <button
+            disabled={measured === null}
             onClick={() => {
               if (measured !== null) setLength(String(measured));
-              setStep("fish");
+              setNoRuler(false);
+              setStep("review");
             }}
-            className="h-14 rounded-2xl bg-sea text-lg font-medium text-white"
+            className="h-14 rounded-2xl bg-sea text-lg font-medium text-white disabled:opacity-40"
           >
-            {measured !== null ? t.next : t.typeLength}
+            {t.next}
           </button>
         </div>
-      </div>
-    );
-  }
-
-  // ---------- pick the fish
-  if (step === "fish") {
-    return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold">{t.whichFish}</h1>
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t.searchFish} className="h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg" />
-        <ul className="grid grid-cols-2 gap-3">
-          {list.map((s) => (
-            <li key={s.id}>
-              <button
-                onClick={() => {
-                  setSpecies(s);
-                  setStep("length");
-                }}
-                className="block w-full overflow-hidden rounded-2xl bg-white text-start"
-              >
-                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full" />
-                <p className="p-3 font-bold">{name(s)}</p>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
-  // ---------- confirm length
-  if (step === "length" && species) {
-    return (
-      <div className="space-y-6">
-        <div className="flex items-center gap-3">
-          <FishPhoto id={species.id} alt={name(species)} className="h-16 w-24 rounded-xl" />
-          <p className="text-2xl font-bold">{name(species)}</p>
-        </div>
-        <label className="block">
-          <span className="text-lg text-ink-soft">{t.length}</span>
-          <div className="mt-2 flex items-baseline gap-3">
-            <input
-              autoFocus
-              inputMode="decimal"
-              value={length}
-              onChange={(e) => setLength(e.target.value.replace(/[^0-9.]/g, ""))}
-              className="h-20 w-40 rounded-2xl border-2 border-line bg-white text-center text-5xl font-bold"
-            />
-            <span className="text-2xl">{t.cm}</span>
-          </div>
-        </label>
-        <button
-          onClick={() => runCheck(species, length)}
-          disabled={species.minCm !== null && species.protected === undefined && length.trim() === ""}
-          className="h-16 w-full rounded-2xl bg-sea text-xl font-bold text-white disabled:opacity-40"
-        >
-          {t.check}
-        </button>
       </div>
     );
   }
@@ -206,7 +219,6 @@ export default function CheckPage() {
   // ---------- verdict
   if (step === "verdict" && species && result) {
     const { v, rec, before } = result;
-    const len = rec.lengthCm;
     return (
       <div className="space-y-5">
         <div className="relative overflow-hidden rounded-3xl">
@@ -223,9 +235,9 @@ export default function CheckPage() {
         </div>
         <div className="flex items-baseline justify-between">
           <p className="text-2xl font-bold">{name(species)}</p>
-          {len !== null && (
+          {rec.lengthCm !== null && (
             <p className="text-2xl">
-              {len} {t.cm}
+              {rec.lengthCm} {t.cm}
             </p>
           )}
         </div>
@@ -272,5 +284,66 @@ export default function CheckPage() {
     );
   }
 
-  return null;
+  // ---------- review: the guess, editable
+  const needsLength = species !== null && species.minCm !== null && !species.protected?.some((p) => !p.from);
+  const canCheck = species !== null && (!needsLength || length.trim() !== "");
+  return (
+    <div className="space-y-5">
+      {photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={photo} alt="" className="aspect-[4/3] w-full rounded-3xl object-cover" />
+      )}
+
+      {species ? (
+        <button onClick={() => setStep("fish")} className="flex w-full items-center gap-3 rounded-2xl bg-white p-2 text-start">
+          <FishPhoto id={species.id} alt={name(species)} className="h-16 w-24 rounded-xl" />
+          <span className="flex-1">
+            {guessed && <span className="block text-sm text-ink-soft">{t.ourGuess}</span>}
+            <span className="text-xl font-bold">{name(species)}</span>
+          </span>
+          <span className="px-2 font-medium text-sea">{t.change}</span>
+        </button>
+      ) : (
+        <button onClick={() => setStep("fish")} className="h-16 w-full rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea">
+          {t.whichFish}
+        </button>
+      )}
+
+      <div className="rounded-2xl bg-white p-4">
+        <p className="text-ink-soft">{noRuler ? t.noRuler : t.length}</p>
+        <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
+          <button onClick={() => nudge(-0.5)} aria-label="−0.5" className="h-14 w-14 rounded-full bg-foam text-3xl font-bold">
+            −
+          </button>
+          <div className="flex items-baseline gap-2">
+            <input
+              inputMode="decimal"
+              value={length}
+              onChange={(e) => setLength(e.target.value.replace(/[^0-9.]/g, ""))}
+              placeholder="0"
+              aria-label={t.length}
+              className="w-32 bg-transparent text-center text-5xl font-bold outline-none"
+            />
+            <span className="text-2xl">{t.cm}</span>
+          </div>
+          <button onClick={() => nudge(0.5)} aria-label="+0.5" className="h-14 w-14 rounded-full bg-foam text-3xl font-bold">
+            +
+          </button>
+        </div>
+        {photo && noRuler && (
+          <button onClick={() => setStep("measure")} className="mt-3 w-full text-center font-medium text-sea underline">
+            {t.measureByTap}
+          </button>
+        )}
+      </div>
+
+      <button
+        onClick={() => species && runCheck(species)}
+        disabled={!canCheck}
+        className="h-16 w-full rounded-2xl bg-sea text-xl font-bold text-white disabled:opacity-40"
+      >
+        {t.check}
+      </button>
+    </div>
+  );
 }

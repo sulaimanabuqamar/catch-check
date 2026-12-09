@@ -48,3 +48,12 @@ body {
 .stamp {
   animation: stamp 220ms ease-out both;
 }
+
+@keyframes scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}

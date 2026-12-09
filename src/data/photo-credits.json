@@ -214,5 +214,59 @@
     "author": "Jean-Lou Justine",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "kawakawa": {
+    "latin": "Euthynnus affinis",
+    "file": "Euthyn affin 101018-8107 tdp.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Euthyn_affin_101018-8107_tdp.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Euthyn_affin_101018-8107_tdp.jpg/960px-Euthyn_affin_101018-8107_tdp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Wibowo Djatmiko (Wie146)",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+  },
+  "yellowfin-tuna": {
+    "latin": "Thunnus albacares",
+    "file": "Thunnus albacares 247699300.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Thunnus_albacares_247699300.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Thunnus_albacares_247699300.jpg/960px-Thunnus_albacares_247699300.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "steve b",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "dorado": {
+    "latin": "Coryphaena hippurus",
+    "file": "Dolphinfish (Coryphaena hippurus).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Dolphinfish_(Coryphaena_hippurus).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Dolphinfish_%28Coryphaena_hippurus%29.jpg/960px-Dolphinfish_%28Coryphaena_hippurus%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Brandi Noble",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "great-barracuda": {
+    "latin": "Sphyraena barracuda",
+    "file": "Sphyraena barracuda01.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Sphyraena_barracuda01.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Sphyraena_barracuda01.jpg/960px-Sphyraena_barracuda01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Liné1",
+    "license": "CC BY 2.5",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.5"
+  },
+  "shark": {
+    "latin": "Carcharhinus limbatus",
+    "file": "Carcharhinus limbatus nmfs.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carcharhinus_limbatus_nmfs.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Carcharhinus_limbatus_nmfs.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "NMFS, E. Hoffmayer, S. Iglésias and R. McAuley",
+    "license": "Public domain",
+    "licenseUrl": null
+  },
+  "parrotfish": {
+    "latin": "Scarus ghobban",
+    "file": "Perroquet barbe bleue (Scarus ghobban) (Ifremer 00762-87435).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Perroquet_barbe_bleue_(Scarus_ghobban)_(Ifremer_00762-87435).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Perroquet_barbe_bleue_%28Scarus_ghobban%29_%28Ifremer_00762-87435%29.jpg/960px-Perroquet_barbe_bleue_%28Scarus_ghobban%29_%28Ifremer_00762-87435%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Jerome Huet (IFREMER, Délégation océan Indien (DOI), Département Ressources Biologiques et Environnement (RBE), F-97420 Le Port, France)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
   }
 }
