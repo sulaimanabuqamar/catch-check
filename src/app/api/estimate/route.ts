@@ -10,10 +10,20 @@ export const maxDuration = 30;
 const MODEL = process.env.CC_VISION_MODEL ?? "claude-sonnet-5-5";
 const IDS = SPECIES.map((s) => s.id);
 
-const PT = { type: "object", properties: { x: { type: "number" }, y: { type: "number" } }, required: ["x", "y"], additionalProperties: false };
+const PT = {
+  type: "object",
+  properties: { x: { type: "number" }, y: { type: "number" } },
+  required: ["x", "y"],
+  additionalProperties: false,
+};
 const MARK = {
   type: "object",
-  properties: { label: { type: "string" }, x: { type: "number" }, y: { type: "number" }, cm: { type: "number" } },
+  properties: {
+    label: { type: "string" },
+    x: { type: "number" },
+    y: { type: "number" },
+    cm: { type: "number" },
+  },
   required: ["label", "x", "y", "cm"],
   additionalProperties: false,
 };
@@ -31,15 +41,30 @@ const SCHEMA = {
     tail: { anyOf: [PT, { type: "null" }] },
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
   },
-  required: ["speciesId", "speciesConfidence", "rulerVisible", "rulerNumbers", "mark1", "mark2", "markMid", "snout", "tail", "lengthCm"],
+  required: [
+    "speciesId",
+    "speciesConfidence",
+    "rulerVisible",
+    "rulerNumbers",
+    "mark1",
+    "mark2",
+    "markMid",
+    "snout",
+    "tail",
+    "lengthCm",
+  ],
   additionalProperties: false,
 };
 
 const LIST = SPECIES.map(
-  (s) => `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}`,
+  (s) =>
+    `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}`,
 ).join("\n");
 
-const prompt = (w: number, h: number) => `A recreational angler in Abu Dhabi photographed a fish, usually next to a ruler, tape measure or measuring board. The image is ${w}×${h} pixels.
+const prompt = (
+  w: number,
+  h: number,
+) => `A recreational angler in Abu Dhabi photographed a fish, usually next to a ruler, tape measure or measuring board. The image is ${w}×${h} pixels.
 
 1. Species: pick the matching id from this list, or null if it is none of them or you are not reasonably sure.
 ${LIST}
@@ -47,8 +72,8 @@ ${LIST}
 2. rulerNumbers: every number printed along the ruler or scale, from left to right, exactly as printed (an empty list if there is none). Look closely: a tick line can run through a two-digit number.
 
 3. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
-- mark1 and mark2: two numbered marks on the ruler or scale that you can read clearly, as far apart as possible. For each: label = the number printed at that mark, as it appears in rulerNumbers, cm = its value in centimetres (convert mm to cm; use the centimetre scale, never inches). Put each point exactly on the mark's line, at the ruler's edge.
-- markMid: a third numbered mark between mark1 and mark2, same fields. Read all three labels from left to right before answering: their values must rise or fall evenly along the ruler.
+- mark1 and mark2: two numbered marks on the ruler or scale that you can read clearly, as far apart as possible: when the fish covers the middle of the ruler, take one near each end. For each: label = the number printed at that mark, as it appears in rulerNumbers, cm = its value in centimetres (convert mm to cm; use the centimetre scale, never inches). Put each point exactly on the mark's line, at the ruler's edge.
+- markMid: a third numbered mark between mark1 and mark2 if one is readable (otherwise null), same fields. Read all three labels from left to right before answering: their values must rise or fall evenly along the ruler.
   A printed scale bar labelled with a length (for example "10 cm") counts as a scale: use its two ends as mark1 and mark2 and set markMid to null.
 - snout: the tip of the fish's snout or mouth.
 - tail: the tip of the tail fin, the point furthest from the snout.
@@ -58,14 +83,164 @@ If there is no ruler or scale with readable marks, set rulerVisible false and ma
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
+// One reading of the photo by the model.
+async function ask(
+  key: string,
+  image: string,
+  w: number,
+  h: number,
+  ms: number,
+) {
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    signal: AbortSignal.timeout(ms),
+    headers: {
+      "x-api-key": key,
+      "anthropic-version": "2023-06-01",
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      max_tokens: 2000,
+      output_config: {
+        effort: "medium",
+        format: { type: "json_schema", schema: SCHEMA },
+      },
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "image",
+              source: { type: "base64", media_type: "image/jpeg", data: image },
+            },
+            { type: "text", text: prompt(w, h) },
+          ],
+        },
+      ],
+    }),
+  });
+  if (!res.ok) throw new Error(`model ${res.status}`);
+  const data = await res.json();
+  return JSON.parse(
+    data.content?.find((b: { type: string }) => b.type === "text")?.text,
+  );
+}
+
+// Turns one reading into a length, with the checks that decide whether to warn the angler.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function measure(out: any, w: number, h: number) {
+  const speciesId = IDS.includes(out.speciesId) ? out.speciesId : null;
+  const rel = (p: { x: number; y: number } | null) =>
+    p ? { x: clamp(p.x, w) / w, y: clamp(p.y, h) / h } : null;
+  const a = rel(out.mark1);
+  const b = rel(out.mark2);
+  const snout = rel(out.snout);
+  const tail = rel(out.tail);
+  const rulerCm =
+    out.mark1 && out.mark2 ? Math.abs(out.mark2.cm - out.mark1.cm) : 0;
+  // Third mark: its position along mark1→mark2 must match its value. A misread label breaks this.
+  const m = rel(out.markMid);
+  let ruleOk = true;
+  if (
+    a &&
+    b &&
+    m &&
+    out.mark1 &&
+    out.mark2 &&
+    out.markMid &&
+    out.mark2.cm !== out.mark1.cm
+  ) {
+    const dx = (b.x - a.x) * w,
+      dy = (b.y - a.y) * h;
+    const t =
+      ((m.x - a.x) * w * dx + (m.y - a.y) * h * dy) / (dx * dx + dy * dy);
+    const want =
+      (out.markMid.cm - out.mark1.cm) / (out.mark2.cm - out.mark1.cm);
+    ruleOk = Math.abs(t - want) < 0.08;
+  }
+  // The two marks' labels must be among the printed numbers the model listed, and the list must
+  // not show a hidden tens digit (…8, 9, 20 means the "9" was really 19: the labels were misread).
+  const nums: number[] = (out.rulerNumbers ?? [])
+    .map((x: string) => parseFloat(String(x).replace(",", ".")))
+    .filter((x: number) => Number.isFinite(x));
+  if (ruleOk && out.mark1 && out.mark2 && nums.length >= 3) {
+    const has = (l: string) => nums.includes(parseFloat(l));
+    if (!has(out.mark1.label) || !has(out.mark2.label)) ruleOk = false;
+    for (let i = 1; i < nums.length && ruleOk; i++) {
+      const p = nums[i - 1],
+        q = nums[i];
+      if (
+        Number.isInteger(p) &&
+        Number.isInteger(q) &&
+        q - p >= 10 &&
+        q % 10 === (p + 1) % 10
+      )
+        ruleOk = false;
+    }
+  }
+
+  // measurement maths: fish length in pixels ÷ pixels per cm (using real pixel distances)
+  const px = (p: { x: number; y: number }, q: { x: number; y: number }) =>
+    Math.hypot((p.x - q.x) * w, (p.y - q.y) * h);
+  let lengthCm: number | null = null;
+  let method: "points" | "estimate" | null = null;
+  if (a && b && snout && tail && rulerCm >= 1 && px(a, b) > 10) {
+    const v = (px(snout, tail) / px(a, b)) * rulerCm;
+    if (v > 3 && v < 400) {
+      lengthCm = Math.round(v * 2) / 2;
+      method = "points";
+    }
+  }
+  if (
+    lengthCm === null &&
+    typeof out.lengthCm === "number" &&
+    out.lengthCm > 3 &&
+    out.lengthCm < 400
+  ) {
+    lengthCm = Math.round(out.lengthCm * 2) / 2;
+    method = "estimate";
+  }
+
+  // Two readings of the same photo: the measured points and the model's own estimate.
+  // If they disagree, or the ruler labels don't add up, ask the angler to check the length.
+  const own = typeof out.lengthCm === "number" ? out.lengthCm : null;
+  const unsure =
+    lengthCm === null ||
+    lengthCm < 8 ||
+    !ruleOk ||
+    (method === "points" &&
+      own !== null &&
+      Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2);
+
+  return {
+    unsure,
+    speciesId,
+    speciesConfidence: out.speciesConfidence,
+    rulerVisible: Boolean(out.rulerVisible),
+    lengthCm,
+    method,
+    modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,
+    ruleOk,
+    labels: [out.mark1?.label, out.markMid?.label, out.mark2?.label],
+    rulerNumbers: out.rulerNumbers,
+    points: method === "points" ? { a, b, snout, tail, rulerCm } : null,
+  };
+}
+
 export async function POST(req: Request) {
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return NextResponse.json({ ok: false, reason: "not configured" }, { status: 503 });
+  if (!key)
+    return NextResponse.json(
+      { ok: false, reason: "not configured" },
+      { status: 503 },
+    );
 
   // Only this app's own pages may call this (it costs money per photo).
   const origin = req.headers.get("origin");
   const host = req.headers.get("host");
-  if (origin && host && new URL(origin).host !== host) return NextResponse.json({ ok: false }, { status: 403 });
+  if (origin && host && new URL(origin).host !== host)
+    return NextResponse.json({ ok: false }, { status: 403 });
 
   let body: { image?: unknown; width?: unknown; height?: unknown };
   try {
@@ -76,104 +251,41 @@ export async function POST(req: Request) {
   const { image } = body;
   const width = Number(body.width);
   const height = Number(body.height);
-  if (typeof image !== "string" || image.length < 100 || image.length > 3_500_000 || !(width > 0) || !(height > 0)) {
+  if (
+    typeof image !== "string" ||
+    image.length < 100 ||
+    image.length > 3_500_000 ||
+    !(width > 0) ||
+    !(height > 0)
+  ) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   // the size Claude actually sees (equal to width × height when the app pre-resized)
   const [w, h] = claudeSize(width, height);
 
   try {
-    const res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      signal: AbortSignal.timeout(28_000),
-      headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 2000,
-        output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
-        messages: [
-          {
-            role: "user",
-            content: [
-              { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
-              { type: "text", text: prompt(w, h) },
-            ],
-          },
-        ],
-      }),
-    });
-    if (!res.ok) return NextResponse.json({ ok: false, reason: `model ${res.status}` }, { status: 502 });
-    const data = await res.json();
-    const out = JSON.parse(data.content?.find((b: { type: string }) => b.type === "text")?.text);
-
-    const speciesId = IDS.includes(out.speciesId) ? out.speciesId : null;
-    const rel = (p: { x: number; y: number } | null) => (p ? { x: clamp(p.x, w) / w, y: clamp(p.y, h) / h } : null);
-    const a = rel(out.mark1);
-    const b = rel(out.mark2);
-    const snout = rel(out.snout);
-    const tail = rel(out.tail);
-    const rulerCm = out.mark1 && out.mark2 ? Math.abs(out.mark2.cm - out.mark1.cm) : 0;
-    // Third mark: its position along mark1→mark2 must match its value. A misread label breaks this.
-    const m = rel(out.markMid);
-    let ruleOk = true;
-    if (a && b && m && out.mark1 && out.mark2 && out.markMid && out.mark2.cm !== out.mark1.cm) {
-      const dx = (b.x - a.x) * w, dy = (b.y - a.y) * h;
-      const t = (((m.x - a.x) * w) * dx + ((m.y - a.y) * h) * dy) / (dx * dx + dy * dy);
-      const want = (out.markMid.cm - out.mark1.cm) / (out.mark2.cm - out.mark1.cm);
-      ruleOk = Math.abs(t - want) < 0.08;
-    }
-    // The two marks' labels must be among the printed numbers the model listed, and the list must
-    // not show a hidden tens digit (…8, 9, 20 means the "9" was really 19: the labels were misread).
-    const nums: number[] = (out.rulerNumbers ?? []).map((x: string) => parseFloat(String(x).replace(",", "."))).filter((x: number) => Number.isFinite(x));
-    if (ruleOk && out.mark1 && out.mark2 && nums.length >= 3) {
-      const has = (l: string) => nums.includes(parseFloat(l));
-      if (!has(out.mark1.label) || !has(out.mark2.label)) ruleOk = false;
-      for (let i = 1; i < nums.length && ruleOk; i++) {
-        const p = nums[i - 1], q = nums[i];
-        if (Number.isInteger(p) && Number.isInteger(q) && q - p >= 10 && q % 10 === (p + 1) % 10) ruleOk = false;
+    // Read the photo; if the length is missing or doubtful, read it once more and keep the better reading.
+    const t0 = Date.now();
+    let r = measure(await ask(key, image, w, h, 15_000), w, h);
+    const left = 27_000 - (Date.now() - t0);
+    if (
+      (r.lengthCm === null && r.rulerVisible) ||
+      (r.lengthCm !== null && r.unsure)
+    ) {
+      if (left > 6_000) {
+        try {
+          const r2 = measure(await ask(key, image, w, h, left), w, h);
+          const score = (x: typeof r) =>
+            x.lengthCm === null ? 0 : x.unsure ? 1 : 2;
+          if (score(r2) > score(r)) r = r2;
+        } catch {}
       }
     }
-
-    // measurement maths: fish length in pixels ÷ pixels per cm (using real pixel distances)
-    const px = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot((p.x - q.x) * w, (p.y - q.y) * h);
-    let lengthCm: number | null = null;
-    let method: "points" | "estimate" | null = null;
-    if (a && b && snout && tail && rulerCm >= 1 && px(a, b) > 10) {
-      const v = (px(snout, tail) / px(a, b)) * rulerCm;
-      if (v > 3 && v < 400) {
-        lengthCm = Math.round(v * 2) / 2;
-        method = "points";
-      }
-    }
-    if (lengthCm === null && typeof out.lengthCm === "number" && out.lengthCm > 3 && out.lengthCm < 400) {
-      lengthCm = Math.round(out.lengthCm * 2) / 2;
-      method = "estimate";
-    }
-
-    // Two readings of the same photo: the measured points and the model's own estimate.
-    // If they disagree, or the ruler labels don't add up, ask the angler to check the length.
-    const own = typeof out.lengthCm === "number" ? out.lengthCm : null;
-    const unsure =
-      lengthCm === null ||
-      lengthCm < 8 ||
-      !ruleOk ||
-      (method === "points" && own !== null && Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2);
-
-    return NextResponse.json({
-      ok: true,
-      unsure,
-      speciesId,
-      speciesConfidence: out.speciesConfidence,
-      rulerVisible: Boolean(out.rulerVisible),
-      lengthCm,
-      method,
-      modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,
-      ruleOk,
-      labels: [out.mark1?.label, out.markMid?.label, out.mark2?.label],
-      rulerNumbers: out.rulerNumbers,
-      points: method === "points" ? { a, b, snout, tail, rulerCm } : null,
-    });
+    return NextResponse.json({ ok: true, ...r });
   } catch {
-    return NextResponse.json({ ok: false, reason: "model error" }, { status: 502 });
+    return NextResponse.json(
+      { ok: false, reason: "model error" },
+      { status: 502 },
+    );
   }
 }

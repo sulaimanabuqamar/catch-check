@@ -57,9 +57,15 @@ async function run(lang) {
   await shot(`${lang}-camera`);
   // camera path: a photo goes in, the app guesses (or asks for the length if no guess is available)
   await page.goto(URL);
-  await page.locator("nav input[type=file]").setInputFiles("public/fish/safi.jpg");
-  await page.waitForTimeout(6000);
+  // REVIEW_PHOTO: a photo of a fish beside a ruler (default: the safi photo). The second shot uses
+  // the low-resolution safi photo, whose ruler hides the tens digit, to show the "check the length" warning.
+  await page.locator("nav input[type=file]").setInputFiles(process.env.REVIEW_PHOTO ?? "public/fish/safi.jpg");
+  await page.waitForTimeout(9000);
   await shot(`${lang}-review`);
+  await page.goto(URL);
+  await page.locator("nav input[type=file]").setInputFiles("public/fish/safi.jpg");
+  await page.waitForTimeout(9000);
+  await shot(`${lang}-review-check`);
 }
 
 await run("en");
