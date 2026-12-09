@@ -20,7 +20,7 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 | Demo mode (sample trips; never sent or counted) | Working |
 | Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |
 | Anonymous proof counter (Neon Postgres via Vercel) and read-only counts page at `/admin` | Working |
-| AI guess of the fish and its length from the photo (editable) | Working once `ANTHROPIC_API_KEY` is set in Vercel; without it the app asks for the fish and length |
+| AI guess of the fish and its length from the photo, shown as points on the photo (editable) | Working. When the reading looks doubtful the app says *"Check this length against the ruler"*; offline or without a key it asks for the fish and length |
 | Protected-waters warnings | Coming — not shown until an official source is found |
 | Offline use | Service worker caches the app, rules and viewed fish photos |
 
@@ -32,6 +32,33 @@ Phone screenshots with demo data (English and Arabic) are in `docs/screenshots/`
 |---|---|---|---|
 | ![](docs/screenshots/en-home.png) | ![](docs/screenshots/en-fish.png) | ![](docs/screenshots/en-trips.png) | ![](docs/screenshots/en-verdict-release.png) |
 | ![](docs/screenshots/ar-home.png) | ![](docs/screenshots/ar-fish.png) | ![](docs/screenshots/ar-trips.png) | ![](docs/screenshots/ar-verdict-release.png) |
+
+| Length read from the ruler | Doubtful reading flagged |
+|---|---|
+| ![](docs/screenshots/en-review.png) | ![](docs/screenshots/en-review-check.png) |
+
+The left photo is *Micromesistius poutassou* by HulloThere, [CC BY 4.0](https://commons.wikimedia.org/wiki/File:Micromesistius_poutassou_0703.jpg) (used only for this screenshot; not in the app). The right photo's ruler hides the tens digit of each number, so the reading is flagged for the angler to check.
+
+## How the length is measured
+
+1. The phone shrinks the photo to the size the model reads, so its coordinates match the photo exactly.
+2. Claude lists every number printed on the ruler, then points at two numbered marks (far apart), a third mark between them, the fish's snout and the tip of its tail.
+3. The server does the maths: fish length in pixels ÷ pixels per centimetre between the two marks.
+4. Checks: the third mark must sit where its number says; the two marks must be among the numbers listed; a jump like *…8, 9, 20* (a hidden tens digit) is a misread; the model's own estimate must agree within 20%. If a check fails, the photo is read a second time and the better reading is kept. If it still fails, the app shows the length in amber with *"Check this length against the ruler"*. The angler can always change the number or move the points.
+
+Accuracy test (2026-12-09, `scripts/test-estimate.mjs`, free-licence photos from Wikimedia Commons, live app):
+
+| Photo | True length | App | Flagged |
+|---|---|---|---|
+| Blue whiting on a measuring board | 27 cm | 27–27.5 cm (5 runs) | No |
+| *Nessorhamphus* eel on a measuring board | 49 cm | 49 cm | Yes (false alarm) |
+| *Lobianchia* lanternfish on a measuring board | 8 cm | 9 cm | No |
+| Fish with a 10 cm scale bar (FDA RFE 0301) | about 69 cm, measured off the scale bar | 69.5 cm | No |
+| Spangled emperor (shaari) with a Kodak scale | about 43 cm, measured off the scale | 43.5 cm | No |
+| Rabbitfish (safi), low-resolution, tens digits hidden | 9.5 cm | 8.5 cm | Yes |
+| Sea lamprey on a custom board | about 51 cm | 7 cm | Yes |
+
+Not yet tested on photos taken by anglers on their own phones.
 
 ## Rules sources (all opened 2026-12-09)
 
