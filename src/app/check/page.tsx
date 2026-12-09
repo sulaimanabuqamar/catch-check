@@ -23,7 +23,8 @@ export default function CheckPage() {
   const [species, setSpecies] = useState<Species | null>(null);
   const [guessed, setGuessed] = useState(false); // species came from the AI
   const [length, setLength] = useState("");
-  const [noRuler, setNoRuler] = useState(false);
+  const [noRuler, setNoRuler] = useState(false); // the AI looked and found no readable ruler
+  const [askLength, setAskLength] = useState(false); // no length yet, for any reason
   const [q, setQ] = useState("");
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
@@ -40,6 +41,7 @@ export default function CheckPage() {
     setGuessed(false);
     setLength("");
     setNoRuler(false);
+    setAskLength(false);
     setPts([]);
     setResult(null);
     setAnswered(false);
@@ -55,7 +57,8 @@ export default function CheckPage() {
       setSpecies(s);
       setGuessed(Boolean(s));
       if (g?.lengthCm != null) setLength(String(g.lengthCm));
-      setNoRuler(!g || g.lengthCm == null);
+      setNoRuler(Boolean(g) && g!.lengthCm == null);
+      setAskLength(!g || g.lengthCm == null);
       setStep("review");
     });
     return () => {
@@ -205,6 +208,7 @@ export default function CheckPage() {
             onClick={() => {
               if (measured !== null) setLength(String(measured));
               setNoRuler(false);
+              setAskLength(false);
               setStep("review");
             }}
             className="h-14 rounded-2xl bg-sea text-lg font-medium text-white disabled:opacity-40"
@@ -310,7 +314,7 @@ export default function CheckPage() {
       )}
 
       <div className="rounded-2xl bg-white p-4">
-        <p className="text-ink-soft">{noRuler ? t.noRuler : t.length}</p>
+        <p className="text-ink-soft">{noRuler ? t.noRuler : askLength ? t.typeLength : t.length}</p>
         <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
           <button onClick={() => nudge(-0.5)} aria-label="−0.5" className="h-14 w-14 rounded-full bg-foam text-3xl font-bold">
             −
@@ -330,7 +334,7 @@ export default function CheckPage() {
             +
           </button>
         </div>
-        {photo && noRuler && (
+        {photo && askLength && (
           <button onClick={() => setStep("measure")} className="mt-3 w-full text-center font-medium text-sea underline">
             {t.measureByTap}
           </button>
