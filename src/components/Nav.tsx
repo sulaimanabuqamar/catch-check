@@ -28,10 +28,10 @@ export default function Nav() {
       <div className="mx-auto flex max-w-md items-stretch">
         {tab("/", t.home, HomeIcon)}
         {tab("/fish", t.fish, FishIcon)}
-        <div className="flex flex-1 justify-center">
+        <div className="flex flex-1 items-center justify-center">
           <CameraInput
             ariaLabel={t.camera}
-            className="-mt-6 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-sea text-white shadow-[0_2px_0_#0e3b43]"
+            className="flex h-11 w-16 items-center justify-center rounded-xl bg-sea text-white active:bg-sea-dark"
           >
             <CameraIcon />
           </CameraInput>

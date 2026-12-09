@@ -23,7 +23,7 @@ export const FishIcon = () => (
   </svg>
 );
 export const CameraIcon = () => (
-  <svg {...base} width={30} height={30}>
+  <svg {...base} width={26} height={26}>
     <path d="M4 8h3l2-3h6l2 3h3v11H4Z" />
     <circle cx="12" cy="13" r="3.5" />
   </svg>
