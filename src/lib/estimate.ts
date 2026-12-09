@@ -7,6 +7,7 @@ export type Guess = {
   speciesId: string | null;
   confident: boolean;
   lengthCm: number | null;
+  unsure: boolean;
   ruler: boolean;
   points: { a: Pt; b: Pt; snout: Pt; tail: Pt; rulerCm: number } | null;
 };
@@ -38,6 +39,7 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
       speciesId: d.speciesId,
       confident: d.speciesConfidence !== "low",
       lengthCm: d.lengthCm,
+      unsure: Boolean(d.unsure),
       ruler: d.rulerVisible,
       points: d.points,
     };

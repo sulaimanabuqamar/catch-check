@@ -44,6 +44,7 @@ ${LIST}
 
 2. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
 - mark1 and mark2: two graduation marks on the ruler or scale that you can read clearly, as far apart as possible, each with its value in centimetres (convert mm to cm). Put each point exactly on the mark's line, at the ruler's edge.
+  Use the centimetre scale, never inches. Long boards and tapes often print only the last digit (…8, 9, 0, 1, 2…): work out each mark's full value from the sequence and from where the board starts. A printed scale bar labelled with a length (for example "10 cm") counts as a scale: use its two ends.
 - snout: the tip of the fish's snout or mouth.
 - tail: the tip of the tail fin, the point furthest from the snout.
 If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2 to null. If the fish's ends are not visible, set snout and tail to null.
@@ -124,8 +125,17 @@ export async function POST(req: Request) {
       method = "estimate";
     }
 
+    // Two readings of the same photo: the measured points and the model's own estimate.
+    // If they disagree, or the model gave no estimate, ask the angler to check the length.
+    const own = typeof out.lengthCm === "number" ? out.lengthCm : null;
+    const unsure =
+      lengthCm === null ||
+      lengthCm < 8 ||
+      (method === "points" && (own === null || Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2));
+
     return NextResponse.json({
       ok: true,
+      unsure,
       speciesId,
       speciesConfidence: out.speciesConfidence,
       rulerVisible: Boolean(out.rulerVisible),

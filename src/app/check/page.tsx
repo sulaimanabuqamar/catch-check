@@ -24,6 +24,7 @@ export default function CheckPage() {
   const [length, setLength] = useState("");
   const [noRuler, setNoRuler] = useState(false); // the AI looked and found no readable ruler
   const [askLength, setAskLength] = useState(false); // no length yet, for any reason
+  const [unsure, setUnsure] = useState(false); // the AI's two readings disagree: angler should check
   const [q, setQ] = useState("");
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
@@ -61,6 +62,7 @@ export default function CheckPage() {
       }
       setNoRuler(Boolean(g) && g!.lengthCm == null);
       setAskLength(!g || g.lengthCm == null);
+      setUnsure(Boolean(g?.unsure) && g!.lengthCm != null);
       setStep("review");
     });
     return () => {
@@ -97,6 +99,7 @@ export default function CheckPage() {
   const nudge = (d: number) => {
     const n = Number(length) || 0;
     setLength(String(Math.max(0, Math.round((n + d) * 2) / 2)));
+    setUnsure(false);
   };
 
   // ---------- no photo yet
@@ -314,7 +317,9 @@ export default function CheckPage() {
       )}
 
       <div className="border-y border-line py-4">
-        <p className="text-ink-soft">{noRuler ? t.noRuler : askLength ? t.typeLength : t.length}</p>
+        <p className={unsure ? "font-bold text-limit" : "text-ink-soft"}>
+          {noRuler ? t.noRuler : askLength ? t.typeLength : unsure ? t.checkLength : t.length}
+        </p>
         <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
           <button onClick={() => nudge(-0.5)} aria-label="−0.5" className="h-14 w-14 rounded-full bg-white text-3xl font-bold">
             −
@@ -323,7 +328,10 @@ export default function CheckPage() {
             <input
               inputMode="decimal"
               value={length}
-              onChange={(e) => setLength(e.target.value.replace(/[^0-9.]/g, ""))}
+              onChange={(e) => {
+                setLength(e.target.value.replace(/[^0-9.]/g, ""));
+                setUnsure(false);
+              }}
               placeholder="0"
               aria-label={t.length}
               className="w-32 bg-transparent text-center text-5xl font-bold outline-none"
