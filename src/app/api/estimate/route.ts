@@ -122,17 +122,15 @@ export async function POST(req: Request) {
       const want = (out.markMid.cm - out.mark1.cm) / (out.mark2.cm - out.mark1.cm);
       ruleOk = Math.abs(t - want) < 0.08;
     }
-    // The two marks' labels must be in the list of printed numbers, and the gap between them
-    // in that list must match their difference in value.
+    // The two marks' labels must be among the printed numbers the model listed, and the list must
+    // not show a hidden tens digit (…8, 9, 20 means the "9" was really 19: the labels were misread).
     const nums: number[] = (out.rulerNumbers ?? []).map((x: string) => parseFloat(String(x).replace(",", "."))).filter((x: number) => Number.isFinite(x));
     if (ruleOk && out.mark1 && out.mark2 && nums.length >= 3) {
-      const i1 = nums.indexOf(parseFloat(out.mark1.label));
-      const i2 = nums.indexOf(parseFloat(out.mark2.label));
-      const step = Math.abs(nums[1] - nums[0]);
-      if (i1 < 0 || i2 < 0 || !(step > 0)) ruleOk = false;
-      else {
-        const valueGap = Math.abs(parseFloat(out.mark2.label) - parseFloat(out.mark1.label));
-        ruleOk = Math.abs(Math.abs(i2 - i1) * step - valueGap) <= step * 0.5;
+      const has = (l: string) => nums.includes(parseFloat(l));
+      if (!has(out.mark1.label) || !has(out.mark2.label)) ruleOk = false;
+      for (let i = 1; i < nums.length && ruleOk; i++) {
+        const p = nums[i - 1], q = nums[i];
+        if (Number.isInteger(p) && Number.isInteger(q) && q - p >= 10 && q % 10 === (p + 1) % 10) ruleOk = false;
       }
     }
 
@@ -153,13 +151,13 @@ export async function POST(req: Request) {
     }
 
     // Two readings of the same photo: the measured points and the model's own estimate.
-    // If they disagree, or the model gave no estimate, ask the angler to check the length.
+    // If they disagree, or the ruler labels don't add up, ask the angler to check the length.
     const own = typeof out.lengthCm === "number" ? out.lengthCm : null;
     const unsure =
       lengthCm === null ||
       lengthCm < 8 ||
       !ruleOk ||
-      (method === "points" && (own === null || Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2));
+      (method === "points" && own !== null && Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2);
 
     return NextResponse.json({
       ok: true,

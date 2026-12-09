@@ -72,7 +72,7 @@ for (const p of picks.slice(0, 20)) {
     const g = await r.json();
     const diff = g.lengthCm != null ? (g.lengthCm - p.stated).toFixed(1) : "—";
     console.log(
-      [p.title, `stated ${p.stated} cm`, `guess ${g.lengthCm ?? "none"} (${g.method ?? "-"}; model said ${g.modelLengthCm ?? "none"})`, `diff ${diff}`, `ruler ${g.rulerVisible}`, `${((Date.now() - t) / 1000).toFixed(1)}s`].join(" | "),
+      [p.title, `stated ${p.stated} cm`, `guess ${g.lengthCm ?? "none"} (${g.method ?? "-"}; model said ${g.modelLengthCm ?? "none"}; ${g.unsure ? "FLAGGED" : "ok"})`, `diff ${diff}`, `ruleOk ${g.ruleOk} ${JSON.stringify(g.labels)} ${JSON.stringify(g.rulerNumbers)}`, `ruler ${g.rulerVisible}`, `${((Date.now() - t) / 1000).toFixed(1)}s`].join(" | "),
     );
     console.log("   ", p.desc);
   } catch (e) {
