@@ -22,7 +22,7 @@ const args = process.argv.slice(2);
 for (let a = 0; a < args.length; a += 2) {
   const [id, latin] = [args[a], args[a + 1]];
   const d = await json(
-    `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(`"${latin}" filetype:bitmap`)}&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=320&format=json`,
+    `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=${encodeURIComponent(`"${latin}" filetype:bitmap`)}&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=240&format=json`,
   );
   const pages = Object.values(d?.query?.pages ?? {});
   let n = 0;
@@ -37,6 +37,6 @@ for (let a = 0; a < args.length; a += 2) {
       console.log(`${id}-${n}\t${lic}\t${p.title.replace(/^File:/, "")}`);
     } catch {}
     await sleep(500);
-    if (n >= 8) break;
+    if (n >= 10) break;
   }
 }

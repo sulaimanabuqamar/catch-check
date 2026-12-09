@@ -17,15 +17,6 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
   },
-  "hamour-mukhatat": {
-    "latin": "Epinephelus latifasciatus",
-    "file": "Epinephelus latifasciatus.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Epinephelus_latifasciatus.jpg",
-    "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Epinephelus_latifasciatus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "author": "George Henry Ford",
-    "license": "Public domain",
-    "licenseUrl": null
-  },
   "kanaad": {
     "latin": "Scomberomorus commerson",
     "file": "Scomberomorus commerson Pakistan.jpg",
@@ -46,21 +37,21 @@
   },
   "safi": {
     "latin": "Siganus canaliculatus",
-    "file": "Sigano pintado (Siganus canaliculatus), Anilao, Filipinas, 2023-08-23, DD 193.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Sigano_pintado_(Siganus_canaliculatus),_Anilao,_Filipinas,_2023-08-23,_DD_193.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Sigano_pintado_%28Siganus_canaliculatus%29%2C_Anilao%2C_Filipinas%2C_2023-08-23%2C_DD_193.jpg/960px-Sigano_pintado_%28Siganus_canaliculatus%29%2C_Anilao%2C_Filipinas%2C_2023-08-23%2C_DD_193.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Diego Delso",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "file": "Siganus canaliculatus 95 mm.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Siganus_canaliculatus_95_mm.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/df/Siganus_canaliculatus_95_mm.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "Kudus Kadharsha",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
   },
   "kofer": {
     "latin": "Argyrops spinifer",
-    "file": "Argyrops spinifer Day.png",
-    "page": "https://commons.wikimedia.org/wiki/File:Argyrops_spinifer_Day.png",
-    "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/93/Argyrops_spinifer_Day.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "author": "Sir Francis Day",
-    "license": "Public domain",
-    "licenseUrl": null
+    "file": "Argyrops spinifer by Fahad.png",
+    "page": "https://commons.wikimedia.org/wiki/File:Argyrops_spinifer_by_Fahad.png",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Argyrops_spinifer_by_Fahad.png/960px-Argyrops_spinifer_by_Fahad.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "The Great Mule of Eupatoria",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
   "gabit": {
     "latin": "Rhabdosargus sarba",
@@ -73,30 +64,30 @@
   },
   "dhila": {
     "latin": "Scomberoides commersonnianus",
-    "file": "Scomberoides commersonnianus.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Scomberoides_commersonnianus.jpg",
-    "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/72/Scomberoides_commersonnianus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "author": "Abdullajid U. Basali",
-    "license": "CC BY 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    "file": "Talang queenfish.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Talang_queenfish.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Talang_queenfish.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "Kare Kare",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
   },
   "sooli": {
     "latin": "Lethrinus microdon",
-    "file": "Lethrinus microdon Landaagiraavaru.JPG",
-    "page": "https://commons.wikimedia.org/wiki/File:Lethrinus_microdon_Landaagiraavaru.JPG",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Lethrinus_microdon_Landaagiraavaru.JPG/960px-Lethrinus_microdon_Landaagiraavaru.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Sébastien Stradal for MDC Seamarc Maldives",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "file": "Lethrinus microdon (FDA 144).jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Lethrinus_microdon_(FDA_144).jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Lethrinus_microdon_%28FDA_144%29.jpg/960px-Lethrinus_microdon_%28FDA_144%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "The U.S. Food and Drug Administration",
+    "license": "Public domain",
+    "licenseUrl": null
   },
   "jash-um-al-hala": {
     "latin": "Carangoides bajad",
-    "file": "Jurel lentejuela (Carangoides bajad), mar Rojo, Egipto, 2023-04-18, DD 78.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Jurel_lentejuela_(Carangoides_bajad),_mar_Rojo,_Egipto,_2023-04-18,_DD_78.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Jurel_lentejuela_%28Carangoides_bajad%29%2C_mar_Rojo%2C_Egipto%2C_2023-04-18%2C_DD_78.jpg/960px-Jurel_lentejuela_%28Carangoides_bajad%29%2C_mar_Rojo%2C_Egipto%2C_2023-04-18%2C_DD_78.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Diego Delso",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "file": "Carangoides bajad 3.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Carangoides_bajad_3.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Carangoides_bajad_3.jpg/960px-Carangoides_bajad_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Unknown",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
   },
   "jash-sal": {
     "latin": "Carangoides malabaricus",
@@ -127,21 +118,21 @@
   },
   "sekal": {
     "latin": "Rachycentron canadum",
-    "file": "Rachycentron canadum.png",
-    "page": "https://commons.wikimedia.org/wiki/File:Rachycentron_canadum.png",
-    "thumb": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Rachycentron_canadum.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "author": "Unknown authorUnknown author",
-    "license": "Public domain",
-    "licenseUrl": null
+    "file": "Rachycentron canadum 502110127.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Rachycentron_canadum_502110127.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Rachycentron_canadum_502110127.jpg/960px-Rachycentron_canadum_502110127.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Ashwit Shetty",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
   },
   "faskar": {
     "latin": "Acanthopagrus bifasciatus",
-    "file": "Acanthopagrus bifasciatus at Red Sea Aquarium by Hatem Moushir 3.JPG",
-    "page": "https://commons.wikimedia.org/wiki/File:Acanthopagrus_bifasciatus_at_Red_Sea_Aquarium_by_Hatem_Moushir_3.JPG",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Acanthopagrus_bifasciatus_at_Red_Sea_Aquarium_by_Hatem_Moushir_3.JPG/960px-Acanthopagrus_bifasciatus_at_Red_Sea_Aquarium_by_Hatem_Moushir_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "Hatem Moushir",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "file": "Acanthopagrus bifasciatus Pakistan 1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Acanthopagrus_bifasciatus_Pakistan_1.jpg",
+    "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/29/Acanthopagrus_bifasciatus_Pakistan_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "author": "Muhammad Moazzam Khan",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
   },
   "jid": {
     "latin": "Sphyraena jello",
@@ -154,12 +145,12 @@
   },
   "badah": {
     "latin": "Gerres longirostris",
-    "file": "XRF-Gerres acinaces.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:XRF-Gerres_acinaces.jpg",
-    "thumb": "https://upload.wikimedia.org/wikipedia/commons/d/df/XRF-Gerres_acinaces.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "author": "Xavier Romero-Frias",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "file": "Gerres longirostris Landaagiraavaru.JPG",
+    "page": "https://commons.wikimedia.org/wiki/File:Gerres_longirostris_Landaagiraavaru.JPG",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Gerres_longirostris_Landaagiraavaru.JPG/960px-Gerres_longirostris_Landaagiraavaru.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Ahmed Abdul Rahman",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   "yanam": {
     "latin": "Plectorhinchus sordidus",
@@ -172,12 +163,12 @@
   },
   "zeraidi": {
     "latin": "Gnathanodon speciosus",
-    "file": "Golden trevally Barcelona Aquarium.jpg",
-    "page": "https://commons.wikimedia.org/wiki/File:Golden_trevally_Barcelona_Aquarium.jpg",
-    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Golden_trevally_Barcelona_Aquarium.jpg/960px-Golden_trevally_Barcelona_Aquarium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "author": "https://www.flickr.com/photos/maveric2003/2090061297/in/photostream/",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    "file": "Gnathanodon speciosus 1.jpg",
+    "page": "https://commons.wikimedia.org/wiki/File:Gnathanodon_speciosus_1.jpg",
+    "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Gnathanodon_speciosus_1.jpg/960px-Gnathanodon_speciosus_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "author": "Stan Shebs",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
   },
   "shekhali": {
     "latin": "Lethrinus lentjan",
