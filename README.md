@@ -19,7 +19,7 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 | Trips: fish kept per day against the daily limit, catch report draft to copy | Working — the draft is **not** EAD's official form |
 | Demo mode (sample trips; never sent or counted) | Working |
 | Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |
-| Anonymous proof counter + admin page | API built; storage not connected yet |
+| Anonymous proof counter (Neon Postgres via Vercel) and read-only counts page at `/admin` | Working |
 | AI guess of the fish and its length from the photo (editable) | Working once `ANTHROPIC_API_KEY` is set in Vercel; without it the app asks for the fish and length |
 | Protected-waters warnings | Coming — not shown until an official source is found |
 | Offline use | Service worker caches the app, rules and viewed fish photos |
