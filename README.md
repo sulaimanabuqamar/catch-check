@@ -2,6 +2,8 @@
 
 **Tatweer Hackathon Edition 2 (Al Dhafra) — Track 1: Environment.** Built by Sulaiman AbuQamar.
 
+**Live:** https://catch-check.abuqamar.dev (also https://catch-check.vercel.app)
+
 An angler photographs a fish next to a ruler (or types its length). Catch Check says whether it may be kept under Abu Dhabi's recreational fishing rules — **KEEP / RELEASE (undersize) / PROTECTED / LIMIT REACHED** — and shows the rule and its source on every verdict. It keeps a trip log against the daily limits and drafts a post-trip catch summary.
 
 - **What we protect:** Abu Dhabi's fish stocks, including Al Dhafra's coast.
@@ -91,5 +93,10 @@ No names, phone numbers, locations or photos are stored. Each photo is sent once
 npm install
 npm run dev
 ```
+
+Optional environment variables (in `.env.local`, never committed):
+
+- `ANTHROPIC_API_KEY` — turns on the AI fish and length reading. Without it the app asks for the fish and the length.
+- `DATABASE_URL` — a Postgres (Neon) connection string for the anonymous counter and `/admin`. Without it the counter is off.
 
 *Catch Check is guidance, not legal advice. EAD's current rules always win.*
