@@ -1,22 +1,35 @@
 // Guesses the species and total length of a fish from one photo taken next to a ruler.
-// The photo is sent once to Anthropic's Claude API and is not stored anywhere by this app.
+// Claude points at two ruler marks and at the snout and tail tip; this code does the
+// measurement maths. The photo is sent once to Anthropic's Claude API and is not stored.
 import { NextResponse } from "next/server";
 import { SPECIES } from "@/data/species";
+import { claudeSize } from "@/lib/resize";
 
 export const maxDuration = 30;
 
 const MODEL = process.env.CC_VISION_MODEL ?? "claude-sonnet-5-5";
 const IDS = SPECIES.map((s) => s.id);
 
+const PT = { type: "object", properties: { x: { type: "number" }, y: { type: "number" } }, required: ["x", "y"], additionalProperties: false };
+const MARK = {
+  type: "object",
+  properties: { x: { type: "number" }, y: { type: "number" }, cm: { type: "number" } },
+  required: ["x", "y", "cm"],
+  additionalProperties: false,
+};
 const SCHEMA = {
   type: "object",
   properties: {
     speciesId: { anyOf: [{ type: "string", enum: IDS }, { type: "null" }] },
     speciesConfidence: { type: "string", enum: ["high", "medium", "low"] },
     rulerVisible: { type: "boolean" },
+    mark1: { anyOf: [MARK, { type: "null" }] },
+    mark2: { anyOf: [MARK, { type: "null" }] },
+    snout: { anyOf: [PT, { type: "null" }] },
+    tail: { anyOf: [PT, { type: "null" }] },
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
   },
-  required: ["speciesId", "speciesConfidence", "rulerVisible", "lengthCm"],
+  required: ["speciesId", "speciesConfidence", "rulerVisible", "mark1", "mark2", "snout", "tail", "lengthCm"],
   additionalProperties: false,
 };
 
@@ -24,12 +37,20 @@ const LIST = SPECIES.map(
   (s) => `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}`,
 ).join("\n");
 
-const PROMPT = `A recreational angler in Abu Dhabi photographed a fish, usually next to a ruler or tape measure.
+const prompt = (w: number, h: number) => `A recreational angler in Abu Dhabi photographed a fish, usually next to a ruler, tape measure or measuring board. The image is ${w}×${h} pixels.
 
 1. Species: pick the matching id from this list, or null if it is none of them or you are not reasonably sure.
 ${LIST}
 
-2. Length: look for any measuring scale next to the fish: a ruler, tape measure, measuring board, scale bar, or printed scale with cm or mm marks. If one is visible, ALWAYS give your best estimate of the fish's TOTAL length, from the tip of the snout to the tip of the tail, in centimetres, rounded to 0.5. Method: find two marks you can read clearly, work out how long one centimetre is in the photo, and apply that to the fish; extend the scale if the fish is longer than the visible ruler. Give a number even if the marks are partly unclear. Only if there is no measuring scale at all, set rulerVisible false and lengthCm null. Never guess a length without a scale.`;
+2. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
+- mark1 and mark2: two graduation marks on the ruler or scale that you can read clearly, as far apart as possible, each with its value in centimetres (convert mm to cm). Put each point exactly on the mark's line, at the ruler's edge.
+- snout: the tip of the fish's snout or mouth.
+- tail: the tip of the tail fin, the point furthest from the snout.
+If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2 to null. If the fish's ends are not visible, set snout and tail to null.
+
+3. lengthCm: your own estimate of the fish's total length in cm from the scale, or null if there is no scale. Never guess a length without a scale.`;
+
+const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
 export async function POST(req: Request) {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -40,20 +61,25 @@ export async function POST(req: Request) {
   const host = req.headers.get("host");
   if (origin && host && new URL(origin).host !== host) return NextResponse.json({ ok: false }, { status: 403 });
 
-  let image: unknown;
+  let body: { image?: unknown; width?: unknown; height?: unknown };
   try {
-    image = (await req.json()).image;
+    body = await req.json();
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  if (typeof image !== "string" || image.length < 100 || image.length > 3_500_000) {
+  const { image } = body;
+  const width = Number(body.width);
+  const height = Number(body.height);
+  if (typeof image !== "string" || image.length < 100 || image.length > 3_500_000 || !(width > 0) || !(height > 0)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+  // the size Claude actually sees (equal to width × height when the app pre-resized)
+  const [w, h] = claudeSize(width, height);
 
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(28_000),
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
@@ -64,7 +90,7 @@ export async function POST(req: Request) {
             role: "user",
             content: [
               { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
-              { type: "text", text: PROMPT },
+              { type: "text", text: prompt(w, h) },
             ],
           },
         ],
@@ -72,17 +98,41 @@ export async function POST(req: Request) {
     });
     if (!res.ok) return NextResponse.json({ ok: false, reason: `model ${res.status}` }, { status: 502 });
     const data = await res.json();
-    const text = data.content?.find((b: { type: string }) => b.type === "text")?.text;
-    const out = JSON.parse(text);
+    const out = JSON.parse(data.content?.find((b: { type: string }) => b.type === "text")?.text);
+
     const speciesId = IDS.includes(out.speciesId) ? out.speciesId : null;
-    const lengthCm =
-      typeof out.lengthCm === "number" && out.lengthCm > 3 && out.lengthCm < 400 ? Math.round(out.lengthCm * 2) / 2 : null;
+    const rel = (p: { x: number; y: number } | null) => (p ? { x: clamp(p.x, w) / w, y: clamp(p.y, h) / h } : null);
+    const a = rel(out.mark1);
+    const b = rel(out.mark2);
+    const snout = rel(out.snout);
+    const tail = rel(out.tail);
+    const rulerCm = out.mark1 && out.mark2 ? Math.abs(out.mark2.cm - out.mark1.cm) : 0;
+
+    // measurement maths: fish length in pixels ÷ pixels per cm (using real pixel distances)
+    const px = (p: { x: number; y: number }, q: { x: number; y: number }) => Math.hypot((p.x - q.x) * w, (p.y - q.y) * h);
+    let lengthCm: number | null = null;
+    let method: "points" | "estimate" | null = null;
+    if (a && b && snout && tail && rulerCm >= 1 && px(a, b) > 10) {
+      const v = (px(snout, tail) / px(a, b)) * rulerCm;
+      if (v > 3 && v < 400) {
+        lengthCm = Math.round(v * 2) / 2;
+        method = "points";
+      }
+    }
+    if (lengthCm === null && typeof out.lengthCm === "number" && out.lengthCm > 3 && out.lengthCm < 400) {
+      lengthCm = Math.round(out.lengthCm * 2) / 2;
+      method = "estimate";
+    }
+
     return NextResponse.json({
       ok: true,
       speciesId,
       speciesConfidence: out.speciesConfidence,
       rulerVisible: Boolean(out.rulerVisible),
       lengthCm,
+      method,
+      modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,
+      points: method === "points" ? { a, b, snout, tail, rulerCm } : null,
     });
   } catch {
     return NextResponse.json({ ok: false, reason: "model error" }, { status: 502 });

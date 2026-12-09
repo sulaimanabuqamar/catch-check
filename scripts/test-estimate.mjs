@@ -51,11 +51,13 @@ for (const q of QUERIES) {
     seen.add(p.title);
     const stated = m[2].toLowerCase() === "mm" ? parseFloat(m[1].replace(",", ".")) / 10 : parseFloat(m[1].replace(",", "."));
     if (stated < 5 || stated > 200) continue;
-    picks.push({ title: p.title.replace(/^File:/, ""), page: ii.descriptionurl, thumb: ii.thumburl, stated, desc: desc.slice(0, 160) });
+    picks.push({ title: p.title.replace(/^File:/, ""), page: ii.descriptionurl, thumb: ii.thumburl, width: ii.thumbwidth, height: ii.thumbheight, stated, desc: desc.slice(0, 160) });
   }
   if (picks.length >= 20) break;
 }
 
+const ONLY = (process.env.TEST_ONLY ?? "").split("|").filter(Boolean);
+if (ONLY.length) picks.splice(0, picks.length, ...picks.filter((p) => ONLY.some((o) => p.title.startsWith(o))));
 console.log(`found ${picks.length} photos with a stated length\n`);
 for (const p of picks.slice(0, 20)) {
   try {
@@ -65,12 +67,12 @@ for (const p of picks.slice(0, 20)) {
     const r = await fetch(`${APP}/api/estimate`, {
       method: "POST",
       headers: { "content-type": "application/json", origin: APP },
-      body: JSON.stringify({ image }),
+      body: JSON.stringify({ image, width: p.width, height: p.height }),
     });
     const g = await r.json();
     const diff = g.lengthCm != null ? (g.lengthCm - p.stated).toFixed(1) : "—";
     console.log(
-      [p.title, `stated ${p.stated} cm`, `guess ${g.lengthCm ?? "none"}`, `diff ${diff}`, `ruler ${g.rulerVisible}`, `${((Date.now() - t) / 1000).toFixed(1)}s`].join(" | "),
+      [p.title, `stated ${p.stated} cm`, `guess ${g.lengthCm ?? "none"} (${g.method ?? "-"}; model said ${g.modelLengthCm ?? "none"})`, `diff ${diff}`, `ruler ${g.rulerVisible}`, `${((Date.now() - t) / 1000).toFixed(1)}s`].join(" | "),
     );
     console.log("   ", p.desc);
   } catch (e) {

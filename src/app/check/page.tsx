@@ -54,6 +54,11 @@ export default function CheckPage() {
       const s = g?.speciesId ? findSpecies(g.speciesId) ?? null : null;
       setSpecies(s);
       if (g?.lengthCm != null) setLength(String(g.lengthCm));
+      if (g?.points) {
+        const { a, b, snout, tail, rulerCm: cm } = g.points;
+        setPts([a, b, snout, tail]);
+        setRulerCm(cm);
+      }
       setNoRuler(Boolean(g) && g!.lengthCm == null);
       setAskLength(!g || g.lengthCm == null);
       setStep("review");
@@ -174,13 +179,7 @@ export default function CheckPage() {
               setPts([...pts, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }]);
             }}
           />
-          {pts.map((p, i) => (
-            <span
-              key={i}
-              className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-sea"}`}
-              style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
-            />
-          ))}
+          <Marks pts={pts} />
         </div>
         {pts.length === 1 && (
           <div className="flex items-center justify-center gap-3">
@@ -290,8 +289,16 @@ export default function CheckPage() {
   return (
     <div className="space-y-5">
       {photo && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt="" className="aspect-[4/3] w-full rounded-3xl object-cover" />
+        <div className="relative overflow-hidden rounded-3xl bg-ink">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={photo}
+            alt=""
+            className="w-full"
+            onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
+          />
+          {pts.length === 4 && <Marks pts={pts} />}
+        </div>
       )}
 
       {species ? (
@@ -327,9 +334,9 @@ export default function CheckPage() {
             +
           </button>
         </div>
-        {photo && askLength && (
+        {photo && (askLength || pts.length === 4) && (
           <button onClick={() => setStep("measure")} className="mt-3 w-full text-center font-medium text-sea underline">
-            {t.measureByTap}
+            {pts.length === 4 ? t.adjust : t.measureByTap}
           </button>
         )}
       </div>
@@ -342,5 +349,24 @@ export default function CheckPage() {
         {t.check}
       </button>
     </div>
+  );
+}
+
+/** Ruler marks (sand) and nose/tail (sea) with the lines between them, drawn over the photo. */
+function Marks({ pts }: { pts: Pt[] }) {
+  return (
+    <>
+      <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        {pts.length >= 2 && <line x1={pts[0].x * 100} y1={pts[0].y * 100} x2={pts[1].x * 100} y2={pts[1].y * 100} stroke="#e8d9b5" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+        {pts.length >= 4 && <line x1={pts[2].x * 100} y1={pts[2].y * 100} x2={pts[3].x * 100} y2={pts[3].y * 100} stroke="#ffffff" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+      </svg>
+      {pts.map((p, i) => (
+        <span
+          key={i}
+          className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-sea"}`}
+          style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
+        />
+      ))}
+    </>
   );
 }
