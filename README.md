@@ -12,14 +12,17 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 
 | Part | State |
 |---|---|
-| Check screen (species, length, verdict with sources) | Working |
-| Measure on photo (tap ruler marks, nose, tail) — photo never leaves the phone | Working |
-| Trip log vs daily limit | Working (on-device) |
-| Catch report draft | Working — **not** EAD's official form |
-| Anonymous proof counter | API built; storage not connected yet |
+| Separate English and Arabic (right-to-left) versions, chosen on first launch | Working |
+| Camera tab: photo next to a ruler, tap ruler marks, nose and tail to measure (photo never leaves the phone) | Working |
+| Verdict: KEEP / RELEASE / PROTECTED / LIMIT REACHED with one short reason | Working |
+| Fish tab with a photo, minimum size and daily limit for every species | Working |
+| Trips: fish kept per day against the daily limit, catch report draft to copy | Working — the draft is **not** EAD's official form |
+| Demo mode (sample trips; never sent or counted) | Working |
+| Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |
+| Anonymous proof counter + admin page | API built; storage not connected yet |
 | Species suggestion from the photo | Not built |
 | Protected-waters warnings | Coming — not shown until an official source is found |
-| Offline use | Service worker caches the app and the rules table |
+| Offline use | Service worker caches the app, rules and viewed fish photos |
 
 ## Rules sources (all opened 2026-12-09)
 
@@ -32,9 +35,13 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 
 Where the sources leave a gap, the app says so instead of guessing. Rows whose Arabic–English name match is our own reading are marked **"Unverified — check EAD"**.
 
+## Fish photos
+
+Every photo is from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA or public domain). Author, licence and source page for each photo are in `src/data/photo-credits.json` and on the app's Rules & Privacy page. `scripts/fetch-fish-photos.mjs` shows how they were found. Species with no licensed photo show a plain outline instead.
+
 ## Privacy
 
-No names, phone numbers, locations or photos are stored. Photos are drawn on the phone and never uploaded. The trip log stays on the phone. With consent, the counter receives only: species, verdict, yes/no, and the day.
+No names, phone numbers, locations or photos are stored. Photos are drawn on the phone and never uploaded. The trip log stays on the phone. With consent, the counter receives only: species, verdict, yes/no, and the day. Demo mode data is never sent or counted.
 
 ## AI tools used
 

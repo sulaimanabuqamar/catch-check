@@ -1,7 +1,7 @@
-// Catch Check service worker: serve from cache first, refresh in the background.
-// The rules table ships inside the app bundle, so a cached app = cached rules.
-const CACHE = "catch-check-v1";
-const SHELL = ["/", "/trip", "/report", "/rules"];
+// Catch Check service worker: cache first, refresh in the background.
+// The rules ship inside the app bundle, so a cached app = cached rules. Fish photos are cached as they are viewed.
+const CACHE = "catch-check-v2";
+const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -18,8 +18,9 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
-  if (new URL(req.url).pathname.startsWith("/api/")) return; // never cache the counter
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin")) return; // never cache the counter
   e.respondWith(
     caches.open(CACHE).then(async (cache) => {
       const cached = await cache.match(req);
