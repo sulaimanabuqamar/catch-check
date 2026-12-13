@@ -7,21 +7,29 @@ import credits from "@/data/photo-credits.json";
 import { useLang } from "@/components/useLang";
 import { fishStatus } from "@/lib/reason";
 
-type Credit = { file: string; page: string; author: string; license: string; licenseUrl: string | null };
+type Credit = {
+  file: string;
+  page: string;
+  author: string;
+  license: string;
+  licenseUrl: string | null;
+};
 const CREDITS = credits as Record<string, Credit>;
 
 const TEXT = {
   en: {
     back: "Settings",
     title: "Rules & Privacy",
-    legal: "Catch Check is guidance, not legal advice. Rules can change; EAD's current rules always apply.",
+    legal:
+      "Catch Check is guidance, not legal advice. Rules can change; EAD's current rules always apply.",
     checked: `Rules last checked ${RULES_LAST_CHECKED}.`,
     rules: "Rules table",
     fish: "Fish",
     min: "Min cm",
     day: "Per day (person / boat)",
     dash: "A dash means no rule was found in the sources below, not that no rule exists.",
-    unverified: "Unverified — check EAD: the Arabic–English name match is our reading of two lists, not stated by EAD.",
+    unverified:
+      "Unverified — check EAD: the Arabic–English name match is our reading of two lists, not stated by EAD.",
     never: "Never keep (EAD 2023)",
     seasons: "Seasons",
     seasonsText:
@@ -32,26 +40,32 @@ const TEXT = {
     sources: "Sources",
     privacy: "Privacy",
     privacyText: [
-      "Trips and checks are stored only on this phone.",
+      "To use the beta you sign up with your name and email. We keep them on our server (Neon, a database service) and only the Catch Check team can see them, behind a password. They are never shown in the app or shared.",
+      "We record how the app is used, to run and improve the beta: screens opened and time on each, buttons and tabs used, fish checks (fish, length, verdict, your yes/no answers), fish searches, AI results and timings, errors with the steps just before them, and your feedback.",
+      "We also record your device type, operating system, browser, app language and app version. Your country and region come from your network connection. Your exact location and your IP address are not stored.",
+      "Before you sign up, only the fact that the app was opened and which start screen was shown is recorded, with a random device number and no personal data.",
       "Each photo is sent once to Anthropic's Claude AI to guess the fish and its length, then discarded. The app never stores photos.",
-      "With your consent, the app counts anonymous checks and yes/no answers: species, verdict and day only. No name, number, location or photo.",
-      "Demo mode data is never sent or counted.",
+      "Trips and checks are also saved on this phone. Demo mode activity is marked as demo and never counted in our results.",
+      "To remove everything we hold about you, tap Delete my account in Settings. To ask a question, tap Report a problem in Settings.",
     ],
     photos: "Photo credits",
     noPhoto: "No licensed photo found for:",
-    latin: "Latin names are standard references, not part of the legal text. Fish on neither EAD list (e.g. Sultan Ibrahim, tuna, dorado) are allowed with no size or daily limit, because EAD's factsheet allows all fish except the 24 with limits and the prohibited list.",
+    latin:
+      "Latin names are standard references, not part of the legal text. Fish on neither EAD list (e.g. Sultan Ibrahim, tuna, dorado) are allowed with no size or daily limit, because EAD's factsheet allows all fish except the 24 with limits and the prohibited list.",
   },
   ar: {
     back: "الإعدادات",
     title: "القوانين والخصوصية",
-    legal: "فحص الصيد إرشاد وليس استشارة قانونية. القوانين قد تتغير، وتطبق دائماً قوانين هيئة البيئة الحالية.",
+    legal:
+      "فحص الصيد إرشاد وليس استشارة قانونية. القوانين قد تتغير، وتطبق دائماً قوانين هيئة البيئة الحالية.",
     checked: `آخر مراجعة للقوانين ${RULES_LAST_CHECKED}.`,
     rules: "جدول القوانين",
     fish: "السمكة",
     min: "الحد الأدنى (سم)",
     day: "يومياً (فرد / قارب)",
     dash: "الشرطة تعني أننا لم نجد قاعدة في المصادر أدناه، لا أن القاعدة غير موجودة.",
-    unverified: "غير مؤكد — راجع هيئة البيئة: مطابقة الاسم العربي بالإنجليزي من قراءتنا لقائمتين.",
+    unverified:
+      "غير مؤكد — راجع هيئة البيئة: مطابقة الاسم العربي بالإنجليزي من قراءتنا لقائمتين.",
     never: "لا تحتفظ بها أبداً (هيئة البيئة 2023)",
     seasons: "المواسم",
     seasonsText:
@@ -62,14 +76,18 @@ const TEXT = {
     sources: "المصادر",
     privacy: "الخصوصية",
     privacyText: [
-      "تحفظ الرحلات والفحوص على هذا الهاتف فقط.",
+      "للاستخدام التجريبي تسجّل باسمك وبريدك الإلكتروني. نحفظهما على خادمنا (Neon، خدمة قواعد بيانات) ولا يراهما إلا فريق فحص الصيد بكلمة مرور. لا يظهران في التطبيق ولا يُشاركان.",
+      "نسجّل طريقة استخدام التطبيق لتشغيل النسخة التجريبية وتحسينها: الشاشات المفتوحة والوقت في كل منها، والأزرار والتبويبات المستخدمة، وفحوص الأسماك (النوع والطول والنتيجة وإجاباتك بنعم أو لا)، وعمليات البحث، ونتائج الذكاء الاصطناعي وأوقاتها، والأخطاء مع الخطوات التي سبقتها، وملاحظاتك.",
+      "نسجّل أيضاً نوع الجهاز ونظام التشغيل والمتصفح ولغة التطبيق وإصداره. يُعرف بلدك ومنطقتك من اتصال الشبكة. لا نحفظ موقعك الدقيق ولا عنوان IP.",
+      "قبل التسجيل، لا يُسجَّل إلا فتح التطبيق وشاشة البداية التي ظهرت، مع رقم عشوائي للجهاز ودون أي بيانات شخصية.",
       "تُرسل كل صورة مرة واحدة إلى الذكاء الاصطناعي Claude من Anthropic لتخمين نوع السمكة وطولها ثم تُحذف. التطبيق لا يحفظ الصور.",
-      "بموافقتك، يعدّ التطبيق الفحوص وإجابات نعم/لا دون أي بيانات شخصية: النوع والنتيجة واليوم فقط.",
-      "بيانات وضع العرض لا ترسل ولا تحتسب.",
+      "تُحفظ الرحلات والفحوص أيضاً على هذا الهاتف. يُعلَّم نشاط وضع العرض بأنه تجريبي ولا يُحتسب في نتائجنا.",
+      "لحذف كل ما نحفظه عنك اضغط حذف حسابي في الإعدادات. ولأي سؤال اضغط الإبلاغ عن مشكلة في الإعدادات.",
     ],
     photos: "حقوق الصور",
     noPhoto: "لم نجد صورة مرخصة لـ:",
-    latin: "الأسماء اللاتينية مرجعية وليست جزءاً من النص القانوني. الأسماك غير المدرجة في قائمتي هيئة البيئة (مثل سلطان إبراهيم والتونة والدورادو) مسموح صيدها دون حد للحجم أو العدد، لأن نشرة الهيئة تسمح بصيد كل الأسماك عدا 24 نوعاً محدودة الكمية والأنواع المحظورة.",
+    latin:
+      "الأسماء اللاتينية مرجعية وليست جزءاً من النص القانوني. الأسماك غير المدرجة في قائمتي هيئة البيئة (مثل سلطان إبراهيم والتونة والدورادو) مسموح صيدها دون حد للحجم أو العدد، لأن نشرة الهيئة تسمح بصيد كل الأسماك عدا 24 نوعاً محدودة الكمية والأنواع المحظورة.",
   },
 };
 
@@ -84,7 +102,9 @@ export default function RulesPage() {
         {x.back}
       </Link>
       <h1 className="text-2xl font-bold">{x.title}</h1>
-      <p className="text-ink-soft">{x.legal} {x.checked}</p>
+      <p className="text-ink-soft">
+        {x.legal} {x.checked}
+      </p>
 
       <section>
         <h2 className="mb-2 text-lg font-bold">{x.privacy}</h2>
@@ -114,14 +134,28 @@ export default function RulesPage() {
                   <tr key={s.id} className="align-top">
                     <td className="p-2">
                       <b>{name(s)}</b>
-                      {lang === "en" && s.en && <span className="block text-ink-soft">{s.en}</span>}
-                      {s.latin && <i className="block text-ink-soft" dir="ltr">{s.latin}</i>}
+                      {lang === "en" && s.en && (
+                        <span className="block text-ink-soft">{s.en}</span>
+                      )}
+                      {s.latin && (
+                        <i className="block text-ink-soft" dir="ltr">
+                          {s.latin}
+                        </i>
+                      )}
                       {(s.nameMatch === "order" || s.nameMatch === "none") && (
                         <span className="block text-limit">{x.unverified}</span>
                       )}
                     </td>
-                    <td className="p-2">{st === "protected" ? <b className="text-protected">—</b> : (s.minCm ?? "—")}</td>
-                    <td className="p-2">{s.perPerson ? `${s.perPerson} / ${s.perBoat}` : "—"}</td>
+                    <td className="p-2">
+                      {st === "protected" ? (
+                        <b className="text-protected">—</b>
+                      ) : (
+                        (s.minCm ?? "—")
+                      )}
+                    </td>
+                    <td className="p-2">
+                      {s.perPerson ? `${s.perPerson} / ${s.perBoat}` : "—"}
+                    </td>
                   </tr>
                 );
               })}
@@ -153,7 +187,12 @@ export default function RulesPage() {
         <ul className="space-y-3 text-sm" dir="ltr">
           {Object.values(SOURCES).map((s) => (
             <li key={s.id}>
-              <a className="text-sea underline" href={s.url} target="_blank" rel="noopener noreferrer">
+              <a
+                className="text-sea underline"
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {s.title}
               </a>
               <span className="block text-ink-soft">
@@ -170,12 +209,22 @@ export default function RulesPage() {
           {Object.entries(CREDITS).map(([id, c]) => (
             <li key={id}>
               <b>{id}</b>:{" "}
-              <a className="text-sea underline" href={c.page} target="_blank" rel="noopener noreferrer">
+              <a
+                className="text-sea underline"
+                href={c.page}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 {c.file}
               </a>{" "}
               by {c.author},{" "}
               {c.licenseUrl ? (
-                <a className="underline" href={c.licenseUrl} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="underline"
+                  href={c.licenseUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {c.license}
                 </a>
               ) : (

@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation";
 import { findSpecies, SPECIES, Species } from "@/data/species";
 import { check, type VerdictType } from "@/lib/verdict";
 import {
+  feedbackDone,
   getPhoto,
   keptToday,
   markKept,
   saveCheck,
-  sendEvent,
+  setFeedbackDone,
   setPhoto,
   type CheckRecord,
 } from "@/lib/store";
+import { setScreen, track } from "@/lib/track";
+import FeedbackForm from "@/components/FeedbackForm";
 import { estimate } from "@/lib/estimate";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
 import { useLang } from "@/components/useLang";
@@ -21,7 +24,14 @@ import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
 
 type Pt = { x: number; y: number };
-type Step = "start" | "estimating" | "review" | "measure" | "fish" | "verdict";
+type Step =
+  | "start"
+  | "estimating"
+  | "review"
+  | "measure"
+  | "fish"
+  | "verdict"
+  | "feedback";
 
 export default function CheckPage() {
   const { t, name } = useLang();
@@ -44,6 +54,14 @@ export default function CheckPage() {
     before: number;
   } | null>(null);
   const [answered, setAnswered] = useState(false);
+  // what the AI said, to compare with what the angler finally checked
+  const [tapped, setTapped] = useState(false);
+  const [ai, setAi] = useState<{
+    speciesId: string | null;
+    lengthCm: number | null;
+  } | null>(null);
+
+  useEffect(() => setScreen(`check:${step}`), [step]);
 
   // a new photo (from the camera button) restarts the flow
   const [lastPhoto, setLastPhoto] = useState(photo);
@@ -66,6 +84,7 @@ export default function CheckPage() {
     let live = true;
     estimate(photo).then((g) => {
       if (!live) return;
+      setAi(g ? { speciesId: g.speciesId, lengthCm: g.lengthCm } : null);
       const s = g?.speciesId ? (findSpecies(g.speciesId) ?? null) : null;
       setSpecies(s);
       setCands(
@@ -98,6 +117,22 @@ export default function CheckPage() {
       : SPECIES;
   }, [q]);
 
+  useEffect(() => {
+    const k = q.trim();
+    if (k.length < 2) return;
+    const id = setTimeout(
+      () =>
+        track("fish_search", {
+          q: k.slice(0, 40),
+          results: list.length,
+          in: "check",
+        }),
+      1200,
+    );
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+
   const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, (a.y - b.y) * aspect);
   const measured =
     pts.length === 4 && dist(pts[0], pts[1]) > 0
@@ -107,8 +142,18 @@ export default function CheckPage() {
       : null;
 
   function finish() {
+    // after the first verdict on this phone, ask for feedback once
+    if (!feedbackDone()) {
+      setStep("feedback");
+      return;
+    }
     setPhoto(null);
     router.push("/");
+  }
+
+  function pick(s: Species, via: "list" | "candidate") {
+    track("species_pick", { id: s.id, via, aiSpecies: ai?.speciesId ?? null });
+    setSpecies(s);
   }
 
   function runCheck(s: Species) {
@@ -120,7 +165,18 @@ export default function CheckPage() {
       before,
     ).type;
     const rec = saveCheck({ speciesId: s.id, lengthCm: cm, verdict: v });
-    sendEvent({ kind: "check", speciesId: s.id, verdict: v });
+    track("verdict", {
+      speciesId: s.id,
+      lengthCm: cm,
+      verdict: v,
+      keptBefore: before,
+      withPhoto: Boolean(photo),
+      aiSpecies: ai?.speciesId ?? null,
+      aiLength: ai?.lengthCm ?? null,
+      lengthEdited: ai?.lengthCm != null && cm !== ai.lengthCm,
+      speciesChanged: ai?.speciesId != null && s.id !== ai.speciesId,
+      measuredByTap: tapped,
+    });
     setResult({ rec, v, before });
     setStep("verdict");
   }
@@ -130,6 +186,16 @@ export default function CheckPage() {
     setLength(String(Math.max(0, Math.round((n + d) * 2) / 2)));
     setUnsure(false);
   };
+
+  // ---------- feedback after the first verdict
+  if (step === "feedback") {
+    const done = () => {
+      setFeedbackDone();
+      setPhoto(null);
+      router.push("/");
+    };
+    return <FeedbackForm source="first_verdict" onDone={done} skippable />;
+  }
 
   // ---------- no photo yet
   if (step === "start") {
@@ -143,7 +209,10 @@ export default function CheckPage() {
           {t.takePhoto}
         </CameraInput>
         <button
-          onClick={() => setStep("review")}
+          onClick={() => {
+            track("type_length_start");
+            setStep("review");
+          }}
           className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium"
         >
           {t.typeLength}
@@ -190,7 +259,7 @@ export default function CheckPage() {
             <li key={s.id}>
               <button
                 onClick={() => {
-                  setSpecies(s);
+                  pick(s, "list");
                   setStep("review");
                 }}
                 className="block w-full text-start"
@@ -268,6 +337,8 @@ export default function CheckPage() {
             disabled={measured === null}
             onClick={() => {
               if (measured !== null) setLength(String(measured));
+              setTapped(true);
+              track("measure_tap_done", { lengthCm: measured, rulerCm });
               setNoRuler(false);
               setAskLength(false);
               setStep("review");
@@ -324,6 +395,7 @@ export default function CheckPage() {
             <button
               onClick={() => {
                 markKept(rec.id, true);
+                track("kept_choice", { kept: true, speciesId: species.id });
                 finish();
               }}
               className="h-16 rounded-2xl bg-keep text-lg font-bold text-white"
@@ -331,7 +403,10 @@ export default function CheckPage() {
               {t.keepIt}
             </button>
             <button
-              onClick={finish}
+              onClick={() => {
+                track("kept_choice", { kept: false, speciesId: species.id });
+                finish();
+              }}
               className="h-16 rounded-2xl border-2 border-line bg-white text-lg font-medium"
             >
               {t.releaseIt}
@@ -352,8 +427,7 @@ export default function CheckPage() {
                 <button
                   key={String(yes)}
                   onClick={() => {
-                    sendEvent({
-                      kind: "answer",
+                    track("proof_answer", {
                       speciesId: species.id,
                       verdict: v,
                       wouldHaveKept: yes,
@@ -418,7 +492,7 @@ export default function CheckPage() {
             {cands.map((c) => (
               <li key={c.id}>
                 <button
-                  onClick={() => setSpecies(c)}
+                  onClick={() => pick(c, "candidate")}
                   className="flex w-full items-center gap-3 py-2 text-start"
                 >
                   <FishPhoto

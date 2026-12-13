@@ -13,13 +13,17 @@ export default function Home() {
   const { t, name } = useLang();
   const today = getTrips().find((tr) => tr.date === todayUAE());
   const checks = getChecks().slice(0, 6);
-  const total = today ? Object.values(today.counts).reduce((a, b) => a + b, 0) : 0;
+  const total = today
+    ? Object.values(today.counts).reduce((a, b) => a + b, 0)
+    : 0;
 
   return (
     <div className="space-y-7">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">{t.appName}</h1>
-        {isDemo() && <span className="text-sm text-ink-soft">{t.demoMode}</span>}
+        {isDemo() && (
+          <span className="text-sm text-ink-soft">{t.demoMode}</span>
+        )}
       </header>
 
       <section className="rounded-3xl bg-ink p-5 text-white">
@@ -34,11 +38,19 @@ export default function Home() {
               if (!s) return null;
               const full = s.perPerson !== null && n >= s.perPerson;
               return (
-                <li key={id} className="flex items-center justify-between text-lg">
+                <li
+                  key={id}
+                  className="flex items-center justify-between text-lg"
+                >
                   <span>{name(s)}</span>
                   <span className={full ? "font-bold text-sand" : ""}>
                     {n}
-                    {s.perPerson !== null && <span className="text-white/60"> {t.of} {s.perPerson}</span>}
+                    {s.perPerson !== null && (
+                      <span className="text-white/60">
+                        {" "}
+                        {t.of} {s.perPerson}
+                      </span>
+                    )}
                   </span>
                 </li>
               );
@@ -47,7 +59,10 @@ export default function Home() {
         )}
       </section>
 
-      <CameraInput ariaLabel={t.checkAFish} className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-sea text-lg font-medium text-white">
+      <CameraInput
+        ariaLabel={t.checkAFish}
+        className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-sea text-lg font-medium text-white"
+      >
         <CameraIcon />
         {t.checkAFish}
       </CameraInput>
@@ -63,7 +78,11 @@ export default function Home() {
               if (!s) return null;
               return (
                 <li key={c.id} className="flex items-center gap-3 py-3">
-                  <FishPhoto id={s.id} alt={name(s)} className="h-14 w-20 rounded-xl" />
+                  <FishPhoto
+                    id={s.id}
+                    alt={name(s)}
+                    className="h-14 w-20 rounded-xl"
+                  />
                   <div className="flex-1">
                     <p className="font-medium">{name(s)}</p>
                     {c.lengthCm !== null && (

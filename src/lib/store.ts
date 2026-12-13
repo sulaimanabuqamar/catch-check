@@ -1,4 +1,4 @@
-// All app data lives in localStorage on this phone. No name, number, location or photo.
+// Trips and checks live in localStorage on this phone. Usage events go to /api/track (see track.ts).
 // Demo mode uses its own keys, so sample data never mixes with real data and is never sent.
 import { useSyncExternalStore } from "react";
 import type { Lang } from "./i18n";
@@ -32,6 +32,12 @@ function read<T>(key: string, fallback: T): T {
     return fallback;
   }
 }
+/** Tells every screen that stored data changed. */
+export function notify() {
+  version++;
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(EVT));
+}
+
 function write(key: string, value: unknown) {
   try {
     if (value === undefined) ls()?.removeItem(key);
@@ -73,21 +79,38 @@ export function setDemo(on: boolean) {
 
 // --- checks and kept fish
 const checksKey = () => (isDemo() ? "cc.demo.checks" : "cc.checks");
-export const getChecks = (): CheckRecord[] => read<CheckRecord[]>(checksKey(), []);
+export const getChecks = (): CheckRecord[] =>
+  read<CheckRecord[]>(checksKey(), []);
 
 /** Saves a check. Real data is saved only with consent; demo data always (it's local and fake). */
-export function saveCheck(c: Omit<CheckRecord, "id" | "date" | "kept">): CheckRecord {
-  const rec: CheckRecord = { ...c, id: Math.random().toString(36).slice(2), date: todayUAE(), kept: false };
-  if (isDemo() || getConsent() === true) write(checksKey(), [rec, ...getChecks()]);
+export function saveCheck(
+  c: Omit<CheckRecord, "id" | "date" | "kept">,
+): CheckRecord {
+  const rec: CheckRecord = {
+    ...c,
+    id: Math.random().toString(36).slice(2),
+    date: todayUAE(),
+    kept: false,
+  };
+  if (isDemo() || getConsent() === true)
+    write(checksKey(), [rec, ...getChecks()]);
   return rec;
 }
 export function markKept(id: string, kept: boolean) {
-  write(checksKey(), getChecks().map((c) => (c.id === id ? { ...c, kept } : c)));
+  write(
+    checksKey(),
+    getChecks().map((c) => (c.id === id ? { ...c, kept } : c)),
+  );
 }
 export function keptToday(speciesId: string): number {
   const today = todayUAE();
-  return getChecks().filter((c) => c.kept && c.date === today && c.speciesId === speciesId).length;
+  return getChecks().filter(
+    (c) => c.kept && c.date === today && c.speciesId === speciesId,
+  ).length;
 }
+export const feedbackDone = () => read<boolean>("cc.fb", false);
+export const setFeedbackDone = () => write("cc.fb", true);
+
 export function clearData() {
   write("cc.checks", undefined);
   write("cc.demo.checks", undefined);
@@ -103,18 +126,9 @@ export function getTrips(): { date: string; counts: Record<string, number> }[] {
     day[c.speciesId] = (day[c.speciesId] ?? 0) + 1;
     byDay.set(c.date, day);
   }
-  return [...byDay.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).map(([date, counts]) => ({ date, counts }));
-}
-
-// --- anonymous proof counter (never in demo mode, only with consent)
-export function sendEvent(e: { kind: "check" | "answer"; speciesId: string; verdict: string; wouldHaveKept?: boolean }) {
-  if (isDemo() || getConsent() !== true) return;
-  fetch("/api/event", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(e),
-    keepalive: true,
-  }).catch(() => {});
+  return [...byDay.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([date, counts]) => ({ date, counts }));
 }
 
 // --- the photo just taken (kept in memory only)

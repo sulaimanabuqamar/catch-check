@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Sans_Arabic } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import AppShell from "@/components/AppShell";
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -12,13 +12,20 @@ const plex = IBM_Plex_Sans_Arabic({
 
 export const metadata: Metadata = {
   title: "Catch Check",
-  description: "Check if you can keep your fish under Abu Dhabi's recreational fishing rules.",
+  description:
+    "Check if you can keep your fish under Abu Dhabi's recreational fishing rules.",
   manifest: "/manifest.webmanifest",
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0e3b43" };
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#0e3b43",
+};
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={plex.variable}>
       <body className="font-sans antialiased">

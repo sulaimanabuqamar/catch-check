@@ -1,7 +1,9 @@
 // Guesses the species and total length of a fish from one photo taken next to a ruler.
 // Claude points at two ruler marks and at the snout and tail tip; this code does the
 // measurement maths. The photo is sent once to Anthropic's Claude API and is not stored.
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { db } from "@/lib/db";
+import { clientIds, logEvent } from "@/lib/server-events";
 import { SPECIES } from "@/data/species";
 import { claudeSize } from "@/lib/resize";
 
@@ -87,6 +89,7 @@ const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
 // One reading of the photo by the model.
 async function ask(
+  usage: { input: number; output: number },
   key: string,
   image: string,
   w: number,
@@ -124,6 +127,8 @@ async function ask(
   });
   if (!res.ok) throw new Error(`model ${res.status}`);
   const data = await res.json();
+  usage.input += Number(data.usage?.input_tokens) || 0;
+  usage.output += Number(data.usage?.output_tokens) || 0;
   return JSON.parse(
     data.content?.find((b: { type: string }) => b.type === "text")?.text,
   );
@@ -274,10 +279,38 @@ export async function POST(req: Request) {
   // the size Claude actually sees (equal to width × height when the app pre-resized)
   const [w, h] = claudeSize(width, height);
 
+  // one "ai_request" event per photo, written after the reply is sent (tokens, time, result)
+  const ids = clientIds(req);
+  const usage = { input: 0, output: 0 };
+  const t0 = Date.now();
+  let tries = 0;
+  const record = (details: Record<string, unknown>) => {
+    const sql = db();
+    if (!sql) return;
+    after(() =>
+      logEvent(sql, {
+        ...ids,
+        name: "ai_request",
+        screen: ids.screen ?? "check:estimating",
+        details: {
+          ...details,
+          ms: Date.now() - t0,
+          tries,
+          inputTokens: usage.input,
+          outputTokens: usage.output,
+          model: MODEL,
+          bytes: Math.round((image as string).length * 0.75),
+          w,
+          h,
+        },
+      }).catch(() => {}),
+    );
+  };
+
   try {
     // Read the photo; if the length is missing or doubtful, read it once more and keep the better reading.
-    const t0 = Date.now();
-    let r = measure(await ask(key, image, w, h, 15_000), w, h);
+    tries = 1;
+    let r = measure(await ask(usage, key, image, w, h, 15_000), w, h);
     const left = 27_000 - (Date.now() - t0);
     if (
       (r.lengthCm === null && r.rulerVisible) ||
@@ -285,15 +318,27 @@ export async function POST(req: Request) {
     ) {
       if (left > 6_000) {
         try {
-          const r2 = measure(await ask(key, image, w, h, left), w, h);
+          tries = 2;
+          const r2 = measure(await ask(usage, key, image, w, h, left), w, h);
           const score = (x: typeof r) =>
             x.lengthCm === null ? 0 : x.unsure ? 1 : 2;
           if (score(r2) > score(r)) r = r2;
         } catch {}
       }
     }
+    record({
+      ok: true,
+      speciesId: r.speciesId,
+      confidence: r.speciesConfidence,
+      lengthCm: r.lengthCm,
+      unsure: r.unsure,
+      ruler: r.rulerVisible,
+    });
     return NextResponse.json({ ok: true, ...r });
-  } catch {
+  } catch (e) {
+    const message =
+      e instanceof Error ? e.message.slice(0, 200) : "model error";
+    record({ ok: false, error: message });
     return NextResponse.json(
       { ok: false, reason: "model error" },
       { status: 502 },

@@ -4,7 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLang } from "./useLang";
 import CameraInput from "./CameraInput";
-import { CameraIcon, FishIcon, HomeIcon, SettingsIcon, TripsIcon } from "./icons";
+import { track } from "@/lib/track";
+import {
+  CameraIcon,
+  FishIcon,
+  HomeIcon,
+  SettingsIcon,
+  TripsIcon,
+} from "./icons";
 
 export default function Nav() {
   const path = usePathname();
@@ -16,6 +23,9 @@ export default function Nav() {
         href={href}
         className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-xs ${active ? "text-ink" : "text-ink-soft/70"}`}
         aria-current={active ? "page" : undefined}
+        onClick={() =>
+          track("tab_click", { tab: href === "/" ? "home" : href.slice(1) })
+        }
       >
         <Icon />
         <span className={active ? "font-medium" : ""}>{label}</span>

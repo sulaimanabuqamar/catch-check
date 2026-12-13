@@ -53,7 +53,8 @@ const en = {
   reasonMin: (cm: number) => `Minimum ${cm} cm`,
   reasonLimit: (n: number) => `Limit ${n} a day`,
   reasonProtected: "Do not keep",
-  reasonLeft: (n: number) => (n === 0 ? "Last one allowed today" : `${n} more allowed today`),
+  reasonLeft: (n: number) =>
+    n === 0 ? "Last one allowed today" : `${n} more allowed today`,
   reasonOk: "Legal size",
   reasonNoRule: "No size or daily limit",
   measuring: "Measuring your fish…",
@@ -82,10 +83,41 @@ const en = {
   language: "Language",
   demoMode: "Demo mode",
   demoHint: "Sample trips. Never counted.",
-  saveTrips: "Save trips and share anonymous answers",
+  saveTrips: "Save trips on this phone",
   rulesPrivacy: "Rules & Privacy",
-  clearData: "Clear my data",
+  clearData: "Clear trips on this phone",
   confirmClear: "Delete all trips and checks on this phone?",
+
+  signupTitle: "Join the Catch Check beta",
+  signupLead:
+    "Tell us who you are so we can follow up on how the app works for you.",
+  yourName: "Your name",
+  yourEmail: "Your email",
+  signupConsent:
+    "I agree that Catch Check records my name, email, how I use the app (screens, checks, answers) and any errors, to run this beta. Each photo is checked once by AI and not stored. My country and region come from my network; my exact location and IP address are not stored.",
+  nameNeeded: "Please enter your name.",
+  emailNeeded: "Please enter a valid email.",
+  consentNeeded: "Please tick the box to continue.",
+  signupFailed: "Couldn't sign you up. Check your connection and try again.",
+  signingUp: "Signing up…",
+  start: "Start",
+  reportProblem: "Report a problem",
+  howWasIt: "How was your first check?",
+  rateIt: "Rate the app",
+  rateLow: "Poor",
+  rateHigh: "Great",
+  whatWrong: "What went wrong?",
+  whatAdd: "What would you add?",
+  send: "Send",
+  skip: "Skip",
+  deleteAccount: "Delete my account",
+  confirmDeleteAccount:
+    "Delete your name, email and all your usage data from our server?",
+  deleteFailed:
+    "Couldn't delete your account. Check your connection and try again.",
+  crashTitle: "Something went wrong",
+  crashBody: "We've been told about it.",
+  tryAgain: "Try again",
 };
 
 type Dict = typeof en;
@@ -143,7 +175,8 @@ const ar: Dict = {
   reasonMin: (cm: number) => `الحد الأدنى ${cm} سم`,
   reasonLimit: (n: number) => `الحد ${n} يومياً`,
   reasonProtected: "لا تحتفظ بها",
-  reasonLeft: (n: number) => (n === 0 ? "هذه آخر سمكة مسموحة اليوم" : `يسمح لك بـ ${n} أخرى اليوم`),
+  reasonLeft: (n: number) =>
+    n === 0 ? "هذه آخر سمكة مسموحة اليوم" : `يسمح لك بـ ${n} أخرى اليوم`,
   reasonOk: "حجم قانوني",
   reasonNoRule: "لا حد للحجم أو العدد",
   measuring: "جارٍ قياس السمكة…",
@@ -172,10 +205,38 @@ const ar: Dict = {
   language: "اللغة",
   demoMode: "وضع العرض",
   demoHint: "رحلات تجريبية لا تُحتسب.",
-  saveTrips: "حفظ الرحلات ومشاركة إجابات مجهولة",
+  saveTrips: "حفظ الرحلات على هذا الهاتف",
   rulesPrivacy: "القوانين والخصوصية",
-  clearData: "حذف بياناتي",
+  clearData: "حذف الرحلات من هذا الهاتف",
   confirmClear: "حذف كل الرحلات والفحوص من هذا الهاتف؟",
+
+  signupTitle: "انضم إلى النسخة التجريبية من فحص الصيد",
+  signupLead: "أخبرنا من أنت لنتابع معك كيف يعمل التطبيق.",
+  yourName: "اسمك",
+  yourEmail: "بريدك الإلكتروني",
+  signupConsent:
+    "أوافق على أن يسجّل فحص الصيد اسمي وبريدي الإلكتروني وطريقة استخدامي للتطبيق (الشاشات والفحوص والإجابات) وأي أخطاء، لتشغيل هذه النسخة التجريبية. تُفحص كل صورة مرة واحدة بالذكاء الاصطناعي ولا تُحفظ. يُعرف بلدي ومنطقتي من الشبكة، ولا يُحفظ موقعي الدقيق ولا عنوان IP.",
+  nameNeeded: "يرجى كتابة اسمك.",
+  emailNeeded: "يرجى كتابة بريد إلكتروني صحيح.",
+  consentNeeded: "يرجى وضع علامة في المربع للمتابعة.",
+  signupFailed: "تعذّر التسجيل. تحقق من الاتصال وحاول مرة أخرى.",
+  signingUp: "جارٍ التسجيل…",
+  start: "ابدأ",
+  reportProblem: "الإبلاغ عن مشكلة",
+  howWasIt: "كيف كان فحصك الأول؟",
+  rateIt: "قيّم التطبيق",
+  rateLow: "ضعيف",
+  rateHigh: "ممتاز",
+  whatWrong: "ما الذي لم ينجح؟",
+  whatAdd: "ماذا تضيف؟",
+  send: "إرسال",
+  skip: "تخطي",
+  deleteAccount: "حذف حسابي",
+  confirmDeleteAccount: "حذف اسمك وبريدك وكل بيانات استخدامك من خادمنا؟",
+  deleteFailed: "تعذّر حذف الحساب. تحقق من الاتصال وحاول مرة أخرى.",
+  crashTitle: "حدث خطأ",
+  crashBody: "وصلنا بلاغ عنه.",
+  tryAgain: "حاول مرة أخرى",
 };
 
 export const DICT: Record<Lang, Dict> = { en, ar };
@@ -183,5 +244,9 @@ export type { Dict };
 
 export function formatDate(iso: string, lang: Lang) {
   const d = new Date(iso + "T12:00:00+04:00");
-  return d.toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+  return d.toLocaleDateString(lang === "ar" ? "ar-AE" : "en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  });
 }

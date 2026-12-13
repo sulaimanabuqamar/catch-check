@@ -1,6 +1,7 @@
 // Shrinks the photo on the phone to the size Claude reads, and asks /api/estimate for the
 // fish and its length.
 import { claudeSize } from "./resize";
+import { idHeaders, reportError, track } from "./track";
 
 type Pt = { x: number; y: number }; // fractions of the photo's width / height
 export type Guess = {
@@ -31,15 +32,50 @@ async function toJpeg(url: string) {
 
 /** Returns null when the guess isn't available (no key, offline, error) — the app then asks the angler. */
 export async function estimate(photoUrl: string): Promise<Guess | null> {
+  const t0 = performance.now();
+  let sentBytes = 0;
   try {
+    const body = await toJpeg(photoUrl);
+    sentBytes = Math.round(body.image.length * 0.75);
     const res = await fetch("/api/estimate", {
       method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(await toJpeg(photoUrl)),
+      headers: { "content-type": "application/json", ...idHeaders() },
+      body: JSON.stringify(body),
     });
-    if (!res.ok) return null;
+    const ms = Math.round(performance.now() - t0);
+    if (!res.ok) {
+      reportError("ai", new Error(`AI request failed (${res.status})`), {
+        endpoint: "/api/estimate",
+        status: res.status,
+        ms,
+        sentBytes,
+      });
+      track("ai_result", { ok: false, status: res.status, ms, sentBytes });
+      return null;
+    }
     const d = await res.json();
-    if (!d.ok) return null;
+    if (!d.ok) {
+      reportError(
+        "ai",
+        new Error(`AI returned no result (${d.reason ?? "unknown"})`),
+        { endpoint: "/api/estimate", ms, sentBytes },
+      );
+      track("ai_result", { ok: false, ms, sentBytes });
+      return null;
+    }
+    track("ai_result", {
+      ok: true,
+      ms,
+      sentBytes,
+      w: body.width,
+      h: body.height,
+      speciesId: d.speciesId,
+      confidence: d.speciesConfidence,
+      candidates: Array.isArray(d.candidates) ? d.candidates.length : 0,
+      lengthCm: d.lengthCm,
+      unsure: Boolean(d.unsure),
+      ruler: d.rulerVisible,
+    });
     return {
       speciesId: d.speciesId,
       candidates: Array.isArray(d.candidates) ? d.candidates : [],
@@ -49,7 +85,18 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
       ruler: d.rulerVisible,
       points: d.points,
     };
-  } catch {
+  } catch (e) {
+    reportError("ai", e, {
+      endpoint: "/api/estimate",
+      ms: Math.round(performance.now() - t0),
+      sentBytes,
+    });
+    track("ai_result", {
+      ok: false,
+      ms: Math.round(performance.now() - t0),
+      sentBytes,
+      offline: !navigator.onLine,
+    });
     return null;
   }
 }
