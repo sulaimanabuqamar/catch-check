@@ -21,7 +21,9 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 | Trips: fish kept per day against the daily limit, catch report draft to copy | Working — the draft is **not** EAD's official form |
 | Demo mode (sample trips; never sent or counted) | Working |
 | Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |
-| Anonymous proof counter (Neon Postgres via Vercel) and read-only counts page at `/admin` | Working |
+| Beta sign-up (name, email, consent) before first use | Working |
+| Usage, error and feedback recording (one event table in Neon Postgres via Vercel) | Working |
+| Password-protected `/admin`: users, per-user timeline, insights (activity, retention, sessions, funnel, feature use, AI cost, technical), errors, feedback, CSV and anonymised CSV | Working |
 | AI guess of the fish and its length from the photo, shown as points on the photo (editable) | Working. When the reading looks doubtful the app says *"Check this length against the ruler"*; offline or without a key it asks for the fish and length |
 | Protected-waters warnings | Coming — not shown until an official source is found |
 | Offline use | Service worker caches the app, rules and viewed fish photos |
@@ -79,7 +81,7 @@ Every photo is from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA
 
 ## Privacy
 
-No names, phone numbers, locations or photos are stored. Each photo is sent once to Anthropic's Claude API to guess the fish and its length, and is not stored by the app. The trip log stays on the phone. With consent, the counter receives only: species, verdict, yes/no, and the day. Demo mode data is never sent or counted.
+Beta users sign up with a name and email and agree to their use being recorded. Name and email are stored only in the server database and shown only on the password-protected `/admin`; the anonymised CSVs leave them out. The app records screens, actions, fish checks, AI results and timings, errors (with the 10 actions before each) and feedback, plus device type, OS, browser, network type, app version, and country and region from the network. No IP address, exact location or phone number is stored. Each photo is sent once to Anthropic's Claude API to guess the fish and its length, and is not stored by the app. The trip log stays on the phone. Demo-mode activity is marked and never counted. Users can delete everything from Settings. Team devices are marked by opening the app once with `?t=internal` and are hidden in `/admin` by default.
 
 ## AI tools used
 
