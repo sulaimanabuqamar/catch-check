@@ -1,6 +1,6 @@
 // CSV downloads for /admin. Refused without the admin cookie.
 // anon=1 removes names and emails (and masks email addresses typed into feedback or errors).
-import { db, ID_RE } from "@/lib/db";
+import { db, ensureSchema, ID_RE } from "@/lib/db";
 import { isAdminRequest } from "@/lib/admin-auth";
 import {
   describe,
@@ -177,6 +177,38 @@ export async function GET(req: Request) {
         "details",
         "app_version",
         "team",
+      ]),
+    );
+  } else if (table === "sessions") {
+    await ensureSchema(sql);
+    const rows = (await sql`
+      SELECT s.id, s.user_id, u.name, u.email, s.started_at, s.last_seen, s.app_version, s.internal,
+        extract(epoch FROM s.last_seen - s.started_at)::int AS seconds,
+        (SELECT string_agg(e.screen, ' > ' ORDER BY e.ts) FROM app_events e WHERE e.session_id = s.id AND e.name = 'screen_view') AS path,
+        (SELECT count(*) FROM app_events e WHERE e.session_id = s.id AND e.name = 'verdict')::int AS checks
+      FROM app_sessions s LEFT JOIN app_users u ON u.id = s.user_id
+      WHERE ${team} OR NOT s.internal ORDER BY s.started_at DESC`) as Record<
+      string,
+      unknown
+    >[];
+    csv = toCsv(
+      rows.map((r) => ({
+        ...r,
+        start_uae: fmtTime(r.started_at as string),
+        end_uae: fmtTime(r.last_seen as string),
+      })),
+      named([
+        "id",
+        "user_id",
+        "name",
+        "email",
+        "start_uae",
+        "end_uae",
+        "seconds",
+        "checks",
+        "path",
+        "app_version",
+        "internal",
       ]),
     );
   } else return new Response("Unknown table", { status: 400 });

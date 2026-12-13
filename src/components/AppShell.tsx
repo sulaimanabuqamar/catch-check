@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { getLang, setConsent, setLang } from "@/lib/store";
 import {
   APP_VERSION,
+  apiCall,
+  heartbeat,
   deviceId,
   flush,
   getUid,
@@ -89,12 +91,14 @@ function useTracker(path: string) {
     document.addEventListener("visibilitychange", onHide);
     window.addEventListener("pagehide", onPageHide);
     const tick = setInterval(() => flush(), 20000);
+    const beat = setInterval(heartbeat, 30000);
     return () => {
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onReject);
       document.removeEventListener("visibilitychange", onHide);
       window.removeEventListener("pagehide", onPageHide);
       clearInterval(tick);
+      clearInterval(beat);
     };
   }, []);
 
@@ -191,7 +195,7 @@ function SignUp() {
       const hi = await nav.userAgentData
         ?.getHighEntropyValues?.(["platformVersion"])
         .catch(() => undefined);
-      const res = await fetch("/api/signup", {
+      const res = await apiCall("/api/signup", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({

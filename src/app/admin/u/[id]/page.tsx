@@ -76,6 +76,11 @@ async function Timeline({
   if (!u) return <p>Not found.</p>;
   const events = await userEvents(sql, id);
   const times = screenTimes(events);
+  const shown = events.filter(
+    (e) =>
+      e.name !== "heartbeat" &&
+      !(e.name === "api_call" && e.details?.ok === true),
+  );
 
   // per-screen totals
   const totals = new Map<string, number>();
@@ -86,6 +91,20 @@ async function Timeline({
         (totals.get(e.screen ?? "") ?? 0) + times.get(e.id)!,
       );
   const sessions = new Set(events.map((e) => e.session_id)).size;
+  const bySession = new Map<string, { a: number; b: number }>();
+  for (const e of events) {
+    const t = new Date(e.ts).getTime();
+    const k = e.session_id ?? "";
+    const r = bySession.get(k);
+    bySession.set(
+      k,
+      r ? { a: Math.min(r.a, t), b: Math.max(r.b, t) } : { a: t, b: t },
+    );
+  }
+  const sessionSeconds = [...bySession.values()].reduce(
+    (s, r) => s + (r.b - r.a) / 1000,
+    0,
+  );
 
   return (
     <div className="space-y-6">
@@ -116,6 +135,7 @@ async function Timeline({
           ["Browser", [u.browser, u.browser_version].filter(Boolean).join(" ")],
           ["Sessions", String(sessions)],
           ["Events", String(events.length)],
+          ["Time in app", fmtDuration(sessionSeconds)],
         ].map(([k, v]) => (
           <div key={k}>
             <dt className="text-ink-soft">{k}</dt>
@@ -151,10 +171,15 @@ async function Timeline({
         </a>
       </div>
 
+      <p className="text-sm text-ink-soft">
+        Heartbeats ({events.filter((e) => e.name === "heartbeat").length}) and
+        successful API calls are hidden below; they still count towards time on
+        screen.
+      </p>
       <ol className="divide-y divide-line border-y border-line text-sm">
-        {events.map((e, i) => {
+        {shown.map((e, i) => {
           const newSession =
-            i === 0 || events[i - 1].session_id !== e.session_id;
+            i === 0 || shown[i - 1].session_id !== e.session_id;
           const d = (e.details ?? {}) as Record<string, unknown>;
           const tone =
             e.name === "error"

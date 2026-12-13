@@ -13,6 +13,7 @@ import {
   type EventRow,
 } from "@/lib/admin-data";
 import { ErrorDetail, LoginForm } from "@/components/admin/ui";
+import Insights from "@/components/admin/Insights";
 
 export const metadata = {
   title: "Admin — Catch Check",
@@ -40,11 +41,13 @@ async function Admin({ searchParams }: { searchParams: SP }) {
 
   const team = sp.team === "1";
   const view =
-    sp.view === "errors" || sp.view === "feedback" ? sp.view : "users";
+    sp.view === "errors" || sp.view === "feedback" || sp.view === "insights"
+      ? sp.view
+      : "users";
   const s = await summary(sql, team);
   const q = (v: string, t = team) => `/admin?view=${v}${t ? "&team=1" : ""}`;
   const csv = (table: string, anon: boolean) =>
-    `/api/admin/csv?table=${table}${anon ? "&anon=1" : ""}${team ? "&team=1" : ""}`;
+    `/api/admin/csv?table=${table === "insights" ? "sessions" : table}${anon ? "&anon=1" : ""}${team ? "&team=1" : ""}`;
 
   const stat = (n: number, label: string) => (
     <div>
@@ -88,7 +91,7 @@ async function Admin({ searchParams }: { searchParams: SP }) {
       </p>
 
       <nav className="flex gap-2 border-b border-line">
-        {(["users", "errors", "feedback"] as const).map((v) => (
+        {(["users", "insights", "errors", "feedback"] as const).map((v) => (
           <Link
             key={v}
             href={q(v)}
@@ -101,7 +104,7 @@ async function Admin({ searchParams }: { searchParams: SP }) {
 
       <div className="flex flex-wrap gap-4 text-sm">
         <a href={csv(view, false)} className="font-medium text-sea underline">
-          Download CSV
+          {view === "insights" ? "Download sessions CSV" : "Download CSV"}
         </a>
         <a href={csv(view, true)} className="font-medium text-sea underline">
           Download CSV without names and emails
@@ -117,6 +120,7 @@ async function Admin({ searchParams }: { searchParams: SP }) {
       {view === "users" && <Users team={team} />}
       {view === "errors" && <Errors team={team} />}
       {view === "feedback" && <Feedback team={team} />}
+      {view === "insights" && <Insights team={team} />}
     </div>
   );
 }

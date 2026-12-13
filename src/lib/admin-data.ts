@@ -197,6 +197,8 @@ export function describe(e: EventRow): string {
       return "Cleared trips on the phone";
     case "heartbeat":
       return "Still active";
+    case "api_call":
+      return `${str(d.endpoint)} ${d.ok ? "answered" : "failed"} (HTTP ${str(d.status)}) in ${str(d.ms)} ms${d.offline ? ", offline" : ""}`;
     default:
       return `${e.name} ${JSON.stringify(d).slice(0, 200)}`;
   }

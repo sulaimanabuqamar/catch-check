@@ -10,6 +10,7 @@ import {
   clearData,
 } from "@/lib/store";
 import {
+  apiCall,
   deviceId,
   getUid,
   reportError,
@@ -130,7 +131,7 @@ export default function SettingsPage() {
           if (!window.confirm(t.confirmDeleteAccount)) return;
           flush();
           try {
-            const r = await fetch("/api/account", {
+            const r = await apiCall("/api/account", {
               method: "DELETE",
               headers: { "content-type": "application/json" },
               body: JSON.stringify({ uid: getUid(), did: deviceId() }),

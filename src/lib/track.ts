@@ -17,6 +17,8 @@ const recent: { ts: string; screen: string; name: string; d?: string }[] = [];
 let screen = "start";
 let timer: ReturnType<typeof setTimeout> | null = null;
 let sending = false;
+let trackMs: number | null = null; // how long the last /api/track call took
+let trackFails = 0;
 
 function ls() {
   try {
@@ -105,6 +107,7 @@ const PRE_SIGNUP = new Set([
   "screen_view",
   "session_start",
   "error",
+  "api_call",
 ]);
 
 export function track(name: string, details: Record<string, unknown> = {}) {
@@ -114,7 +117,7 @@ export function track(name: string, details: Record<string, unknown> = {}) {
   sessionId(); // keeps the session alive
   const d = isDemo() ? { ...details, demo: true } : details;
   queue.push({ ts, screen, name, details: d });
-  if (name !== "error") {
+  if (name !== "error" && name !== "heartbeat" && name !== "api_call") {
     const brief =
       typeof details.tab === "string"
         ? details.tab
@@ -155,19 +158,22 @@ export function flush(beacon = false) {
     return;
   }
   sending = true;
+  const t0 = performance.now();
   fetch("/api/track", {
     method: "POST",
     headers: { "content-type": "text/plain" },
     body,
     keepalive: true,
   })
-    .then((r) =>
-      r.ok ? r.json() : Promise.reject(new Error(String(r.status))),
-    )
+    .then((r) => {
+      trackMs = Math.round(performance.now() - t0);
+      return r.ok ? r.json() : Promise.reject(new Error(String(r.status)));
+    })
     .then((r: { reset?: boolean }) => {
       if (r.reset) setUid(null); // account no longer exists: show sign-up again
     })
     .catch(() => {
+      trackFails++;
       queue.unshift(...batch); // try again later (offline)
     })
     .finally(() => {
@@ -220,3 +226,39 @@ export function reportError(
 }
 
 export const recentActions = () => recent.slice();
+
+/** Every 30 s while the app is on screen: keeps "online now" and session lengths accurate. */
+export function heartbeat() {
+  if (
+    typeof document === "undefined" ||
+    document.visibilityState !== "visible" ||
+    !getUid()
+  )
+    return;
+  track("heartbeat", { trackMs, trackFails, online: navigator.onLine });
+  flush();
+}
+
+/** fetch() that records how long each API call took and whether it worked (per-endpoint stats in /admin). */
+export async function apiCall(endpoint: string, init: RequestInit) {
+  const t0 = performance.now();
+  try {
+    const r = await fetch(endpoint, init);
+    track("api_call", {
+      endpoint,
+      ms: Math.round(performance.now() - t0),
+      status: r.status,
+      ok: r.ok,
+    });
+    return r;
+  } catch (e) {
+    track("api_call", {
+      endpoint,
+      ms: Math.round(performance.now() - t0),
+      status: 0,
+      ok: false,
+      offline: !navigator.onLine,
+    });
+    throw e;
+  }
+}

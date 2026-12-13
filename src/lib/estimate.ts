@@ -1,7 +1,7 @@
 // Shrinks the photo on the phone to the size Claude reads, and asks /api/estimate for the
 // fish and its length.
 import { claudeSize } from "./resize";
-import { idHeaders, reportError, track } from "./track";
+import { apiCall, idHeaders, reportError, track } from "./track";
 
 type Pt = { x: number; y: number }; // fractions of the photo's width / height
 export type Guess = {
@@ -37,7 +37,7 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
   try {
     const body = await toJpeg(photoUrl);
     sentBytes = Math.round(body.image.length * 0.75);
-    const res = await fetch("/api/estimate", {
+    const res = await apiCall("/api/estimate", {
       method: "POST",
       headers: { "content-type": "application/json", ...idHeaders() },
       body: JSON.stringify(body),
