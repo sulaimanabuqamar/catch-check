@@ -125,7 +125,15 @@ async function ask(
       ],
     }),
   });
-  if (!res.ok) throw new Error(`model ${res.status}`);
+  if (!res.ok) {
+    // keep the API's own error text (it never contains the photo or the key) for the error log
+    const why = await res.text().catch(() => "");
+    let msg = why;
+    try {
+      msg = JSON.parse(why)?.error?.message ?? why;
+    } catch {}
+    throw new Error(`model ${res.status}: ${String(msg).slice(0, 300)}`);
+  }
   const data = await res.json();
   usage.input += Number(data.usage?.input_tokens) || 0;
   usage.output += Number(data.usage?.output_tokens) || 0;
@@ -337,7 +345,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, ...r });
   } catch (e) {
     const message =
-      e instanceof Error ? e.message.slice(0, 200) : "model error";
+      e instanceof Error ? e.message.slice(0, 400) : "model error";
     record({ ok: false, error: message });
     return NextResponse.json(
       { ok: false, reason: "model error" },

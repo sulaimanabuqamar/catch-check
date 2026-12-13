@@ -98,9 +98,12 @@ function useTracker(path: string) {
     };
   }, []);
 
+  // app screens are logged once signed up (before that the language and sign-up screens log themselves)
+  const signedUp = Boolean(getUid());
   useEffect(() => {
-    if (path !== "/check") setScreen(SCREENS[path] ?? path.slice(0, 60));
-  }, [path]);
+    if (signedUp && path !== "/check")
+      setScreen(SCREENS[path] ?? path.slice(0, 60));
+  }, [path, signedUp]);
 }
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
