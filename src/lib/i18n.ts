@@ -61,6 +61,8 @@ const en = {
   change: "Change",
   noRuler: "No ruler found. Type the length.",
   checkLength: "Check this length against the ruler",
+  guessLength:
+    "The AI estimated this length from the photo. Change it if you measured the fish.",
   measureByTap: "Measure by tapping",
   adjust: "Adjust the points",
   keepIt: "Keep it",
@@ -189,6 +191,7 @@ const ar: Dict = {
   change: "تغيير",
   noRuler: "لم نجد مسطرة. اكتب الطول.",
   checkLength: "تأكد من الطول على المسطرة",
+  guessLength: "قدّر الذكاء الاصطناعي هذا الطول من الصورة. غيّره إن قست السمكة.",
   measureByTap: "قِس باللمس",
   adjust: "عدّل النقاط",
   keepIt: "سأحتفظ بها",

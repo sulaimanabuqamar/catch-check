@@ -1,6 +1,7 @@
-// Guesses the species and total length of a fish from one photo taken next to a ruler.
-// Claude points at two ruler marks and at the snout and tail tip; this code does the
-// measurement maths. The photo is sent once to Anthropic's Claude API and is not stored.
+// Guesses the species and total length of a fish from one photo.
+// With a ruler or scale in the photo, Claude points at two marks and at the snout and tail tip and
+// this code does the measurement maths. With no scale, Claude estimates the length from the fish
+// and anything of known size around it, and the app tells the angler it is a guess. The photo is sent once to Anthropic's Claude API and is not stored.
 import { NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { clientIds, logEvent } from "@/lib/server-events";
@@ -83,7 +84,7 @@ ${LIST}
 - tail: the tip of the tail fin, the point furthest from the snout.
 If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2, markMid to null. If the fish's ends are not visible, set snout and tail to null.
 
-4. lengthCm: your own estimate of the fish's total length in cm from the scale, or null if there is no scale. Never guess a length without a scale.`;
+4. lengthCm: your own estimate of the fish's total length in cm. With a scale, read it from the scale. With no scale, estimate it from the species' usual body proportions and anything of known size in the photo (a hand, a foot, a shoe, deck boards, a cool box, a rod, a phone); give your best single number. Null only if no fish is visible.`;
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
@@ -242,6 +243,8 @@ function measure(out: any, w: number, h: number) {
     candidates,
     speciesConfidence: out.speciesConfidence,
     rulerVisible: Boolean(out.rulerVisible),
+    // true when the length is the model's guess with no scale to measure against
+    guess: lengthCm !== null && method === "estimate" && !out.rulerVisible,
     lengthCm,
     method,
     modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,

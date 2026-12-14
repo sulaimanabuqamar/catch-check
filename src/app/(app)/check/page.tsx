@@ -42,6 +42,7 @@ export default function CheckPage() {
   const [cands, setCands] = useState<Species[]>([]); // AI's likely fish when it isn't sure
   const [length, setLength] = useState("");
   const [noRuler, setNoRuler] = useState(false); // the AI looked and found no readable ruler
+  const [guess, setGuess] = useState(false); // the AI's length is a guess with no ruler in the photo
   const [askLength, setAskLength] = useState(false); // no length yet, for any reason
   const [unsure, setUnsure] = useState(false); // the AI's two readings disagree: angler should check
   const [q, setQ] = useState("");
@@ -72,6 +73,7 @@ export default function CheckPage() {
     setCands([]);
     setLength("");
     setNoRuler(false);
+    setGuess(false);
     setAskLength(false);
     setPts([]);
     setResult(null);
@@ -101,6 +103,7 @@ export default function CheckPage() {
       setNoRuler(Boolean(g) && g!.lengthCm == null);
       setAskLength(!g || g.lengthCm == null);
       setUnsure(Boolean(g?.unsure) && g!.lengthCm != null);
+      setGuess(Boolean(g) && g!.lengthCm != null && !g!.ruler && !g!.points);
       setStep("review");
     });
     return () => {
@@ -340,6 +343,7 @@ export default function CheckPage() {
               setTapped(true);
               track("measure_tap_done", { lengthCm: measured, rulerCm });
               setNoRuler(false);
+              setGuess(false);
               setAskLength(false);
               setStep("review");
             }}
@@ -527,9 +531,11 @@ export default function CheckPage() {
             ? t.noRuler
             : askLength
               ? t.typeLength
-              : unsure
-                ? t.checkLength
-                : t.length}
+              : guess
+                ? t.guessLength
+                : unsure
+                  ? t.checkLength
+                  : t.length}
         </p>
         <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
           <button
