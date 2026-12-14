@@ -55,15 +55,13 @@ const TEXT = {
 export default function TryPage() {
   const { lang, name } = useLang();
   const tx = TEXT[lang];
-  const [i, setI] = useState(-1);
+  const [i, setI] = useState(0);
   const [size, setSize] = useState(SIZES.length - 2);
 
   useEffect(() => {
     setScreen("try");
-    setI(Math.floor(Math.random() * TRY_FISH.length));
   }, []);
 
-  if (i < 0) return <div className="fixed inset-0 bg-white" />;
   const id = TRY_FISH[i];
   const sp = findSpecies(id);
   const c = CREDITS[id];
