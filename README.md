@@ -10,6 +10,7 @@
 |---|---|
 | Live app | https://catch-check.abuqamar.dev (open on a phone) |
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
+| Final demo video (2 min 1 s, with sound) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler on a boat catches a hamour (AI-generated scenes), then the live app on his phone measures it from the photo (38 cm, RELEASE) and goes on through the whole app. Sources and licences: [docs/credits.md](docs/credits.md) |
 | Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
 | What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
@@ -116,5 +117,7 @@ Optional environment variables (in `.env.local`, never committed):
 - `ADMIN_PASSWORD` — the password for `/admin` (at least 12 characters).
 
 The demo video is rebuilt with `node scripts/demo-record.mjs` then `node scripts/demo-compose.mjs` (needs Chrome and ffmpeg).
+
+The final demo video is rebuilt with `node scripts/demo-final-record.mjs` (records the live app with `docs/demo-deck-photo.jpg`), `node scripts/demo-final-art.mjs` (captions, end card from `docs/testing.md`, credits) and `node scripts/demo-final-compose.mjs` (needs the Google Flow scenes and their Real-ESRGAN frames in `.cand/`, Chrome and ffmpeg). The deck photo is rebuilt with `python3 scripts/deck-photo.py` (OpenCV).
 
 *Catch Check is guidance, not legal advice. EAD's current rules always win.*

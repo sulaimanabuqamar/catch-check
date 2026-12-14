@@ -79,12 +79,14 @@ const inputs = [
 ];
 const caps = meta.caps;
 caps.forEach((c, k) => inputs.push("-loop", "1", "-t", T(SEG), "-i", `${OV}/cap${k}.png`));
+const MASK = 7 + caps.length;
+inputs.push("-loop", "1", "-t", T(SEG), "-i", `${OV}/mask.png`);
 
 const fc = [
   `[0]scale=540:960,split[f0][f1];[f0]reverse[rv];[rv][f1]concat=n=2:v=1:a=0,loop=loop=-1:size=144,setpts=N/24/TB,fps=30,trim=duration=${T(SEG)},gblur=sigma=14,scale=1200:2134,crop=1080:1920:x='60+50*sin(t/7)':y='107+80*sin(t/9)',eq=brightness=-0.05:saturation=0.9,setsar=1[bg]`,
   `[1]scale=w='1080*(1+0.11*min(t,1))':h='1920*(1+0.11*min(t,1))':eval=frame,format=rgba,fade=t=out:st=0.15:d=0.85:alpha=1[sharp]`,
   `[bg][sharp]overlay=x='(1080-w)/2':y='(1920-h)/2':eof_action=pass[b1]`,
-  `[2]scale=666:1440:flags=lanczos,fps=30,setpts=PTS-STARTPTS,tpad=start_duration=${T(TR)}:start_mode=clone:stop_duration=1:stop_mode=clone,format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=${T(TR + A)}:d=0.6:alpha=1,scale=w='trunc(666*${S}/2)*2':h='trunc(1440*${S}/2)*2':eval=frame[scr]`,
+  `[2]scale=666:1440:flags=lanczos,fps=30,setpts=PTS-STARTPTS,tpad=start_duration=${T(TR)}:start_mode=clone:stop_duration=1:stop_mode=clone,format=rgba[scr0];[${MASK}]format=gray[mk];[scr0][mk]alphamerge,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=${T(TR + A)}:d=0.6:alpha=1,scale=w='trunc(666*${S}/2)*2':h='trunc(1440*${S}/2)*2':eval=frame[scr]`,
   `[3]format=rgba,fade=t=in:st=0:d=0.3:alpha=1,fade=t=out:st=${T(TR + A)}:d=0.6:alpha=1,scale=w='trunc(712*${S}/2)*2':h='trunc(1486*${S}/2)*2':eval=frame[body]`,
   `[b1][scr]overlay=x='${CX}-w/2':y='${CY}-h/2':eof_action=pass[b2]`,
   `[b2][body]overlay=x='${CX}-w/2':y='${CY}-h/2':eof_action=pass[b3]`,
@@ -119,9 +121,9 @@ const afc = [
   `[0:a]atrim=0:1.5,asetpts=PTS-STARTPTS,atempo=0.6,afade=t=in:d=0.7,aresample=48000[s1]`,
   `[1:a]atrim=0:8,asetpts=PTS-STARTPTS,aresample=48000[s2]`,
   `[2:a]atrim=0:8,asetpts=PTS-STARTPTS,aresample=48000,afade=t=out:st=7:d=1[s3]`,
-  `[s1][s2][s3]concat=n=3:v=0:a=1,aformat=channel_layouts=stereo,apad=whole_dur=${T(TOTAL)}[story]`,
+  `[s1][s2][s3]concat=n=3:v=0:a=1,aformat=channel_layouts=stereo,volume=1.8,apad=whole_dur=${T(TOTAL)}[story]`,
   `[3:a]aresample=48000,asetpts=PTS-STARTPTS[m1];[4:a]aresample=48000,atrim=start=20,asetpts=PTS-STARTPTS[m2]`,
-  `[m1][m2]acrossfade=d=5,atrim=0:${T(SEG + 1)},afade=t=in:d=2,volume=0.42,adelay=${Math.round((STORY - 1) * 1000)}:all=1,afade=t=out:st=${T(TOTAL - 3)}:d=3,apad=whole_dur=${T(TOTAL)}[mus]`,
+  `[m1][m2]acrossfade=d=5,atrim=0:${T(SEG + 1)},afade=t=in:d=2,volume=0.36,adelay=${Math.round((STORY - 1) * 1000)}:all=1,afade=t=out:st=${T(TOTAL - 3)}:d=3,apad=whole_dur=${T(TOTAL)}[mus]`,
   `[5:a]asplit=${taps.length}${taps.map((_, i) => `[k${i}]`).join("")}`,
   ...taps.map((t, i) => `[k${i}]adelay=${Math.round(t * 1000)}:all=1,apad=whole_dur=${T(TOTAL)}[d${i}]`),
   `${taps.map((_, i) => `[d${i}]`).join("")}amix=inputs=${taps.length}:normalize=0,volume=0.35[clk]`,
@@ -133,6 +135,6 @@ console.log("sound done");
 // ---------- 4. join ----------
 fs.writeFileSync(`${DIR}/parts.txt`, `file 'story.mp4'\nfile 'app.mp4'\n`);
 run(["-f", "concat", "-safe", "0", "-i", `${DIR}/parts.txt`, "-i", `${DIR}/sound.wav`, "-map", "0:v", "-map", "1:a",
-  "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", "docs/demo-final.mp4"]);
+  "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", "docs/demo-final.mp4"]);
 const st = fs.statSync("docs/demo-final.mp4");
 console.log("docs/demo-final.mp4", (st.size / 1e6).toFixed(1), "MB,", TOTAL.toFixed(1), "s; story", STORY, "app", A.toFixed(1), "taps", taps.length);
