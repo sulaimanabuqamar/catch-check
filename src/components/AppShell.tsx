@@ -31,6 +31,7 @@ const SCREENS: Record<string, string> = {
   "/settings/rules": "rules",
   "/settings/feedback": "report_problem",
   "/check": "check",
+  "/try": "try",
 };
 
 function env() {
@@ -126,6 +127,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // /try is a bare full-screen page for testers without a fish: no language pick, no sign-up, no bottom bar
+  if (path === "/try") return <>{children}</>;
   if (!ready) return <div className="min-h-dvh" />;
   if (!getLang()) return <PickLanguage />;
   // the rules & privacy page can be read before signing up

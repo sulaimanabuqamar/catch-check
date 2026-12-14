@@ -1,6 +1,6 @@
 // One event system for the beta: every screen, action, error and answer becomes an event
 // { user, device, session, time, screen, name, details }, sent in small batches to /api/track.
-// Before sign-up only "app_open" and "screen_view" are sent (no personal data).
+// Before sign-up only app_open, screen_view and the /try page's fish and size changes are sent (no personal data).
 import { isDemo, notify } from "./store";
 
 export const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION || "dev";
@@ -108,6 +108,8 @@ const PRE_SIGNUP = new Set([
   "session_start",
   "error",
   "api_call",
+  "try_next",
+  "try_size",
 ]);
 
 export function track(name: string, details: Record<string, unknown> = {}) {
