@@ -14,6 +14,8 @@ What is in the demo videos and where each piece comes from.
 
 **The AI reading in the video is real.** The photo was sent to the live app on 14 Dec 2026; the AI named it Hamour and estimated 40 cm, marked as an estimate because there is no ruler. The verdict (RELEASE, hamour minimum 45 cm) comes from the app's rules table, not from the AI. A photo with no ruler has no measured true length, so the video makes no claim about how accurate the 40 cm is.
 
+**Facts in the voice-over.** "A fine of 1,000 to 5,000 dirhams" for keeping a fish under the legal size: UAE Cabinet Resolution No. 120 of 2023 on administrative violations concerning living aquatic resources, table row 3 (AED 1,000 first time, 2,000 second, 5,000 third), [uaelegislation.gov.ae](https://uaelegislation.gov.ae/en/legislations/2345/regulations/1533/download). "One angler in Abu Dhabi was fined 50,000 dirhams for catching too many": Gulf News, [Fisherman nets Dh50,000 fine in Abu Dhabi for overfishing](https://gulfnews.com/uae/crime/uae-abu-dhabi-fisherman-nets-dh50000-fine-for-overfishing-1.500043120) (EAD fine on a recreational fisherman over the daily catch limit). Hamour minimum 45 cm: the app's rules table, from the Ministerial Decree 580/2015 poster.
+
 The Arabic screen was recorded after a typed 40 cm hamour check on a separate test account.
 
 ## Earlier files

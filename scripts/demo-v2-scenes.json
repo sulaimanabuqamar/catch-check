@@ -1,18 +1,18 @@
 {
  "bgClip": ".cand/pavo/p2-deck.mp4",
- "bgAt": 7.5,
+ "bgAt": 5.0,
  "musicFrom": 0,
- "credits": 4,
+ "credits": 3.5,
  "scenes": [
   {
    "kind": "clip",
    "file": ".cand/pavo/p1-catch.mp4",
-   "from": 2.6
+   "from": 0.6
   },
   {
    "kind": "clip",
-   "file": ".cand/pavo/p2-deck.mp4",
-   "from": 2.3
+   "file": ".cand/pavo/stakes-src.mp4",
+   "from": 0
   },
   {
    "kind": "app",
@@ -22,7 +22,7 @@
   {
    "kind": "app",
    "from": 5.5,
-   "to": 10.0
+   "to": 9.4
   },
   {
    "kind": "app",

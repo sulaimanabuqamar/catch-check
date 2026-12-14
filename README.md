@@ -10,7 +10,7 @@
 |---|---|
 | Live app | https://catch-check.abuqamar.dev (open on a phone) |
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
-| Final demo video (41 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes), photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
+| Final demo video (48 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes); the fines for undersized fish and over-limit catches; he photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
 | Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
 | What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |

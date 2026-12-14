@@ -100,8 +100,9 @@ const segs = [];
 for (const [k, s] of scenes.entries()) {
   const out = `${SEG}/${String(k).padStart(2, "0")}.mp4`;
   if (s.kind === "clip") {
-    run(["-ss", String(s.from), "-t", T(s.dur), "-i", s.file,
-      "-vf", `scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,fps=30,tpad=stop_mode=clone:stop_duration=${T(s.dur)},trim=duration=${T(s.dur)},setsar=1`,
+    const sp = s.speed ?? 1; // < 1 plays the scene slower
+    run(["-ss", String(s.from), "-t", T(s.dur * sp + 0.2), "-i", s.file,
+      "-vf", `setpts=PTS/${sp},scale=1080:1920:flags=lanczos,unsharp=5:5:0.6,${sp < 1 ? "minterpolate=fps=30:mi_mode=blend" : "fps=30"},tpad=stop_mode=clone:stop_duration=${T(s.dur)},trim=duration=${T(s.dur)},setsar=1`,
       ...enc, out]);
   } else if (s.kind === "app") {
     let list;
@@ -122,7 +123,7 @@ for (const [k, s] of scenes.entries()) {
   segs.push(out);
 }
 // credits after the voice ends
-const CR = cfg.credits ?? 4;
+const CR = cfg.credits ?? 3.5;
 run(["-loop", "1", "-t", T(CR), "-i", `${OV}/credits.png`, "-vf", "fps=30,format=yuv420p,setsar=1,fade=t=out:st=" + T(CR - 0.6) + ":d=0.6", ...enc, `${SEG}/99.mp4`]);
 segs.push(`${SEG}/99.mp4`);
 fs.writeFileSync(`${D}/segs.txt`, segs.map((s) => `file '${s.replace(D + "/", "")}'`).join("\n") + "\n");
