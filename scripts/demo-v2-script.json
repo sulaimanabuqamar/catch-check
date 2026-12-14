@@ -1,0 +1,28 @@
+[
+ {"scene": "catch", "phrases": [
+   {"say": "Off the coast of Al Dhafra,", "gap": 0.15},
+   {"say": "Hamad pulls up a hamour.", "gap": 0.5}]},
+ {"scene": "deck", "phrases": [
+   {"say": "Is it big enough to keep?", "gap": 0.4},
+   {"say": "In Abu Dhabi,", "gap": 0.1},
+   {"say": "many fish have a minimum size.", "gap": 0.45}]},
+ {"scene": "app_photo", "phrases": [
+   {"say": "So he opens Catch Check", "gap": 0.1},
+   {"say": "and takes one photo.", "gap": 0.45}]},
+ {"scene": "app_review", "phrases": [
+   {"say": "The AI knows the fish,", "gap": 0.15},
+   {"say": "and estimates its length,", "gap": 0.1},
+   {"say": "even without a ruler.", "gap": 0.45}]},
+ {"scene": "app_verdict", "phrases": [
+   {"say": "Forty centimetres.", "text": "40 centimetres.", "gap": 0.3},
+   {"say": "Hamour must be at least forty-five,", "text": "Hamour must be at least 45,", "gap": 0.1},
+   {"say": "so this one goes back.", "gap": 0.45}]},
+ {"scene": "release", "phrases": [
+   {"say": "He lets it go,", "gap": 0.15},
+   {"say": "so it can grow and breed.", "gap": 0.45}]},
+ {"scene": "app_arabic", "phrases": [
+   {"say": "Every screen works in Arabic too.", "gap": 0.45}]},
+ {"scene": "end", "phrases": [
+   {"say": "Catch Check.", "gap": 0.2},
+   {"say": "Know before you keep.", "gap": 0.6}]}
+]

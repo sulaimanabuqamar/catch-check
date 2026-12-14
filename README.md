@@ -10,14 +10,14 @@
 |---|---|
 | Live app | https://catch-check.abuqamar.dev (open on a phone) |
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
-| Final demo video (2 min 1 s, with sound) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler on a boat catches a hamour (AI-generated scenes), then the live app on his phone measures it from the photo (38 cm, RELEASE) and goes on through the whole app. Sources and licences: [docs/credits.md](docs/credits.md) |
+| Final demo video (41 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes), photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
 | Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
 | What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | No fish to test with? | https://catch-check.abuqamar.dev/try on a laptop: hold a ruler against the screen next to the fish and photograph it with the app. Tester guide: [docs/tester-guide.png](docs/tester-guide.png) |
 | Run it yourself | [Run locally](#run-locally) below |
 
-An angler photographs a fish next to a ruler (or types its length). Catch Check says whether it may be kept under Abu Dhabi's recreational fishing rules — **KEEP / RELEASE (undersize) / PROTECTED / LIMIT REACHED** — and shows the rule and its source on every verdict. It keeps a trip log against the daily limits and drafts a post-trip catch summary.
+An angler photographs a fish, ideally next to a ruler (or types its length). Catch Check says whether it may be kept under Abu Dhabi's recreational fishing rules — **KEEP / RELEASE (undersize) / PROTECTED / LIMIT REACHED** — and shows the rule and its source on every verdict. It keeps a trip log against the daily limits and drafts a post-trip catch summary.
 
 - **What we protect:** Abu Dhabi's fish stocks, including Al Dhafra's coast.
 - **What threatens them:** keeping undersized, protected or over-limit fish.
@@ -118,6 +118,6 @@ Optional environment variables (in `.env.local`, never committed):
 
 The demo video is rebuilt with `node scripts/demo-record.mjs` then `node scripts/demo-compose.mjs` (needs Chrome and ffmpeg).
 
-The final demo video is rebuilt with `node scripts/demo-final-record.mjs` (records the live app with `docs/demo-deck-photo.jpg`), `node scripts/demo-final-art.mjs` (captions, end card from `docs/testing.md`, credits) and `node scripts/demo-final-compose.mjs` (needs the Google Flow scenes and their Real-ESRGAN frames in `.cand/`, Chrome and ffmpeg). The deck photo is rebuilt with `python3 scripts/deck-photo.py` (OpenCV).
+The final demo video is rebuilt with `node scripts/demo-v2-record.mjs docs/demo-deck-photo-boat.jpg` and `node scripts/demo-v2-arabic.mjs` (record the live app), `~/tools/kokoro/venv/bin/python scripts/demo-v2-voice.py` (voice-over from `scripts/demo-v2-script.json`) and `node scripts/demo-v2-compose.mjs` (needs the Pavo AI scenes named in `scripts/demo-v2-scenes.json`, Chrome and ffmpeg; it builds the sound in `scripts/demo-v2-sound.py` and checks every voice line is in place). The deck photos are rebuilt with `python3 scripts/deck-photo.py` (OpenCV).
 
 *Catch Check is guidance, not legal advice. EAD's current rules always win.*

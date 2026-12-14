@@ -1,0 +1,48 @@
+{
+ "bgClip": ".cand/pavo/p2-deck.mp4",
+ "bgAt": 7.5,
+ "musicFrom": 0,
+ "credits": 4,
+ "scenes": [
+  {
+   "kind": "clip",
+   "file": ".cand/pavo/p1-catch.mp4",
+   "from": 2.6
+  },
+  {
+   "kind": "clip",
+   "file": ".cand/pavo/p2-deck.mp4",
+   "from": 2.3
+  },
+  {
+   "kind": "app",
+   "from": 0.3,
+   "to": 5.0
+  },
+  {
+   "kind": "app",
+   "from": 5.5,
+   "to": 10.0
+  },
+  {
+   "kind": "app",
+   "from": 10.1,
+   "to": 14.9
+  },
+  {
+   "kind": "clip",
+   "file": ".cand/pavo/p3-release.mp4",
+   "from": 3.9
+  },
+  {
+   "kind": "app",
+   "dir": ".cand/v2ar",
+   "from": 0,
+   "to": 4
+  },
+  {
+   "kind": "card",
+   "extra": 0.6
+  }
+ ]
+}
