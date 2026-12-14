@@ -1,6 +1,6 @@
 # What already exists, and how Catch Check is different
 
-Checked 9 December 2026 (app store pages, Google Play, developer and government sites). Links below.
+Other apps checked 9 December 2026 (app store pages, Google Play, developer and government sites); links below. Catch Check's side brought up to date 14 December 2026.
 
 ## Apps that tell anglers what they may keep
 
@@ -19,16 +19,17 @@ Checked 9 December 2026 (app store pages, Google Play, developer and government 
 - **TAMM** issues the Abu Dhabi recreational fishing licence (weekly or annual). It does not tell an angler whether a fish in their hand may be kept.
 - **The rules themselves** are spread across an EAD factsheet (PDF, daily limits for 24 species and the prohibited list), a MOCCAE poster (PDF, minimum lengths, Decree 580/2015) and news releases for changes such as Decisions 74 and 75 of 2026. Visit Abu Dhabi's fishing guide tells anglers to check the "updated species charts" before going out.
 - **EAD Decision 4/2023** requires a catch report after each trip, but no public format for it was found.
-- We found **no app** that applies Abu Dhabi's limits and lengths to a fish, in English or Arabic.
+- **Ras Al Khaimah Fishermen's Association** started using an offline measuring app, «قياس الواقع المعزز» (augmented-reality measure), in 2019: the fisherman films the fish and drags a line across it with a finger, to return fish under the Decree 580 minimum lengths. The article describes it as a tool for the association's fishermen and describes length measuring only (Emarat Al Youm, 8 July 2019; found 14 December 2026).
+- We found **no app** that applies Abu Dhabi's daily limits and minimum lengths to a fish and answers keep or release, in English or Arabic.
 
 ## How Catch Check differs
 
 1. **Abu Dhabi rules, with sources.** Every limit and length comes from the EAD factsheet or the MOCCAE poster, with its date. Where a rule could not be sourced the app says so instead of guessing.
 2. **Arabic first-class.** Separate Arabic (right-to-left) and English versions, with the local fish names anglers use (Hamour, Shaari, Safi, Kanaad).
-3. **It measures the fish.** None of the apps above reads the length from the photo. Catch Check finds the ruler's marks, the snout and the tail, and works out the length; it warns the angler when the reading looks doubtful.
+3. **It measures the fish.** None of the apps above reads the length from the photo; the RAK app has the fisherman drag a line by hand. Catch Check finds the ruler's marks, the snout and the tail itself, works out the length, and warns the angler when the reading looks doubtful.
 4. **Daily limits, not only sizes.** The trip log counts fish kept today against EAD's per-person limits and stops at LIMIT REACHED.
-5. **Proof that fish go back.** After every release verdict it asks, anonymously, "Would you have kept this fish?" The counter is public at /admin.
-6. **No account, no subscription, no location.** It is a web app: open a link, no install. No names, phone numbers or locations are stored.
+5. **Proof that fish go back.** After every verdict that is not KEEP it asks "Would you have kept it?" Each "yes" is a fish that went back because of the app. The answers are counted in the password-protected `/admin` and in `docs/testing.md`.
+6. **No install, no subscription, no exact location.** It is a web app: open a link. During the beta, testers give a name and email so we can follow up; no phone number, IP address or exact location is stored.
 
 ## Where others are ahead
 
@@ -45,5 +46,6 @@ Checked 9 December 2026 (app store pages, Google Play, developer and government 
 - Fishbrain fish identifier: https://fishbrain.com/features/fish-identifier · UAE page https://fishbrain.com/countries/ae-united-arab-emirates
 - Fishify: https://apps.apple.com/us/app/-/id6761615544 · Fisherina: https://apps.apple.com/app/id6777026792
 - Oman Fish ID: https://apps.apple.com/us/app/-/id1289968244
+- Ras Al Khaimah measuring app: https://www.emaratalyoum.com/local-section/other/2019-07-08-1.1230866
 - TAMM licence: https://www.mediaoffice.abudhabi/en/environment/environment-agency-abu-dhabi-issues-decision-to-regulate-recreational-fishing-and-fishing-competitions-in-the-emirate/
 - Visit Abu Dhabi fishing guide: https://visitabudhabi.ae/en/plan-your-trip/article-hub/abu-dhabi-fishing-guide

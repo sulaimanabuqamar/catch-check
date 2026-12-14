@@ -4,11 +4,23 @@
 
 **Live:** https://catch-check.abuqamar.dev (also https://catch-check.vercel.app)
 
+## Submission
+
+| | |
+|---|---|
+| Live app | https://catch-check.abuqamar.dev (open on a phone) |
+| Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
+| Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
+| What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
+| AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
+| No fish to test with? | https://catch-check.abuqamar.dev/try on a laptop: hold a ruler against the screen next to the fish and photograph it with the app. Tester guide: [docs/tester-guide.png](docs/tester-guide.png) |
+| Run it yourself | [Run locally](#run-locally) below |
+
 An angler photographs a fish next to a ruler (or types its length). Catch Check says whether it may be kept under Abu Dhabi's recreational fishing rules — **KEEP / RELEASE (undersize) / PROTECTED / LIMIT REACHED** — and shows the rule and its source on every verdict. It keeps a trip log against the daily limits and drafts a post-trip catch summary.
 
 - **What we protect:** Abu Dhabi's fish stocks, including Al Dhafra's coast.
 - **What threatens them:** keeping undersized, protected or over-limit fish.
-- **Evidence it reduces harm:** after every release verdict the app asks, anonymously, *"Would you have kept this fish?"*. Each "yes" is a fish the app returned to the sea.
+- **Evidence it reduces harm:** after every verdict that is not KEEP, the app asks *"Would you have kept it?"*. Each "yes" is a fish the app sent back to the sea. The answers are counted in `/admin` and in `docs/testing.md`.
 
 ## Status
 
@@ -22,6 +34,9 @@ An angler photographs a fish next to a ruler (or types its length). Catch Check 
 | Demo mode (sample trips; never sent or counted) | Working |
 | Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |
 | Beta sign-up (name, email, consent) before first use | Working |
+| Feedback after the first check: who the tester is (fishes in the UAE, sometimes, knows an angler, other), from Al Dhafra or not, rating 1–5, what went wrong, what they would add | Working |
+| `/try`: licensed fish photos full screen on a laptop, for testing without a fish (no sign-up) | Working |
+| `npm run proof`: testing proof (`docs/testing.md`, `docs/testing-anonymous.csv`) from the database | Working |
 | Usage, error and feedback recording (one event table in Neon Postgres via Vercel) | Working |
 | Password-protected `/admin`: users, per-user timeline, insights (activity, retention, sessions, funnel, feature use, AI cost, technical), errors, feedback, CSV and anonymised CSV | Working |
 | AI guess of the fish and its length from the photo, shown as points on the photo (editable) | Working. When the reading looks doubtful the app says *"Check this length against the ruler"*; offline or without a key it asks for the fish and length |
@@ -85,9 +100,7 @@ Beta users sign up with a name and email and agree to their use being recorded. 
 
 ## AI tools used
 
-- **Claude** (Anthropic) — research of the rules sources and planning.
-- **Claude Code** (Anthropic) — writing the code in this repository.
-- **Claude Sonnet 5.5** (Claude API) — inside the app, guesses the fish and reads the ruler in the angler's photo (`src/app/api/estimate/route.ts`).
+Claude (Anthropic) built the app with Rayan, and Claude Sonnet 5.5 reads the photo inside the app. What each one did is in [docs/ai-tools.md](docs/ai-tools.md).
 
 ## Run locally
 
@@ -99,6 +112,9 @@ npm run dev
 Optional environment variables (in `.env.local`, never committed):
 
 - `ANTHROPIC_API_KEY` — turns on the AI fish and length reading. Without it the app asks for the fish and the length.
-- `DATABASE_URL` — a Postgres (Neon) connection string for the anonymous counter and `/admin`. Without it the counter is off.
+- `DATABASE_URL` — a Postgres (Neon) connection string for sign-up, usage recording, `/admin` and `npm run proof`. Without it nothing is recorded.
+- `ADMIN_PASSWORD` — the password for `/admin` (at least 12 characters).
+
+The demo video is rebuilt with `node scripts/demo-record.mjs` then `node scripts/demo-compose.mjs` (needs Chrome and ffmpeg).
 
 *Catch Check is guidance, not legal advice. EAD's current rules always win.*
