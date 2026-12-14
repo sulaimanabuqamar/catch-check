@@ -91,8 +91,8 @@ export default function TryPage() {
           key={id}
           src={`/fish/${id}.jpg`}
           alt={sp ? name(sp) : id}
-          className="object-contain"
-          style={{ maxWidth: `${SIZES[size]}%`, maxHeight: `${SIZES[size]}%` }}
+          className="min-h-0 object-contain"
+          style={{ width: `${SIZES[size]}%`, height: `${SIZES[size]}%` }}
         />
       </div>
       <div className="flex flex-wrap items-center gap-3 border-t border-line px-6 py-3">
