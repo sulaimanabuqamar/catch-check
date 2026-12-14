@@ -1,6 +1,6 @@
 # AI tools used
 
-Catch Check uses AI in two places: to build the app, and inside the app to read the photo. Nothing else in the product is AI.
+Catch Check uses AI in two places: to build the app, and inside the app to read the photo. Nothing else in the product is AI. The story scenes in the final demo video are also AI-generated (see the last section).
 
 ## Inside the product
 
@@ -25,4 +25,14 @@ Each photo is resized on the phone, sent once, and not stored. Every AI request 
 
 Rayan (Sulaiman AbuQamar) chose the problem, made every product decision (what the app does, how it looks, what is stored), set the rules for privacy and design, and decides what is submitted.
 
-No AI image generator was used. Fish photos are licensed photos from Wikimedia Commons, credited on the Rules & Privacy page and on `/try`.
+No AI image generator was used for anything inside the app. Fish photos in the app are licensed photos from Wikimedia Commons, credited on the Rules & Privacy page and on `/try`.
+
+## Used for the final demo video (`docs/demo-final.mp4`)
+
+| Tool | What it did |
+|---|---|
+| Google Flow (free plan): Nano Banana 3 for stills, Veo 3.1 Lite for video | Generated the story scenes at the start of the video: a fictional angler on a fictional boat catching a hamour, laying it on the deck and taking out his phone, with their sound. Each scene is marked "AI-generated scene" in the video. |
+| Real-ESRGAN (`realesrgan-ncnn-vulkan`, model `realesrgan-x4plus`, open source, BSD 3-Clause) | Upscaled each frame of the story scenes from 720×1280 so they are sharp at 1080×1920. Ran on Rayan's Mac. |
+| Claude (the build agent) | Wrote the prompts for the scenes, checked every scene frame by frame for logic and for the same man and clothes in each one, built the deck photo, recorded the live app and edited the video with ffmpeg. |
+
+Not AI: the deck photo the app measures is a composite of three licensed photos (fish, ruler, deck boards) laid out at a known scale, and the app screens and the AI's reading of 38 cm are a real recording of the live site. Sources and licences are in [credits.md](credits.md).
