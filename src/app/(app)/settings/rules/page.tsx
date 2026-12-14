@@ -41,7 +41,7 @@ const TEXT = {
     privacy: "Privacy",
     privacyText: [
       "To use the beta you sign up with your name and email. We keep them on our server (Neon, a database service) and only the Catch Check team can see them, behind a password. They are never shown in the app or shared.",
-      "We record how the app is used, to run and improve the beta: screens opened and time on each, buttons and tabs used, fish checks (fish, length, verdict, your yes/no answers), fish searches, AI results and timings, errors with the steps just before them, and your feedback.",
+      "We record how the app is used, to run and improve the beta: screens opened and time on each, buttons and tabs used, fish checks (fish, length, verdict, your yes/no answers), fish searches, AI results and timings, errors with the steps just before them, and your feedback (including whether you fish and whether you are from Al Dhafra).",
       "We also record your device type, operating system, browser, network type (for example 4G), screen size, app language, app version and how fast the app loads. While the app is open it sends a short “still here” signal every 30 seconds. Your country and region come from your network connection. Your exact location and your IP address are not stored.",
       "Before you sign up, only the fact that the app was opened and which start screen was shown is recorded, with a random device number and no personal data. On the practice page (/try) it also records which fish photo is shown and its size.",
       "Each photo is sent once to Anthropic's Claude AI to guess the fish and its length, then discarded. The app never stores photos.",
@@ -77,7 +77,7 @@ const TEXT = {
     privacy: "الخصوصية",
     privacyText: [
       "للاستخدام التجريبي تسجّل باسمك وبريدك الإلكتروني. نحفظهما على خادمنا (Neon، خدمة قواعد بيانات) ولا يراهما إلا فريق فحص الصيد بكلمة مرور. لا يظهران في التطبيق ولا يُشاركان.",
-      "نسجّل طريقة استخدام التطبيق لتشغيل النسخة التجريبية وتحسينها: الشاشات المفتوحة والوقت في كل منها، والأزرار والتبويبات المستخدمة، وفحوص الأسماك (النوع والطول والنتيجة وإجاباتك بنعم أو لا)، وعمليات البحث، ونتائج الذكاء الاصطناعي وأوقاتها، والأخطاء مع الخطوات التي سبقتها، وملاحظاتك.",
+      "نسجّل طريقة استخدام التطبيق لتشغيل النسخة التجريبية وتحسينها: الشاشات المفتوحة والوقت في كل منها، والأزرار والتبويبات المستخدمة، وفحوص الأسماك (النوع والطول والنتيجة وإجاباتك بنعم أو لا)، وعمليات البحث، ونتائج الذكاء الاصطناعي وأوقاتها، والأخطاء مع الخطوات التي سبقتها، وملاحظاتك (ومنها هل تصطاد وهل أنت من منطقة الظفرة).",
       "نسجّل أيضاً نوع الجهاز ونظام التشغيل والمتصفح ونوع الشبكة (مثل 4G) وحجم الشاشة ولغة التطبيق وإصداره وسرعة تحميله. وأثناء فتح التطبيق يرسل إشارة قصيرة كل 30 ثانية تفيد بأنك ما زلت فيه. يُعرف بلدك ومنطقتك من اتصال الشبكة. لا نحفظ موقعك الدقيق ولا عنوان IP.",
       "قبل التسجيل، لا يُسجَّل إلا فتح التطبيق وشاشة البداية التي ظهرت، مع رقم عشوائي للجهاز ودون أي بيانات شخصية. وفي صفحة التجربة (/try) تُسجَّل أيضًا صورة السمكة المعروضة وحجمها.",
       "تُرسل كل صورة مرة واحدة إلى الذكاء الاصطناعي Claude من Anthropic لتخمين نوع السمكة وطولها ثم تُحذف. التطبيق لا يحفظ الصور.",

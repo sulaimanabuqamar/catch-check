@@ -10,6 +10,7 @@ import {
   listEvents,
   listUsers,
   summary,
+  whoText,
   type EventRow,
 } from "@/lib/admin-data";
 import { ErrorDetail, LoginForm } from "@/components/admin/ui";
@@ -289,6 +290,8 @@ async function Feedback({ team }: { team: boolean }) {
               "Time",
               "User",
               "From",
+              "Who",
+              "Al Dhafra",
               "Rating",
               "What went wrong?",
               "What would you add?",
@@ -312,6 +315,14 @@ async function Feedback({ team }: { team: boolean }) {
                   {d.source === "first_verdict"
                     ? "after first check"
                     : "report a problem"}
+                </td>
+                <td className={td}>{whoText(d.who)}</td>
+                <td className={td}>
+                  {d.fromDhafra === true
+                    ? "Yes"
+                    : d.fromDhafra === false
+                      ? "No"
+                      : ""}
                 </td>
                 <td className={`${td} text-lg font-bold`}>
                   {d.rating == null ? "" : String(d.rating)}

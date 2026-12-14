@@ -177,7 +177,7 @@ export function describe(e: EventRow): string {
     case "proof_answer":
       return `Would have kept it: ${d.wouldHaveKept ? "yes" : "no"}${demo}`;
     case "feedback":
-      return `Feedback (${d.source === "first_verdict" ? "after first check" : "report a problem"}): rating ${d.rating ?? "none"}`;
+      return `Feedback (${d.source === "first_verdict" ? "after first check" : "report a problem"}): rating ${d.rating ?? "none"}${d.who ? `, ${whoText(d.who)}` : ""}${d.fromDhafra != null ? `, ${dhafraText(d.fromDhafra)}` : ""}`;
     case "feedback_skipped":
       return "Skipped the feedback";
     case "error":
@@ -228,3 +228,23 @@ export function toCsv(rows: Record<string, unknown>[], cols: string[]) {
 
 export const redactEmails = (s: unknown) =>
   typeof s === "string" ? s.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[email]") : s;
+
+/** Tester profile from the feedback form, in plain words. */
+export function whoText(w: unknown): string {
+  return w === "fish_uae"
+    ? "fishes in the UAE"
+    : w === "fish_sometimes"
+      ? "fishes sometimes"
+      : w === "knows_angler"
+        ? "doesn't fish, knows someone who does"
+        : w === "other"
+          ? "other"
+          : "";
+}
+export function dhafraText(v: unknown): string {
+  return v === true
+    ? "from Al Dhafra"
+    : v === false
+      ? "not from Al Dhafra"
+      : "";
+}

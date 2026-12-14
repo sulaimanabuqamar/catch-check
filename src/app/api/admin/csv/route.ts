@@ -11,6 +11,7 @@ import {
   toCsv,
   userEvents,
   getUser,
+  whoText,
   type EventRow,
 } from "@/lib/admin-data";
 
@@ -55,6 +56,9 @@ export async function GET(req: Request) {
         : "",
       source: d.source,
       rating: d.rating,
+      who: whoText(d.who) || null,
+      from_al_dhafra:
+        d.fromDhafra === true ? "yes" : d.fromDhafra === false ? "no" : null,
       what_went_wrong: anon ? redactEmails(d.wrong) : d.wrong,
       what_would_you_add: anon ? redactEmails(d.add) : d.add,
       os: e.os,
@@ -144,6 +148,8 @@ export async function GET(req: Request) {
         "name",
         "email",
         "source",
+        "who",
+        "from_al_dhafra",
         "rating",
         "what_went_wrong",
         "what_would_you_add",
