@@ -92,14 +92,15 @@ for (const s of scenes)
 await shot(1080, 1920, `.t{position:absolute;left:0;right:0;bottom:0;height:520px;background:linear-gradient(rgba(5,24,28,0),rgba(5,24,28,.78))}`, `<div class="t"></div>`, "scrim.png");
 await shot(PH.w, PH.h, `.b{position:absolute;inset:0;border-radius:${PH.r}px;overflow:hidden}.s{position:absolute;left:${PH.bez}px;top:${PH.bez}px;width:${SW}px;height:${SH}px;border-radius:${PH.sr}px;box-shadow:0 0 0 80px #15191B}.e{position:absolute;inset:0;border-radius:${PH.r}px;border:2px solid #4A5458;box-sizing:border-box}`, `<div class="b"><div class="s"></div></div><div class="e"></div>`, "phone.png");
 await shot(SW, SH, `body{background:#000}.m{position:absolute;inset:0;background:#fff;border-radius:${PH.sr}px}`, `<div class="m"></div>`, "mask.png");
-await shot(1080, 1920, `.w{position:absolute;inset:0;background:#0E3B43;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 96px 300px}h1{margin:0;font-size:120px;line-height:1;font-weight:700}p{margin:28px 0 0;font-size:46px;font-weight:700;color:#9FD4D2}`, `<div class="w"><h1>Catch Check</h1><p>catch-check.abuqamar.dev</p></div>`, "end.png");
-await shot(1080, 1920, `.w{position:absolute;inset:0;background:#EEF4F3;color:#0E3B43;padding:150px 96px 0}h2{margin:0 0 40px;font-size:40px;color:#1F7A80}p{margin:0 0 26px;font-size:32px;line-height:1.34}`, `<div class="w"><h2>Credits</h2>
-  <p><b>Story scenes</b> generated with Pavo AI (Agnes Video 2.5 Flash). The man, the boat and the place are fictional.</p>
-  <p><b>Voice-over</b> recorded by the team.</p>
-  <p><b>Fish photo</b> in the app: a composite of a real hamour photo, "Epinephelus coioides (FDA 162)", public domain, on "Wood planks" by Amal Kumar via Poly Haven, CC0, painted to match the boat.</p>
-  <p><b>Music</b> "Desert City" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.</p>
-  <p><b>The app</b> is the live site, recorded on 14 December 2026. The AI's reading and the verdict are real.</p>
-  <p style="font-size:26px;color:#4C6B70">Full list: docs/credits.md</p></div>`, "credits.png");
+await shot(1080, 1920, `.w{position:absolute;inset:0;background:#0E3B43;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 96px 360px}h1{margin:0;font-size:128px;line-height:1;font-weight:700}.g{margin:30px 0 0;font-size:52px;font-weight:500;color:#D7ECEA}.u{margin:84px 0 0;font-size:44px;font-weight:700;color:#9FD4D2}.n{margin:30px 0 0;font-size:32px;line-height:1.4;color:#B9D3D1;max-width:820px}`, `<div class="w"><h1>Catch Check</h1><p class="g">Know before you keep.</p><p class="u">catch-check.abuqamar.dev</p><p class="n">Tried on iPhone by 3 people<br>outside the team on 15 Dec 2026.</p></div>`, "end.png");
+await shot(1080, 1920, `.w{position:absolute;inset:0;background:#EEF4F3;color:#0E3B43;padding:170px 96px 0}h2{margin:0 0 52px;font-size:64px;line-height:1;color:#0E3B43}p{margin:0 0 30px;font-size:33px;line-height:1.38}.s{font-size:27px;color:#4C6B70;margin-top:44px}`, `<div class="w"><h2>Credits</h2>
+  <p>Team Celestial. Tatweer Hackathon Edition 2, Track 1: Environment.</p>
+  <p>Voice-over recorded by the team.</p>
+  <p>Music: "Desert City" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.</p>
+  <p>Story scenes generated with Pavo AI (Agnes Video 2.5 Flash). The man, the boat and the place are fictional.</p>
+  <p>App screens recorded live on 14 December 2026. The AI's reading and the verdict are real. The fish photo is a public domain hamour photo from the US FDA on "Wood planks" by Amal Kumar via Poly Haven.</p>
+  <p>Fines: UAE Cabinet Resolution No. 120 of 2023 and Gulf News. Size limits: Ministerial Decree 580 of 2015.</p>
+  <p class="s">Full list with links: docs/credits.md</p></div>`, "credits.png");
 await b.close();
 
 // ---------- background for the phone scenes: a blurred still of the boat ----------
