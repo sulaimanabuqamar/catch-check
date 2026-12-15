@@ -1,5 +1,7 @@
 # First tests with people outside the team (15 Dec 2026)
 
+> **Update, 15 Dec 2026, 20:30 UAE time** (`npm run proof`): 8 people outside the team have now signed up, all on iPhone. Tester photos now reach the app: 3 testers got an AI reading, and 2 finished a full check (both KEEP, both rated 5 out of 5). The live numbers are in [testing.md](testing.md); the notes below describe the first three testers that morning.
+
 The numbers below come from the beta database (`npm run proof` → [testing.md](testing.md), plus each tester's event log), checked on 15 Dec 2026 at 12:49 UAE time. Team devices are left out.
 
 ## Who tested
