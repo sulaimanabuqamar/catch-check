@@ -50,11 +50,11 @@ if sys.argv[1] == "build":
     # duck the music a little while the voice speaks
     env = np.convolve((np.abs(voice) > 0.01).astype(np.float32), np.ones(int(0.3 * SR), np.float32) / (0.3 * SR), "same")
     if track:
-        # music 17 dB under the voice while he speaks, 9 dB under between lines
+        # music 11 dB under the voice while he speaks, 4 dB under between lines and over the credits (15 Dec: the first mix was too quiet to hear on a phone)
         vr = float(np.sqrt(np.mean(voice[np.abs(voice) > 0.02] ** 2)))
         br = float(np.sqrt(np.mean(bed ** 2))) + 1e-9
-        g_speech = vr * 10 ** (-17 / 20) / br
-        gain = g_speech * (1 + (10 ** (8 / 20) - 1) * (1 - np.clip(env * 3, 0, 1)))
+        g_speech = vr * 10 ** (-11 / 20) / br
+        gain = g_speech * (1 + (10 ** (7 / 20) - 1) * (1 - np.clip(env * 3, 0, 1)))
     else:
         gain = 0.16 * (1 - 0.45 * np.clip(env * 3, 0, 1))
     mix = voice * 1.0 + bed * gain * fade
