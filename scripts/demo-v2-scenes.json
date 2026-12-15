@@ -46,5 +46,12 @@
   }
  ],
  "voiceHuman": "scripts/demo-v2-voice-human.json",
- "endHold": 2.0
+ "endHold": 2.0,
+ "music2": {
+  "file": ".cand/music/Ancient Rite.mp3",
+  "at": 19.55,
+  "from": 79.0,
+  "xfade": 0.35,
+  "riser": 0.6
+ }
 }

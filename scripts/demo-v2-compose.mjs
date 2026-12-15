@@ -96,7 +96,7 @@ await shot(1080, 1920, `.w{position:absolute;inset:0;background:#0E3B43;color:#f
 await shot(1080, 1920, `.w{position:absolute;inset:0;background:#EEF4F3;color:#0E3B43;padding:170px 96px 0}h2{margin:0 0 52px;font-size:64px;line-height:1;color:#0E3B43}p{margin:0 0 30px;font-size:33px;line-height:1.38}.s{font-size:27px;color:#4C6B70;margin-top:44px}`, `<div class="w"><h2>Credits</h2>
   <p>Team Celestial. Tatweer Hackathon Edition 2, Track 1: Environment.</p>
   <p>Voice-over recorded by the team.</p>
-  <p>Music: "Desert City" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.</p>
+  <p>Music: "Desert City" and "Ancient Rite" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.</p>
   <p>Story scenes generated with Pavo AI (Agnes Video 2.5 Flash). The man, the boat and the place are fictional.</p>
   <p>App screens recorded live on 14 December 2026. The AI's reading and the verdict are real. The fish photo is a public domain hamour photo from the US FDA on "Wood planks" by Amal Kumar via Poly Haven.</p>
   <p>Fines: UAE Cabinet Resolution No. 120 of 2023 and Gulf News. Size limits: Ministerial Decree 580 of 2015.</p>
