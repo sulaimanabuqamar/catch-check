@@ -44,5 +44,7 @@
    "kind": "card",
    "extra": 0.6
   }
- ]
+ ],
+ "voiceHuman": "scripts/demo-v2-voice-human.json",
+ "endHold": 2.0
 }

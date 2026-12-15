@@ -7,7 +7,7 @@ What is in the demo videos and where each piece comes from.
 | Part | Source | Licence |
 |---|---|---|
 | Story scenes (the man catching the hamour, laying it on the side of the boat and taking out his phone, letting it go) | Generated with Pavo AI (model Agnes Video 2.5 Flash), 14–15 Dec 2026. The man, the boat and the place are fictional. | Generated for this video |
-| Voice-over | Generated with Kokoro (the `kokoro-onnx` package), voice `af_heart` | Apache-2.0 |
+| Voice-over | Recorded by the team (15 Dec 2026). Subtitles are timed to the recording, one line at a time. | Our own work |
 | Fish photo the app reads (`docs/demo-deck-photo-boat.jpg`) | A composite made by `scripts/deck-photo.py`: the hamour from [Epinephelus coioides (FDA 162).jpg](https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_(FDA_162).jpg) (US Food and Drug Administration), cut out and colour graded to morning light, on [Wood planks](https://polyhaven.com/a/wood_planks) by Amal Kumar via Poly Haven, painted turquoise to match the boat. No ruler. | Fish: public domain. Planks: CC0 |
 | Music | "Desert City" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), licensed under Creative Commons: By Attribution 4.0 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | App screens | The live site https://catch-check.abuqamar.dev, recorded with Playwright on 14 Dec 2026 using test accounts (`?t=internal`, "Demo Angler", demo@example.com) | Our own work |

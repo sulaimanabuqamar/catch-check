@@ -1,6 +1,6 @@
 // Builds docs/demo-final.mp4, the voice-over video: Pavo AI story scenes and the live app, one phone at a
 // time, each shown while the voice talks about it. One subtitle phrase at a time, timed to the voice.
-// Needs: .cand/v2/voice.json + wavs (scripts/demo-v2-voice.py), .cand/v2/meta.json + frames
+// Needs: the voice — a recording named in scripts/demo-v2-voice-human.json (cfg.voiceHuman), or .cand/v2/voice.json + wavs (scripts/demo-v2-voice.py), .cand/v2/meta.json + frames
 // (scripts/demo-v2-record.mjs), the Pavo clips named in SCENES, .cand/music/Desert City.mp3, Chrome, ffmpeg.
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -21,9 +21,37 @@ const meta = JSON.parse(fs.readFileSync(`${D}/meta.json`, "utf8"));
 const cfg = JSON.parse(fs.readFileSync("scripts/demo-v2-scenes.json", "utf8"));
 const LEAD = 0.35; // picture before the first word of each scene
 
-// ---------- timing: each scene lasts as long as its phrases ----------
+// ---------- timing ----------
+// With a recorded voice-over (cfg.voiceHuman), every phrase sits where it is spoken in the recording
+// and each scene starts just before its first phrase. Otherwise (Kokoro), scenes last as long as their phrases.
+const human = cfg.voiceHuman ? JSON.parse(fs.readFileSync(cfg.voiceHuman, "utf8")) : null;
 let t = 0;
-const scenes = cfg.scenes.map((s, si) => {
+const timed = human
+  ? (() => {
+      const hp = human.phrases;
+      fs.mkdirSync(`${D}/voice-human`, { recursive: true });
+      const firstOf = (si) => hp.find((p) => p.scene === si);
+      const lastOf = (si) => [...hp].reverse().find((p) => p.scene === si);
+      const starts = cfg.scenes.map((_, si) => (si === 0 ? 0 : Math.max(lastOf(si - 1).end + 0.05, firstOf(si).start - LEAD)));
+      const endLast = lastOf(cfg.scenes.length - 1).end + (cfg.endHold ?? 2.0);
+      return cfg.scenes.map((s, si) => {
+        const start = starts[si];
+        const end = si + 1 < cfg.scenes.length ? starts[si + 1] : endLast;
+        const phrases = hp
+          .map((p, i) => ({ ...p, i }))
+          .filter((p) => p.scene === si)
+          .map((p) => {
+            // a cut of the phrase from the recording, used only to check sync in the finished video
+            const file = `${D}/voice-human/p${String(p.i).padStart(2, "0")}.wav`;
+            execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", T(Math.max(0, p.start - 0.03)), "-to", T(p.end + 0.03), "-i", human.file, "-ac", "1", "-ar", "48000", file]);
+            const next = hp[p.i + 1];
+            return { text: p.text, file, at: p.start, dur: p.end - p.start, gap: next ? Math.min(0.2, next.start - p.end) : 0.2 };
+          });
+        return { ...s, start, dur: end - start, phrases };
+      });
+    })()
+  : null;
+const scenes = timed ?? cfg.scenes.map((s, si) => {
   const ph = voice.filter((v) => v.scene === si);
   const start = t;
   let at = start + LEAD;
@@ -36,6 +64,7 @@ const scenes = cfg.scenes.map((s, si) => {
   t += dur;
   return { ...s, start, dur, phrases };
 });
+if (timed) t = timed[timed.length - 1].start + timed[timed.length - 1].dur;
 const TOTAL = t;
 console.log("total", T(TOTAL), scenes.map((s) => `${s.kind}:${s.dur.toFixed(1)}`).join(" "));
 
@@ -66,7 +95,7 @@ await shot(SW, SH, `body{background:#000}.m{position:absolute;inset:0;background
 await shot(1080, 1920, `.w{position:absolute;inset:0;background:#0E3B43;color:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 96px 300px}h1{margin:0;font-size:120px;line-height:1;font-weight:700}p{margin:28px 0 0;font-size:46px;font-weight:700;color:#9FD4D2}`, `<div class="w"><h1>Catch Check</h1><p>catch-check.abuqamar.dev</p></div>`, "end.png");
 await shot(1080, 1920, `.w{position:absolute;inset:0;background:#EEF4F3;color:#0E3B43;padding:150px 96px 0}h2{margin:0 0 40px;font-size:40px;color:#1F7A80}p{margin:0 0 26px;font-size:32px;line-height:1.34}`, `<div class="w"><h2>Credits</h2>
   <p><b>Story scenes</b> generated with Pavo AI (Agnes Video 2.5 Flash). The man, the boat and the place are fictional.</p>
-  <p><b>Voice</b> generated with Kokoro (kokoro-onnx, Apache-2.0), voice af_heart.</p>
+  <p><b>Voice-over</b> recorded by the team.</p>
   <p><b>Fish photo</b> in the app: a composite of a real hamour photo, "Epinephelus coioides (FDA 162)", public domain, on "Wood planks" by Amal Kumar via Poly Haven, CC0, painted to match the boat.</p>
   <p><b>Music</b> "Desert City" by Kevin MacLeod (incompetech.com), licensed under Creative Commons: By Attribution 4.0.</p>
   <p><b>The app</b> is the live site, recorded on 14 December 2026. The AI's reading and the verdict are real.</p>
@@ -123,7 +152,8 @@ for (const [k, s] of scenes.entries()) {
   segs.push(out);
 }
 // credits after the voice ends
-const CR = cfg.credits ?? 3.5;
+// credits run to the end of the recording when it is longer
+const CR = human ? Math.max(cfg.credits ?? 3.5, human.duration - TOTAL) : cfg.credits ?? 3.5;
 run(["-loop", "1", "-t", T(CR), "-i", `${OV}/credits.png`, "-vf", "fps=30,format=yuv420p,setsar=1,fade=t=out:st=" + T(CR - 0.6) + ":d=0.6", ...enc, `${SEG}/99.mp4`]);
 segs.push(`${SEG}/99.mp4`);
 fs.writeFileSync(`${D}/segs.txt`, segs.map((s) => `file '${s.replace(D + "/", "")}'`).join("\n") + "\n");
@@ -143,7 +173,7 @@ run(["-f", "concat", "-safe", "0", "-i", `${D}/segs.txt`, "-loop", "1", "-t", T(
   "-filter_complex", fc, "-map", "[vout]", "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-r", "30", "-t", T(ALL), `${D}/picture.mp4`]);
 
 // ---------- sound: built sample-exact in Python (scripts/demo-v2-sound.py), then checked ----------
-fs.writeFileSync(`${D}/timeline.json`, JSON.stringify({ ALL, musicFrom: cfg.musicFrom ?? 0, scenes: scenes.map(({ phrases, ...s }) => ({ ...s, voice: phrases.map((p) => ({ at: p.at, file: p.file, text: p.text, dur: p.dur })) })) }, null, 1));
+fs.writeFileSync(`${D}/timeline.json`, JSON.stringify({ ALL, musicFrom: cfg.musicFrom ?? 0, voiceTrack: human ? human.file : null, scenes: scenes.map(({ phrases, ...s }) => ({ ...s, voice: phrases.map((p) => ({ at: p.at, file: p.file, text: p.text, dur: p.dur })) })) }, null, 1));
 const PY = `${process.env.HOME}/tools/kokoro/venv/bin/python`;
 execFileSync(PY, ["scripts/demo-v2-sound.py", "build"], { stdio: "inherit" });
 run(["-i", `${D}/picture.mp4`, "-i", `${D}/sound.wav`, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", "docs/demo-final.mp4"]);

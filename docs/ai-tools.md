@@ -32,10 +32,9 @@ No AI image generator was used for anything inside the app. Fish photos in the a
 | Tool | What it did |
 |---|---|
 | Pavo AI (app.pavo-ai.work, free plan, model Agnes Video 2.5 Flash, 9:16, 8 s, 720p) | Generated the three story scenes: a fictional angler on a fictional boat catching a hamour, laying it on the side of the boat and taking out his phone, and letting it go. The first scene was made from text; for the other two a still of the same man from the first scene was attached as a reference so he looks the same. |
-| Kokoro (kokoro-onnx, open source, Apache-2.0, voice `af_heart`) | Spoke the English voice-over, one subtitle phrase at a time, on Rayan's Mac. |
 | Real-ESRGAN (`realesrgan-ncnn-vulkan`, model `realesrgan-x4plus`, open source, BSD 3-Clause) | Used while making the video to compare frames; the scenes in the final cut are resized with ffmpeg. |
 | Claude (the build agent) | Wrote the scene prompts and the voice-over script, checked every scene frame by frame for logic and for the same man and clothes, built the fish photo, recorded the live app and edited the video with ffmpeg. |
 
-Not AI: the fish photo the app reads is a composite of a real hamour photo on wood planks, painted to match the boat, and the app screens and the AI's reading (Hamour, 40 cm, an estimate because there is no ruler) are a real recording of the live site. Sources and licences are in [credits.md](credits.md).
+Not AI: the voice-over is recorded by the team. The fish photo the app reads is a composite of a real hamour photo on wood planks, painted to match the boat, and the app screens and the AI's reading (Hamour, 40 cm, an estimate because there is no ruler) are a real recording of the live site. Sources and licences are in [credits.md](credits.md).
 
-An earlier cut of the final video (14 Dec) used Google Flow (Nano Banana 3, Veo 3.1 Lite) for its story scenes; it was replaced by this one.
+Earlier cuts of the final video used Google Flow (Nano Banana 3, Veo 3.1 Lite) for the story scenes (14 Dec) and a Kokoro AI voice (15 Dec); both were replaced.

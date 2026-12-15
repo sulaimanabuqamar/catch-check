@@ -24,6 +24,15 @@ if sys.argv[1] == "build":
     total = tl["ALL"]
     n = int(round(total * SR))
     voice = np.zeros(n, np.float32)
+    track = tl.get("voiceTrack")
+    if track:
+        # a recorded voice-over: the whole recording from 0 s, nothing cut, raised so speech sits near -19 dBFS
+        x = load(track)[:n]
+        voice[: len(x)] = x
+        act = np.abs(voice) > 0.02
+        rms = float(np.sqrt(np.mean(voice[act] ** 2))) if act.any() else 0.1
+        voice *= min(10 ** (-19 / 20) / rms, 0.98 / max(1e-6, float(np.abs(voice).max())))
+        phrases = []
     for p in phrases:
         x = load(p["file"])
         i = int(round(p["at"] * SR))
@@ -40,7 +49,14 @@ if sys.argv[1] == "build":
     fade = np.clip(t / 1.5, 0, 1) * np.clip((total - t) / 2.5, 0, 1)
     # duck the music a little while the voice speaks
     env = np.convolve((np.abs(voice) > 0.01).astype(np.float32), np.ones(int(0.3 * SR), np.float32) / (0.3 * SR), "same")
-    gain = 0.16 * (1 - 0.45 * np.clip(env * 3, 0, 1))
+    if track:
+        # music 17 dB under the voice while he speaks, 9 dB under between lines
+        vr = float(np.sqrt(np.mean(voice[np.abs(voice) > 0.02] ** 2)))
+        br = float(np.sqrt(np.mean(bed ** 2))) + 1e-9
+        g_speech = vr * 10 ** (-17 / 20) / br
+        gain = g_speech * (1 + (10 ** (8 / 20) - 1) * (1 - np.clip(env * 3, 0, 1)))
+    else:
+        gain = 0.16 * (1 - 0.45 * np.clip(env * 3, 0, 1))
     mix = voice * 1.0 + bed * gain * fade
     peak = np.abs(mix).max()
     if peak > 0.95:

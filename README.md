@@ -10,7 +10,7 @@
 |---|---|
 | Live app | https://catch-check.abuqamar.dev (open on a phone) |
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
-| Final demo video (48 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes); the fines for undersized fish and over-limit catches; he photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
+| Final demo video (50 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes); the fines for undersized fish and over-limit catches; he photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
 | Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
 | First tests outside the team (15 Dec) | [docs/testing-notes.md](docs/testing-notes.md): 3 people on their own iPhones (a recreational fisherman and two photographers); two reached the camera within a minute; no tester photo recorded yet, so the iPhone camera step is being fixed first |
 | What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
@@ -119,6 +119,6 @@ Optional environment variables (in `.env.local`, never committed):
 
 The demo video is rebuilt with `node scripts/demo-record.mjs` then `node scripts/demo-compose.mjs` (needs Chrome and ffmpeg).
 
-The final demo video is rebuilt with `node scripts/demo-v2-record.mjs docs/demo-deck-photo-boat.jpg` and `node scripts/demo-v2-arabic.mjs` (record the live app), `~/tools/kokoro/venv/bin/python scripts/demo-v2-voice.py` (voice-over from `scripts/demo-v2-script.json`) and `node scripts/demo-v2-compose.mjs` (needs the Pavo AI scenes named in `scripts/demo-v2-scenes.json`, Chrome and ffmpeg; it builds the sound in `scripts/demo-v2-sound.py` and checks every voice line is in place). The deck photos are rebuilt with `python3 scripts/deck-photo.py` (OpenCV).
+The final demo video is rebuilt with `node scripts/demo-v2-record.mjs docs/demo-deck-photo-boat.jpg` and `node scripts/demo-v2-arabic.mjs` (record the live app), the team's voice-over recording (`.cand/v2/voice-human.mp3`, with each line's start and end in `scripts/demo-v2-voice-human.json`) and `node scripts/demo-v2-compose.mjs` (needs the Pavo AI scenes named in `scripts/demo-v2-scenes.json`, Chrome and ffmpeg; it builds the sound in `scripts/demo-v2-sound.py` and checks every voice line is in place; `scripts/demo-v2-voice.py` makes the earlier Kokoro voice). The deck photos are rebuilt with `python3 scripts/deck-photo.py` (OpenCV).
 
 *Catch Check is guidance, not legal advice. EAD's current rules always win.*

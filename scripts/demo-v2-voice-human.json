@@ -1,0 +1,144 @@
+{
+ "file": ".cand/v2/voice-human.mp3",
+ "duration": 50.494694,
+ "phrases": [
+  {
+   "scene": 0,
+   "start": 0.77,
+   "end": 1.99,
+   "text": "Off the coast of Al Dhafra,"
+  },
+  {
+   "scene": 0,
+   "start": 2.78,
+   "end": 4.04,
+   "text": "Hamad pulls up a hamour."
+  },
+  {
+   "scene": 0,
+   "start": 4.76,
+   "end": 6.07,
+   "text": "Is it big enough to keep?"
+  },
+  {
+   "scene": 1,
+   "start": 7.06,
+   "end": 7.9,
+   "text": "In the UAE,"
+  },
+  {
+   "scene": 1,
+   "start": 8.4,
+   "end": 10.43,
+   "text": "keeping a fish under the legal size"
+  },
+  {
+   "scene": 1,
+   "start": 10.69,
+   "end": 11.42,
+   "text": "means a fine"
+  },
+  {
+   "scene": 1,
+   "start": 11.74,
+   "end": 13.89,
+   "text": "of 1,000 to 5,000 dirhams."
+  },
+  {
+   "scene": 1,
+   "start": 14.37,
+   "end": 15.66,
+   "text": "One angler in Abu Dhabi"
+  },
+  {
+   "scene": 1,
+   "start": 15.98,
+   "end": 17.64,
+   "text": "was fined 50,000 dirhams"
+  },
+  {
+   "scene": 1,
+   "start": 17.9,
+   "end": 18.93,
+   "text": "for catching too many."
+  },
+  {
+   "scene": 2,
+   "start": 19.82,
+   "end": 21.36,
+   "text": "So he opens Catch Check"
+  },
+  {
+   "scene": 2,
+   "start": 21.81,
+   "end": 22.84,
+   "text": "and takes one photo."
+  },
+  {
+   "scene": 3,
+   "start": 23.79,
+   "end": 25.35,
+   "text": "The AI knows the fish,"
+  },
+  {
+   "scene": 3,
+   "start": 25.65,
+   "end": 26.78,
+   "text": "and estimates its length,"
+  },
+  {
+   "scene": 3,
+   "start": 27.14,
+   "end": 28.17,
+   "text": "even without a ruler."
+  },
+  {
+   "scene": 4,
+   "start": 29.64,
+   "end": 30.63,
+   "text": "40 centimetres."
+  },
+  {
+   "scene": 4,
+   "start": 31.37,
+   "end": 33.31,
+   "text": "Hamour must be at least 45,"
+  },
+  {
+   "scene": 4,
+   "start": 33.61,
+   "end": 34.75,
+   "text": "so this one goes back."
+  },
+  {
+   "scene": 5,
+   "start": 35.27,
+   "end": 36.14,
+   "text": "He lets it go,"
+  },
+  {
+   "scene": 5,
+   "start": 36.35,
+   "end": 37.83,
+   "text": "so it can grow and breed."
+  },
+  {
+   "scene": 6,
+   "start": 39.18,
+   "end": 40.48,
+   "text": "In English or Arabic."
+  },
+  {
+   "scene": 7,
+   "start": 41.46,
+   "end": 42.29,
+   "text": "Catch Check."
+  },
+  {
+   "scene": 7,
+   "start": 42.73,
+   "end": 44.03,
+   "text": "Know before you keep."
+  }
+ ]
+}
