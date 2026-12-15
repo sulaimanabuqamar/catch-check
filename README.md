@@ -12,6 +12,7 @@
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
 | Final demo video (48 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes); the fines for undersized fish and over-limit catches; he photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
 | Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
+| First tests outside the team (15 Dec) | [docs/testing-notes.md](docs/testing-notes.md): 3 people on their own iPhones (a recreational fisherman and two photographers); two reached the camera within a minute; no tester photo recorded yet, so the iPhone camera step is being fixed first |
 | What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | No fish to test with? | https://catch-check.abuqamar.dev/try on a laptop: hold a ruler against the screen next to the fish and photograph it with the app. Tester guide: [docs/tester-guide.png](docs/tester-guide.png) |
