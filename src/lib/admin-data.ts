@@ -155,7 +155,11 @@ export function describe(e: EventRow): string {
     case "camera_open":
       return "Opened the camera";
     case "photo_taken":
-      return `Took a photo (${Math.round(Number(d.bytes) / 1024)} KB)`;
+      return `Took a photo (${Math.round(Number(d.bytes) / 1024)} KB)${d.ms != null ? `, ${Math.round(Number(d.ms) / 1000)} s after opening the camera` : ""}`;
+    case "camera_cancel":
+      return `Closed the camera without a photo after ${Math.round(Number(d.ms) / 1000)} s (${str(d.how)})`;
+    case "camera_reload":
+      return `The page reloaded ${Math.round(Number(d.ms) / 1000)} s after the camera opened; no photo reached the app`;
     case "ai_result":
       return d.ok
         ? `AI answered in ${str(d.ms)} ms: ${str(d.speciesId) || "fish not sure"}, ${d.lengthCm != null ? `${str(d.lengthCm)} cm` : "no length"}${d.unsure ? ", flagged check length" : ""}`
