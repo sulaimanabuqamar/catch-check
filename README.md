@@ -1,8 +1,17 @@
 # Catch Check · فحص الصيد
 
-**Tatweer Hackathon Edition 2 (Al Dhafra) — Track 1: Environment.** Built by Sulaiman AbuQamar.
+**Tatweer Hackathon Edition 2 (Al Dhafra) — Track 1: Environment.** Team Celestial: Sulaiman AbuQamar and Luna El Mabsout.
 
 **Live:** https://catch-check.abuqamar.dev (also https://catch-check.vercel.app)
+
+## Team Celestial
+
+<table>
+<tr>
+<td align="center" width="200"><img src="docs/team/sulaiman.png" width="150" alt="Sulaiman AbuQamar"><br><b>Sulaiman AbuQamar</b><br>Team lead, built the app</td>
+<td align="center" width="200"><img src="docs/team/luna.png" width="150" alt="Luna El Mabsout"><br><b>Luna El Mabsout</b><br>User testing and outreach</td>
+</tr>
+</table>
 
 ## Submission
 
