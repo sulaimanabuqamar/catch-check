@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Catch Check: Tatweer Hackathon Edition 2, Track 1</title>
+<!-- Source of docs/deck.pdf. Rebuild with: node scripts/deck.mjs -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e3b43; --ink-soft: #4f6f73; --sea: #1f7a80; --foam: #eef4f3;
+    --line: #d3e0de; --release: #c8402f; --keep: #1e7d4f;
+  }
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page; padding: 112px 128px 150px; display: flex; gap: 96px; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .dark { background: var(--ink); color: #fff; }
+  .light { background: var(--foam); }
+  .text { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  h1 { font-size: 68px; line-height: 1.08; font-weight: 700; letter-spacing: -0.01em; max-width: 820px; }
+  .lines { margin-top: 52px; display: flex; flex-direction: column; gap: 24px; max-width: 800px; }
+  .lines p { font-size: 30px; line-height: 1.38; font-weight: 400; }
+  .dark .lines p { color: #d9e7e5; }
+  .light .lines p { color: var(--ink); }
+  .lines b { font-weight: 600; }
+  .dark .lines b { color: #fff; }
+  .source { position: absolute; left: 128px; right: 128px; bottom: 44px; font-size: 17px; line-height: 1.45; }
+  .dark .source { color: #8fb0ae; }
+  .light .source { color: var(--ink-soft); }
+  .mark { position: absolute; right: 128px; top: 52px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
+  .dark .mark { color: #8fb0ae; } .light .mark { color: var(--sea); }
+
+  /* slide 1 */
+  .fish { flex: 0 0 720px; display: flex; flex-direction: column; justify-content: center; }
+  .fish img { width: 720px; height: 620px; object-fit: cover; border-radius: 28px; display: block; }
+  .fish figcaption { margin-top: 18px; font-size: 19px; color: #8fb0ae; }
+
+  /* phones */
+  .phones { flex: 0 0 auto; display: flex; gap: 32px; align-items: center; }
+  .phone { width: 262px; border-radius: 34px; overflow: hidden; border: 2px solid var(--line); background: var(--foam); }
+  .phone img { width: 100%; display: block; }
+  .phone.big { width: 380px; }
+  .phones .cap { max-width: 380px; }
+  .phone + figcaption, .cap { margin-top: 14px; font-size: 19px; color: var(--ink-soft); text-align: center; }
+  .dark .cap { color: #8fb0ae; }
+  .ar { font-family: "IBM Plex Sans Arabic", sans-serif; }
+
+  /* slide 3 */
+  blockquote { font-size: 56px; line-height: 1.15; font-weight: 600; max-width: 860px; }
+  blockquote + .who { margin-top: 20px; font-size: 24px; color: var(--ink-soft); }
+  .funnel { flex: 0 0 640px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+  .row .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; font-weight: 600; margin-bottom: 12px; }
+  .row .n { font-size: 52px; font-weight: 700; color: var(--sea); }
+  .bar { position: relative; height: 26px; border-radius: 13px; background: #fff; border: 2px solid var(--line); overflow: hidden; }
+  .bar span.fill { position: absolute; inset: 0 auto 0 0; background: var(--sea); }
+  .funnel .note { font-size: 20px; color: var(--ink-soft); line-height: 1.4; }
+
+  /* slide 5 */
+  .team { flex: 0 0 auto; display: flex; gap: 72px; align-items: flex-start; align-self: center; }
+  .person { width: 380px; text-align: center; }
+  .person img { margin: 0 auto; width: 330px; height: 330px; border-radius: 50%; object-fit: cover; display: block; border: 6px solid #fff; }
+  .person .name { margin-top: 28px; font-size: 32px; white-space: nowrap; font-weight: 700; }
+  .person .role { margin-top: 6px; font-size: 25px; color: var(--ink-soft); }
+  .links { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; font-size: 31px; }
+  .links a { color: var(--sea); font-weight: 600; text-decoration: none; }
+  .tag { margin-top: 64px; font-size: 40px; font-weight: 700; }
+  .tag .ar { margin-inline-start: 20px; color: var(--sea); }
+</style>
+</head>
+<body>
+
+<!-- 1. The problem -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>An angler has no quick way to check a fish against Abu Dhabi's rules</h1>
+    <div class="lines">
+      <p>The adult stocks of hamour, shaari and farsh are down an estimated <b>90%</b>.</p>
+      <p>Keeping an undersized fish costs <b>AED 1,000 to 5,000</b>. One Abu Dhabi angler was fined <b>AED 50,000</b> for going over the daily limit.</p>
+      <p>A hamour must be at least <b>45 cm</b>, and 24 species have daily limits, set out in a factsheet and a poster.</p>
+    </div>
+  </div>
+  <figure class="fish">
+    <img src="../demo-deck-photo-boat.jpg" alt="A hamour on the side of a boat">
+  </figure>
+  <p class="source">Sources: EAD and MOCCAE statement (2019) quoted in Gulf News, "Your essential guide to fishing in the UAE (2024 update)"; UAE Cabinet Resolution No. 120 of 2023, table row 3; Gulf News, "Fisherman nets Dh50,000 fine in Abu Dhabi for overfishing"; MOCCAE poster of Ministerial Decree No. 580 of 2015; EAD Recreational Fishing factsheet 2023. Photo: FDA (public domain) on Poly Haven planks (CC0).</p>
+</section>
+
+<!-- 2. What it does and why it's new -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>One photo tells the angler to keep the fish or let it go</h1>
+    <div class="lines">
+      <p>The AI names the fish and reads its length from the photo, with or without a ruler.</p>
+      <p>Each answer comes with its rule: <b>KEEP</b>, <b>RELEASE</b>, <b>PROTECTED</b> or <b>LIMIT REACHED</b>, for 40 species, in Arabic and English.</p>
+      <p>None of the apps we compared reads the length from the photo or applies Abu Dhabi's limits.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><img src="en-ai-reading.jpg" alt="AI reading: Hamour, 40 cm"></div><div class="cap">The AI's reading</div></div>
+    <div><div class="phone"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div><div class="cap">The verdict</div></div>
+    <div><div class="phone"><img src="ar-home.jpg" alt="Arabic home screen with the hamour check"></div><div class="cap ar">بالعربية</div></div>
+  </div>
+  <p class="source">Screens recorded from the live app, catch-check.abuqamar.dev, on 14 Dec 2026. Comparison: docs/what-exists.md (FishVerify, Fish Rules, iDfish, FishRight, Fishbrain, Oman Fish ID and others).</p>
+</section>
+
+<!-- 3. Proof -->
+<section class="slide light" id="proof">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <blockquote>"The app is very clear and works perfectly."</blockquote>
+    <p class="who">A tester outside the team, who rated it 5 out of 5</p>
+    <div class="lines">
+      <p>PROOF_LINE_1</p>
+      <p>On 7 ruler photos of known length, the AI's reading was within 1 cm on 6. The one miss was flagged for the angler to check.</p>
+      <p>Our fisherman tester read the hamour rules before he opened the camera, so the Fish pages matter as much as the camera.</p>
+    </div>
+  </div>
+  <div class="funnel">
+    FUNNEL
+  </div>
+  <p class="source">Testers: docs/testing.md, made by npm run proof from the beta database on SOURCE_DATE. AI length test: README, "How the length is measured". Fisherman tester: docs/testing-notes.md.</p>
+</section>
+
+<!-- 4. Impact and sustainability -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>Free for every angler on Al Dhafra's coast, and cheap to keep running</h1>
+    <div class="lines">
+      <p>After every RELEASE the app asks "Would you have kept it?". Each yes is a fish back in the sea, and we count them.</p>
+      <p>One check costs about <b>AED 0.05</b> in AI. The app is a link: no install, no subscription.</p>
+      <p>All 40 species' rules live in one sourced table, so a new EAD decision means editing one file.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone big"><img src="en-trips.jpg" alt="Trips: fish kept today against the daily limit"></div><div class="cap">Each day's catch against the daily limit</div></div>
+  </div>
+  <p class="source">AI cost: /admin Insights on 18 Dec 2026, AED 0.046 a request (Claude Sonnet 5.5 list price, 3.6725 AED per USD; src/lib/insights.ts). Rules table: src/data/species.ts, sources in src/data/sources.ts. Trips screen shows sample data.</p>
+</section>
+
+<!-- 5. Team -->
+<section class="slide light">
+  <div class="mark">Tatweer Hackathon Edition 2, Track 1: Environment</div>
+  <div class="text">
+    <h1>Team Celestial</h1>
+    <div class="links">
+      <a href="https://catch-check.abuqamar.dev">catch-check.abuqamar.dev</a>
+      <a href="https://github.com/sulaimanabuqamar/catch-check">github.com/sulaimanabuqamar/catch-check</a>
+    </div>
+    <p class="tag">Know before you keep.</p>
+  </div>
+  <div class="team">
+    <div class="person"><img src="../team/sulaiman.png" alt="Sulaiman AbuQamar"><div class="name">Sulaiman AbuQamar</div><div class="role">Team lead, built the app</div></div>
+    <div class="person"><img src="../team/luna.png" alt="Luna El Mabsout"><div class="name">Luna El Mabsout</div><div class="role">User testing and outreach</div></div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,89 @@
+// Builds docs/deck.pdf (5 slides, 1920x1080) from docs/deck/deck.html.
+// Tester numbers on the proof slide are read from docs/testing-anonymous.csv,
+// which `npm run proof` writes from the beta database (devices opened with ?t=internal left out).
+// Usage: node scripts/deck.mjs [--png <folder>]   (PNG per slide, optional)
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { chromium } from "playwright-core";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const pngArg = process.argv.indexOf("--png");
+const pngDir = pngArg > 0 ? process.argv[pngArg + 1] : null;
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = "", q = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') q = false;
+      else cell += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+    else if (c !== "\r") cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const [head, ...body] = rows.filter((r) => r.length > 1);
+  return body.map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+
+const testers = parseCsv(fs.readFileSync(path.join(root, "docs/testing-anonymous.csv"), "utf8"));
+const md = fs.readFileSync(path.join(root, "docs/testing.md"), "utf8");
+const generated = (md.match(/Generated ([^(]+?) \(UAE time\)/) || [])[1]?.split(",")[0].trim();
+const n = testers.length;
+const aiReading = testers.filter((t) => t.steps_reached.includes("got an AI reading")).length;
+const fullCheck = testers.filter((t) => t.steps_reached.includes("got a verdict")).length;
+const allIphone = testers.every((t) => /iOS/.test(t.device));
+const dates = [...new Set(testers.map((t) => t.date))];
+const quote = "The app is very clear and works perfectly.";
+const quoted = testers.find((t) => t.what_went_wrong === quote);
+if (!quoted) throw new Error("The tester quote is not in docs/testing-anonymous.csv any more.");
+const day = (d) => d.replace(/ 2026$/, "");
+const when = dates.length > 1 ? `between ${day(dates[0])} and ${dates.at(-1)}` : `on ${dates[0]}`;
+const num = (k) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][k] ?? String(k);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+const proof = {
+  line: `${n} people signed up on their own ${allIphone ? "iPhones" : "phones"} ${when}. ${cap(num(aiReading))} photographed a fish and got the AI's reading, and ${num(fullCheck)} finished a full check.`,
+  who: `A tester outside the team, who rated it ${quoted.rating} out of 5`,
+  bars: [
+    ["Signed up", n],
+    ["Got the AI's reading", aiReading],
+    ["Finished a check", fullCheck],
+  ],
+  date: generated,
+};
+console.log("proof slide:", JSON.stringify(proof));
+
+const b = await chromium.launch({ channel: "chrome" });
+const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
+await p.goto(pathToFileURL(path.join(root, "docs/deck/deck.html")).href, { waitUntil: "networkidle" });
+await p.evaluate((pr) => {
+  const s = document.getElementById("proof");
+  s.innerHTML = s.innerHTML.replace("PROOF_LINE_1", pr.line).replace("SOURCE_DATE", pr.date);
+  s.querySelector(".who").textContent = pr.who;
+  const max = pr.bars[0][1];
+  s.querySelector(".funnel").innerHTML = pr.bars
+    .map(([label, v]) => {
+      const w = Math.max(0, (v / max) * 100);
+      return `<div class="row"><div class="top"><span>${label}</span><span class="n">${v}</span></div><div class="bar"><span class="fill" style="width:${w}%"></span></div></div>`;
+    })
+    .join("");
+}, proof);
+await p.evaluate(() => document.fonts.ready);
+const fonts = await p.evaluate(() => document.fonts.check('700 72px "IBM Plex Sans Arabic"'));
+if (!fonts) throw new Error("IBM Plex Sans Arabic did not load.");
+await p.pdf({ path: path.join(root, "docs/deck.pdf"), width: "1920px", height: "1080px", printBackground: true, preferCSSPageSize: true });
+if (pngDir) {
+  fs.mkdirSync(pngDir, { recursive: true });
+  const slides = await p.$$("section.slide");
+  for (let i = 0; i < slides.length; i++) {
+    await slides[i].screenshot({ path: path.join(pngDir, `Catch Check slide ${i + 1}.png`) });
+  }
+  console.log(`${slides.length} PNGs -> ${pngDir}`);
+}
+await b.close();
+console.log("docs/deck.pdf written");
