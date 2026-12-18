@@ -34,6 +34,19 @@ An angler photographs a fish, ideally next to a ruler (or types its length). Cat
 - **What threatens them:** keeping undersized, protected or over-limit fish.
 - **Evidence it reduces harm:** after every verdict that is not KEEP, the app asks *"Would you have kept it?"*. Each "yes" is a fish the app sent back to the sea. The answers are counted in `/admin` and in `docs/testing.md`.
 
+## Price and running cost
+
+Price after the beta: **AED 4.99 a month** (team decision, 18 Dec 2026). The beta is free.
+
+| | |
+|---|---|
+| AI cost per check | AED 0.046 (`/admin` Insights, 18 Dec 2026: 3 requests, 17,040 input and 368 output tokens, Claude Sonnet 5.5 list price of $2 and $10 per million tokens at 3.6725 AED per USD, see `src/lib/insights.ts`) |
+| Card fees per payment | Stripe UAE: 2.9% + AED 1, about 3.045% + AED 1.05 with VAT, so about AED 1.20 on AED 4.99 |
+| Left per subscriber per month | about AED 3.79 |
+| Checks that pays for | about 82 a month (AED 3.79 ÷ AED 0.046) |
+
+Hosting is not included in these numbers.
+
 ## Status
 
 | Part | State |

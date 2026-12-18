@@ -40,9 +40,9 @@
 
   /* phones */
   .phones { flex: 0 0 auto; display: flex; gap: 32px; align-items: center; }
-  .phone { width: 262px; border-radius: 34px; overflow: hidden; border: 2px solid var(--line); background: var(--foam); }
+  .phone { width: 262px; border-radius: 40px; overflow: hidden; border: 2px solid var(--line); background: var(--foam); }
   .phone img { width: 100%; display: block; }
-  .phone.big { width: 380px; }
+  .phone.big { width: 340px; }
   .phones .cap { max-width: 380px; }
   .phone + figcaption, .cap { margin-top: 14px; font-size: 19px; color: var(--ink-soft); text-align: center; }
   .dark .cap { color: #8fb0ae; }
@@ -74,7 +74,7 @@
   .solo h1 { font-size: 84px; max-width: 1400px; }
   .solo .lines { max-width: 1120px; }
   .solo .lines p { font-size: 34px; }
-  .phone.mid { width: 300px; }
+  .phone.mid { width: 340px; }
   .who { margin-top: 16px; font-size: 24px; color: var(--ink-soft); }
   blockquote.q { margin-top: 52px; }
 </style>
@@ -157,12 +157,12 @@
 <section class="slide light solo">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>About 5 fils of AI per check</h1>
+    <h1>AED 4.99 a month covers about&nbsp;80&nbsp;checks</h1>
     <div class="lines">
-      <p>No install and no subscription: anglers open a link.</p>
+      <p>Each check costs about 5 fils in AI. Card fees take about AED 1.20 of each payment, and the rest pays for the checks.</p>
     </div>
   </div>
-  <p class="source">AI cost: /admin Insights on 18 Dec 2026, AED 0.046 a request (Claude Sonnet 5.5 list price at 3.6725 AED per USD, src/lib/insights.ts). No install: docs/what-exists.md.</p>
+  <p class="source">Price and maths: README, "Price and running cost". AI cost: /admin Insights on 18 Dec 2026, AED 0.046 a request (Claude Sonnet 5.5 list price at 3.6725 AED per USD, src/lib/insights.ts). Card fees: Stripe UAE, 2.9% + AED 1 per payment, about 3.045% + AED 1.05 with VAT.</p>
 </section>
 
 <!-- 7. Keeping the rules current -->
@@ -177,7 +177,7 @@
   <div class="phones">
     <div><div class="phone big"><img src="en-trips.jpg" alt="Trips: fish kept today against each daily limit"></div><div class="cap">Each day's catch against the daily limits</div></div>
   </div>
-  <p class="source">Rules table: src/data/species.ts, sources in src/data/sources.ts (EAD factsheet 2023, Ministerial Decree 580/2015 poster, Decisions 74 and 75 of 2026). The Trips screen shows sample data.</p>
+  <p class="source">Rules table: src/data/species.ts, sources in src/data/sources.ts (EAD factsheet 2023, Ministerial Decree 580/2015 poster, Decisions 74 and 75 of 2026). Trips screen: the live app with sample data, 18 Dec 2026.</p>
 </section>
 
 <!-- 8. Team -->
