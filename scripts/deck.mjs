@@ -1,4 +1,4 @@
-// Builds docs/deck.pdf (5 slides, 1920x1080) from docs/deck/deck.html.
+// Builds docs/deck.pdf (1920x1080 slides) from docs/deck/deck.html.
 // Tester numbers on the proof slide are read from docs/testing-anonymous.csv,
 // which `npm run proof` writes from the beta database (devices opened with ?t=internal left out).
 // Usage: node scripts/deck.mjs [--png <folder>]   (PNG per slide, optional)
@@ -56,6 +56,7 @@ const proof = {
   ],
   date: generated,
   phones: allIphone ? "own iPhones" : "own phones",
+  rating: quoted.rating,
 };
 console.log("proof slide:", JSON.stringify(proof));
 
@@ -64,8 +65,7 @@ const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 await p.goto(pathToFileURL(path.join(root, "docs/deck/deck.html")).href, { waitUntil: "networkidle" });
 await p.evaluate((pr) => {
   const s = document.getElementById("proof");
-  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("own iPhones", pr.phones).replace("SOURCE_DATE", pr.date);
-  s.querySelector(".who").textContent = pr.who;
+  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("own iPhones", pr.phones).replace("SOURCE_DATE", pr.date).replace("RATING", pr.rating);
   const max = pr.bars[0][1];
   s.querySelector(".funnel").innerHTML = pr.bars
     .map(([label, v]) => {

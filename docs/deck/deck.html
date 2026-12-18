@@ -68,81 +68,119 @@
   .links a { color: var(--sea); font-weight: 600; text-decoration: none; }
   .tag { margin-top: 64px; font-size: 40px; font-weight: 700; }
   .tag .ar { margin-inline-start: 20px; color: var(--sea); }
+
+  /* text-only slides */
+  .solo .text { max-width: 1440px; }
+  .solo h1 { font-size: 84px; max-width: 1400px; }
+  .solo .lines { max-width: 1120px; }
+  .solo .lines p { font-size: 34px; }
+  .phone.mid { width: 300px; }
+  .who { margin-top: 16px; font-size: 24px; color: var(--ink-soft); }
+  blockquote.q { margin-top: 52px; }
 </style>
 </head>
 <body>
 
-<!-- 1. The problem -->
+<!-- 1. Problem -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>An angler has no quick way to check a fish against Abu Dhabi's rules</h1>
+    <h1>Anglers in Abu Dhabi have no quick way to check a fish against the rules</h1>
     <div class="lines">
-      <p>The adult stocks of hamour, shaari and farsh are down an estimated <b>90%</b>.</p>
-      <p>Keeping an undersized fish costs <b>AED 1,000 to 5,000</b>. One Abu Dhabi angler was fined <b>AED 50,000</b> for going over the daily limit.</p>
-      <p>A hamour must be at least <b>45 cm</b>, and 24 species have daily limits.</p>
+      <p>Adult stocks of hamour, shaari and farsh are down an estimated <b>90%</b>. Keeping an undersized fish costs <b>AED 1,000 to 5,000</b>.</p>
     </div>
   </div>
   <figure class="fish">
     <img src="angler.jpg" alt="An angler lifting a hamour into his boat">
   </figure>
-  <p class="source">Sources: EAD and MOCCAE statement (2019) quoted in Gulf News, "Your essential guide to fishing in the UAE (2024 update)"; UAE Cabinet Resolution No. 120 of 2023, table row 3; Gulf News, "Fisherman nets Dh50,000 fine in Abu Dhabi for overfishing"; MOCCAE poster of Ministerial Decree No. 580 of 2015; EAD Recreational Fishing factsheet 2023. Picture: a scene generated with Pavo AI for our demo video; the angler is fictional.</p>
+  <p class="source">Sources: EAD and MOCCAE statement (2019) quoted in Gulf News, "Your essential guide to fishing in the UAE (2024 update)"; UAE Cabinet Resolution No. 120 of 2023, table row 3. Picture: a scene generated with Pavo AI for our demo video; the angler is fictional.</p>
 </section>
 
-<!-- 2. What it does and why it's new -->
+<!-- 2. What it does -->
 <section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
     <h1>One photo tells the angler to keep the fish or let it go</h1>
     <div class="lines">
-      <p>The AI names the fish and reads its length from the photo, with or without a ruler.</p>
-      <p>Each answer comes with its rule: <b>KEEP</b>, <b>RELEASE</b>, <b>PROTECTED</b> or <b>LIMIT REACHED</b>, for 40 species, in Arabic and English.</p>
-      <p>None of the apps we compared reads the length from the photo or applies Abu Dhabi's limits.</p>
+      <p>The AI names the fish and reads its length, then answers KEEP, RELEASE, PROTECTED or LIMIT REACHED with the rule, in Arabic or English.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><img src="en-ai-reading.jpg" alt="AI reading: Hamour, 40 cm"></div><div class="cap">The AI's reading</div></div>
-    <div><div class="phone"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div><div class="cap">The verdict</div></div>
-    <div><div class="phone"><img src="ar-home.jpg" alt="Arabic home screen with the hamour check"></div><div class="cap ar">بالعربية</div></div>
+    <div><div class="phone mid"><img src="en-ai-reading.jpg" alt="AI reading: Hamour, 40 cm"></div><div class="cap">The AI's reading</div></div>
+    <div><div class="phone mid"><img src="ar-home.jpg" alt="Arabic home screen with the hamour check"></div><div class="cap ar">بالعربية</div></div>
   </div>
-  <p class="source">Screens recorded from the live app, catch-check.abuqamar.dev, on 14 Dec 2026. Comparison: docs/what-exists.md (FishVerify, Fish Rules, iDfish, FishRight, Fishbrain, Oman Fish ID and others).</p>
+  <p class="source">Screens recorded from the live app, catch-check.abuqamar.dev, on 14 Dec 2026.</p>
 </section>
 
-<!-- 3. Proof -->
+<!-- 3. Nothing else does it -->
+<section class="slide dark solo">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>No other app reads the length from the photo or applies Abu Dhabi's rules</h1>
+    <div class="lines">
+      <p>We compared FishVerify, Fish Rules, iDfish, FishRight, Fishbrain and Oman Fish ID. The closest, in Ras Al Khaimah, makes fishermen drag a line by hand.</p>
+    </div>
+  </div>
+  <p class="source">Sources: docs/what-exists.md (app store pages and developer sites, checked 9 and 14 Dec 2026); Emarat Al Youm, 8 July 2019, on the Ras Al Khaimah Fishermen's Association measuring app.</p>
+</section>
+
+<!-- 4. Proof -->
 <section class="slide light" id="proof">
   <div class="mark">Catch Check</div>
   <div class="text">
     <h1 class="proof-title">TESTERS people signed up on their own iPhones, and the AI read 6 of 7 lengths within 1 cm</h1>
-    <blockquote>"The app is very clear and works perfectly."</blockquote>
-    <p class="who">A tester outside the team, who rated it 5 out of 5</p>
-    <div class="lines">
-      <p>The 7 test photos show a fish beside a ruler, with its length known. The one miss was flagged for the angler to check.</p>
-    </div>
+    <blockquote class="q">"The app is very clear and works perfectly."</blockquote>
+    <p class="who">A tester outside the team, who rated it RATING out of 5. The one length the AI missed was flagged for the angler to check.</p>
   </div>
   <div class="funnel">
     FUNNEL
   </div>
-  <p class="source">Testers: docs/testing.md, made by npm run proof from the beta database on SOURCE_DATE. Length test: README, "How the length is measured" (photos from Wikimedia Commons, run on the live app).</p>
+  <p class="source">Testers: docs/testing.md, made by npm run proof from the beta database on SOURCE_DATE. Length test: README, "How the length is measured" (7 photos from Wikimedia Commons, run on the live app).</p>
 </section>
 
-<!-- 4. Impact and sustainability -->
+<!-- 5. Impact on Al Dhafra -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Free for every angler on Al Dhafra's coast, and cheap to keep running</h1>
+    <h1>Every fish it sends back to Al Dhafra's waters is counted</h1>
     <div class="lines">
-      <p>After every RELEASE the app asks "Would you have kept it?". Each yes is a fish back in the sea, and we count them.</p>
-      <p>One check costs about <b>AED 0.05</b> in AI. The app is a link: no install, no subscription.</p>
-      <p>All 40 species' rules live in one sourced table, so a new EAD decision means editing one file.</p>
+      <p>After every RELEASE the app asks "Would you have kept it?" Each yes is a fish that went back because of Catch Check.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone big"><img src="en-trips.jpg" alt="Trips: fish kept today against the daily limit"></div><div class="cap">Each day's catch against the daily limit</div></div>
+    <div><div class="phone mid"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm, with the question Would you have kept it?"></div><div class="cap">The question after a RELEASE</div></div>
   </div>
-  <p class="source">AI cost: /admin Insights on 18 Dec 2026, AED 0.046 a request (Claude Sonnet 5.5 list price, 3.6725 AED per USD; src/lib/insights.ts). Rules table: src/data/species.ts, sources in src/data/sources.ts. Trips screen shows sample data.</p>
+  <p class="source">The answers are counted in /admin and in docs/testing.md (README, "Evidence it reduces harm"). Screen recorded from the live app on 14 Dec 2026.</p>
 </section>
 
-<!-- 5. Team -->
+<!-- 6. How it keeps running -->
+<section class="slide light solo">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>One check costs about AED 0.05 in AI, so the app stays free</h1>
+    <div class="lines">
+      <p>No install and no subscription: anglers open a link.</p>
+    </div>
+  </div>
+  <p class="source">AI cost: /admin Insights on 18 Dec 2026, AED 0.046 a request (Claude Sonnet 5.5 list price at 3.6725 AED per USD, src/lib/insights.ts). No install: docs/what-exists.md.</p>
+</section>
+
+<!-- 7. Keeping the rules current -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>When EAD changes a rule, one table changes</h1>
+    <div class="lines">
+      <p>The rules for all 40 species sit in one table, each linked to its source and the date we read it.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone big"><img src="en-trips.jpg" alt="Trips: fish kept today against each daily limit"></div><div class="cap">Each day's catch against the daily limits</div></div>
+  </div>
+  <p class="source">Rules table: src/data/species.ts, sources in src/data/sources.ts (EAD factsheet 2023, Ministerial Decree 580/2015 poster, Decisions 74 and 75 of 2026). The Trips screen shows sample data.</p>
+</section>
+
+<!-- 8. Team -->
 <section class="slide light">
   <div class="mark">Tatweer Hackathon Edition 2, Track 1: Environment</div>
   <div class="text">
