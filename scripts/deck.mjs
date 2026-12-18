@@ -55,6 +55,7 @@ const proof = {
     ["Finished a check", fullCheck],
   ],
   date: generated,
+  phones: allIphone ? "own iPhones" : "own phones",
 };
 console.log("proof slide:", JSON.stringify(proof));
 
@@ -63,7 +64,7 @@ const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 await p.goto(pathToFileURL(path.join(root, "docs/deck/deck.html")).href, { waitUntil: "networkidle" });
 await p.evaluate((pr) => {
   const s = document.getElementById("proof");
-  s.innerHTML = s.innerHTML.replace("PROOF_LINE_1", pr.line).replace("SOURCE_DATE", pr.date);
+  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("own iPhones", pr.phones).replace("SOURCE_DATE", pr.date);
   s.querySelector(".who").textContent = pr.who;
   const max = pr.bars[0][1];
   s.querySelector(".funnel").innerHTML = pr.bars

@@ -34,8 +34,8 @@
   .dark .mark { color: #8fb0ae; } .light .mark { color: var(--sea); }
 
   /* slide 1 */
-  .fish { flex: 0 0 720px; display: flex; flex-direction: column; justify-content: center; }
-  .fish img { width: 720px; height: 620px; object-fit: cover; border-radius: 28px; display: block; }
+  .fish { flex: 0 0 524px; display: flex; flex-direction: column; justify-content: center; }
+  .fish img { width: 524px; height: 757px; object-fit: cover; border-radius: 28px; display: block; }
   .fish figcaption { margin-top: 18px; font-size: 19px; color: #8fb0ae; }
 
   /* phones */
@@ -49,7 +49,7 @@
   .ar { font-family: "IBM Plex Sans Arabic", sans-serif; }
 
   /* slide 3 */
-  blockquote { font-size: 56px; line-height: 1.15; font-weight: 600; max-width: 860px; }
+  blockquote { margin-top: 48px; font-size: 38px; line-height: 1.2; font-weight: 600; max-width: 860px; color: var(--sea); }
   blockquote + .who { margin-top: 20px; font-size: 24px; color: var(--ink-soft); }
   .funnel { flex: 0 0 640px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
   .row .top { display: flex; justify-content: space-between; align-items: baseline; font-size: 28px; font-weight: 600; margin-bottom: 12px; }
@@ -60,8 +60,8 @@
 
   /* slide 5 */
   .team { flex: 0 0 auto; display: flex; gap: 72px; align-items: flex-start; align-self: center; }
-  .person { width: 380px; text-align: center; }
-  .person img { margin: 0 auto; width: 330px; height: 330px; border-radius: 50%; object-fit: cover; display: block; border: 6px solid #fff; }
+  .person { width: 360px; text-align: center; }
+  .person img { margin: 0 auto; width: 290px; height: 290px; border-radius: 50%; object-fit: cover; display: block; border: 6px solid #fff; }
   .person .name { margin-top: 28px; font-size: 32px; white-space: nowrap; font-weight: 700; }
   .person .role { margin-top: 6px; font-size: 25px; color: var(--ink-soft); }
   .links { margin-top: 56px; display: flex; flex-direction: column; gap: 14px; font-size: 31px; }
@@ -80,13 +80,13 @@
     <div class="lines">
       <p>The adult stocks of hamour, shaari and farsh are down an estimated <b>90%</b>.</p>
       <p>Keeping an undersized fish costs <b>AED 1,000 to 5,000</b>. One Abu Dhabi angler was fined <b>AED 50,000</b> for going over the daily limit.</p>
-      <p>A hamour must be at least <b>45 cm</b>, and 24 species have daily limits, set out in a factsheet and a poster.</p>
+      <p>A hamour must be at least <b>45 cm</b>, and 24 species have daily limits.</p>
     </div>
   </div>
   <figure class="fish">
-    <img src="../demo-deck-photo-boat.jpg" alt="A hamour on the side of a boat">
+    <img src="angler.jpg" alt="An angler lifting a hamour into his boat">
   </figure>
-  <p class="source">Sources: EAD and MOCCAE statement (2019) quoted in Gulf News, "Your essential guide to fishing in the UAE (2024 update)"; UAE Cabinet Resolution No. 120 of 2023, table row 3; Gulf News, "Fisherman nets Dh50,000 fine in Abu Dhabi for overfishing"; MOCCAE poster of Ministerial Decree No. 580 of 2015; EAD Recreational Fishing factsheet 2023. Photo: FDA (public domain) on Poly Haven planks (CC0).</p>
+  <p class="source">Sources: EAD and MOCCAE statement (2019) quoted in Gulf News, "Your essential guide to fishing in the UAE (2024 update)"; UAE Cabinet Resolution No. 120 of 2023, table row 3; Gulf News, "Fisherman nets Dh50,000 fine in Abu Dhabi for overfishing"; MOCCAE poster of Ministerial Decree No. 580 of 2015; EAD Recreational Fishing factsheet 2023. Picture: a scene generated with Pavo AI for our demo video; the angler is fictional.</p>
 </section>
 
 <!-- 2. What it does and why it's new -->
@@ -112,18 +112,17 @@
 <section class="slide light" id="proof">
   <div class="mark">Catch Check</div>
   <div class="text">
+    <h1 class="proof-title">TESTERS people signed up on their own iPhones, and the AI read 6 of 7 lengths within 1 cm</h1>
     <blockquote>"The app is very clear and works perfectly."</blockquote>
     <p class="who">A tester outside the team, who rated it 5 out of 5</p>
     <div class="lines">
-      <p>PROOF_LINE_1</p>
-      <p>On 7 ruler photos of known length, the AI's reading was within 1 cm on 6. The one miss was flagged for the angler to check.</p>
-      <p>Our fisherman tester read the hamour rules before he opened the camera, so the Fish pages matter as much as the camera.</p>
+      <p>The 7 test photos show a fish beside a ruler, with its length known. The one miss was flagged for the angler to check.</p>
     </div>
   </div>
   <div class="funnel">
     FUNNEL
   </div>
-  <p class="source">Testers: docs/testing.md, made by npm run proof from the beta database on SOURCE_DATE. AI length test: README, "How the length is measured". Fisherman tester: docs/testing-notes.md.</p>
+  <p class="source">Testers: docs/testing.md, made by npm run proof from the beta database on SOURCE_DATE. Length test: README, "How the length is measured" (photos from Wikimedia Commons, run on the live app).</p>
 </section>
 
 <!-- 4. Impact and sustainability -->
