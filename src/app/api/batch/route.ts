@@ -30,23 +30,19 @@ const MARK = {
   required: ["label", "x", "y", "cm"],
   additionalProperties: false,
 };
+const BOX = {
+  type: "object",
+  properties: { x0: { type: "number" }, y0: { type: "number" }, x1: { type: "number" }, y1: { type: "number" } },
+  required: ["x0", "y0", "x1", "y1"],
+  additionalProperties: false,
+};
 const FISH = {
   type: "object",
   properties: {
     speciesId: { anyOf: [{ type: "string", enum: IDS }, { type: "null" }] },
     candidates: { type: "array", items: { type: "string", enum: IDS } },
     speciesConfidence: { type: "string", enum: ["high", "medium", "low"] },
-    box: {
-      type: "object",
-      properties: {
-        x0: { type: "number" },
-        y0: { type: "number" },
-        x1: { type: "number" },
-        y1: { type: "number" },
-      },
-      required: ["x0", "y0", "x1", "y1"],
-      additionalProperties: false,
-    },
+    box: BOX,
     snout: { anyOf: [PT, { type: "null" }] },
     tail: { anyOf: [PT, { type: "null" }] },
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
@@ -54,7 +50,7 @@ const FISH = {
   required: ["speciesId", "candidates", "speciesConfidence", "box", "snout", "tail", "lengthCm"],
   additionalProperties: false,
 };
-const SCHEMA = {
+const RULER_SCHEMA = {
   type: "object",
   properties: {
     rulerVisible: { type: "boolean" },
@@ -62,9 +58,22 @@ const SCHEMA = {
     mark1: { anyOf: [MARK, { type: "null" }] },
     mark2: { anyOf: [MARK, { type: "null" }] },
     markMid: { anyOf: [MARK, { type: "null" }] },
+  },
+  required: ["rulerVisible", "rulerNumbers", "mark1", "mark2", "markMid"],
+  additionalProperties: false,
+};
+const SCHEMA = {
+  type: "object",
+  properties: {
+    rulerVisible: { type: "boolean" },
+    rulerBox: { anyOf: [BOX, { type: "null" }] },
+    rulerNumbers: { type: "array", items: { type: "string" } },
+    mark1: { anyOf: [MARK, { type: "null" }] },
+    mark2: { anyOf: [MARK, { type: "null" }] },
+    markMid: { anyOf: [MARK, { type: "null" }] },
     fish: { type: "array", items: FISH },
   },
-  required: ["rulerVisible", "rulerNumbers", "mark1", "mark2", "markMid", "fish"],
+  required: ["rulerVisible", "rulerBox", "rulerNumbers", "mark1", "mark2", "markMid", "fish"],
   additionalProperties: false,
 };
 
@@ -72,9 +81,13 @@ const LIST = SPECIES.map(
   (s) => `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}`,
 ).join("\n");
 
+const RULER_TEXT = `rulerNumbers: every number printed along the ruler, from left to right, exactly as printed (empty if there is none or you cannot read them). mark1 and mark2: two numbered marks you can read clearly, as far apart as possible; for each, label = the number as printed, cm = its value in centimetres (convert mm to cm, never use inches), and the point exactly on the mark's line at the ruler's edge. markMid: a third readable numbered mark between them (or null). If you cannot read the numbers with certainty, set the marks to null; never guess a number.`;
+
+const rulerPrompt = (w: number, h: number) => `This is a close-up of the ruler, tape measure or measuring board from a photo of a fish catch. The image is ${w}×${h} pixels; coordinates are absolute pixels of this image (origin top-left, x to the right, y down). rulerVisible: whether a ruler with numbers is in it. ${RULER_TEXT}`;
+
 const prompt = (w: number, h: number) => `An angler or fisherman in Abu Dhabi photographed a whole catch: several fish laid out together, with a ruler, tape measure or measuring board in the photo. The image is ${w}×${h} pixels. All coordinates below are absolute pixels of this image (origin top-left, x to the right, y down).
 
-1. The ruler. rulerNumbers: every number printed along it, from left to right, exactly as printed (empty if there is none). mark1 and mark2: two numbered marks you can read clearly, as far apart as possible; for each, label = the number as printed, cm = its value in centimetres (convert mm to cm, never use inches), and the point exactly on the mark's line at the ruler's edge. markMid: a third readable numbered mark between them (or null). If there is no ruler with readable marks, set rulerVisible false and the marks to null.
+1. The ruler. rulerVisible: whether there is one. rulerBox: a box around the whole ruler including its numbers (null if none). ${RULER_TEXT}
 
 2. fish: every whole fish in the photo, up to ${MAX_FISH}, ordered left to right, then top to bottom. Skip fish that are cut off by the edge of the photo or mostly hidden. For each:
 - box: the tightest box around the whole fish (x0,y0 top-left, x1,y1 bottom-right).
@@ -85,21 +98,29 @@ ${LIST}
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
-async function ask(usage: { input: number; output: number }, key: string, image: string, w: number, h: number, ms: number) {
+async function ask(
+  usage: { input: number; output: number },
+  key: string,
+  image: string,
+  text: string,
+  schema: object,
+  maxTokens: number,
+  ms: number,
+) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     signal: AbortSignal.timeout(ms),
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: MODEL,
-      max_tokens: 6000,
-      output_config: { effort: "medium", format: { type: "json_schema", schema: SCHEMA } },
+      max_tokens: maxTokens,
+      output_config: { effort: "medium", format: { type: "json_schema", schema } },
       messages: [
         {
           role: "user",
           content: [
             { type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } },
-            { type: "text", text: prompt(w, h) },
+            { type: "text", text },
           ],
         },
       ],
@@ -189,8 +210,19 @@ function measure(out: any, w: number, h: number) {
     ].slice(0, 3);
     return { speciesId, candidates, confidence: f.speciesConfidence, box, lengthCm, method, unsure, modelLengthCm: own };
   });
-  return { rulerVisible: Boolean(out.rulerVisible), rulerOk: r.ok, fish };
+  const rb = out.rulerBox;
+  const rulerBox = rb
+    ? {
+        x0: clamp(Math.min(rb.x0, rb.x1), w) / w,
+        y0: clamp(Math.min(rb.y0, rb.y1), h) / h,
+        x1: clamp(Math.max(rb.x0, rb.x1), w) / w,
+        y1: clamp(Math.max(rb.y0, rb.y1), h) / h,
+      }
+    : null;
+  return { rulerVisible: Boolean(out.rulerVisible), rulerOk: r.ok, rulerBox, fish };
 }
+
+type Zoom = { image: string; width: number; height: number; x0: number; y0: number; x1: number; y1: number };
 
 export async function POST(req: Request) {
   const key = process.env.ANTHROPIC_API_KEY;
@@ -199,23 +231,34 @@ export async function POST(req: Request) {
   const host = req.headers.get("host");
   if (origin && host && new URL(origin).host !== host) return NextResponse.json({ ok: false }, { status: 403 });
 
-  let body: { image?: unknown; width?: unknown; height?: unknown };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  let body: { image?: unknown; width?: unknown; height?: unknown; zoom?: Zoom; raw?: any };
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
-  const { image } = body;
+  const okImage = (im: unknown, a: number, b: number) =>
+    typeof im === "string" && im.length >= 100 && im.length <= 3_500_000 && a > 0 && b > 0;
   const width = Number(body.width);
   const height = Number(body.height);
-  if (typeof image !== "string" || image.length < 100 || image.length > 3_500_000 || !(width > 0) || !(height > 0)) {
+  const zoom = body.zoom;
+  const isZoom = Boolean(zoom);
+  if (isZoom) {
+    const z = zoom as Zoom;
+    const frac = [z.x0, z.y0, z.x1, z.y1].every((v) => typeof v === "number" && v >= 0 && v <= 1);
+    if (!okImage(z.image, Number(z.width), Number(z.height)) || !frac || z.x1 <= z.x0 || z.y1 <= z.y0 || !body.raw || !(width > 0) || !(height > 0))
+      return NextResponse.json({ ok: false }, { status: 400 });
+  } else if (!okImage(body.image, width, height)) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
+  // w, h: the whole-catch image size the fish points refer to
   const [w, h] = claudeSize(width, height);
 
   const ids = clientIds(req);
   const usage = { input: 0, output: 0 };
   const t0 = Date.now();
+  const sent = isZoom ? (zoom as Zoom).image : (body.image as string);
   const record = (details: Record<string, unknown>) => {
     const sql = db();
     if (!sql) return;
@@ -226,13 +269,13 @@ export async function POST(req: Request) {
         screen: ids.screen ?? "batch",
         details: {
           ...details,
-          kind: "batch",
+          kind: isZoom ? "batch-ruler" : "batch",
           ms: Date.now() - t0,
           tries: 1,
           inputTokens: usage.input,
           outputTokens: usage.output,
           model: MODEL,
-          bytes: Math.round((image as string).length * 0.75),
+          bytes: Math.round(sent.length * 0.75),
           w,
           h,
         },
@@ -241,9 +284,31 @@ export async function POST(req: Request) {
   };
 
   try {
-    const r = measure(await ask(usage, key, image, w, h, 27_000), w, h);
+    let out;
+    if (isZoom) {
+      // Second look: the client cut the ruler out of the full-size photo. Read its marks there, then
+      // map them back into the whole-catch image so the fish points and the ruler share one scale.
+      const z = zoom as Zoom;
+      const [zw, zh] = claudeSize(Number(z.width), Number(z.height));
+      const r = await ask(usage, key, z.image, rulerPrompt(zw, zh), RULER_SCHEMA, 1500, 20_000);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const map = (m: any) =>
+        m && { ...m, x: (z.x0 + (m.x / zw) * (z.x1 - z.x0)) * w, y: (z.y0 + (m.y / zh) * (z.y1 - z.y0)) * h };
+      out = {
+        ...body.raw,
+        rulerVisible: r.rulerVisible || body.raw.rulerVisible,
+        rulerNumbers: r.rulerNumbers,
+        mark1: map(r.mark1),
+        mark2: map(r.mark2),
+        markMid: map(r.markMid),
+      };
+    } else {
+      out = await ask(usage, key, body.image as string, prompt(w, h), SCHEMA, 6000, 27_000);
+    }
+    const r = measure(out, w, h);
     record({ ok: true, fish: r.fish.length, ruler: r.rulerVisible, rulerOk: r.rulerOk });
-    return NextResponse.json({ ok: true, ...r });
+    // raw: the model's own points, sent back with the ruler close-up if one is needed
+    return NextResponse.json({ ok: true, ...r, raw: out });
   } catch (e) {
     const message = e instanceof Error ? e.message.slice(0, 400) : "model error";
     record({ ok: false, error: message });
