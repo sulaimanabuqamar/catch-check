@@ -36,14 +36,21 @@ An angler photographs a fish, ideally next to a ruler (or types its length). Cat
 
 ## Price and running cost
 
-Price after the beta: **AED 4.99 a month** (team decision, 18 Dec 2026). The beta is free.
+Plans, counted in photos (a whole-catch photo is one photo). Payments run in Stripe **test mode** (no money moves); the code refuses live keys.
 
-| | |
+| Plan | Price | Photos a month | Whole-catch photos |
+|---|---|---|---|
+| Free | AED 0 | 10 | No |
+| Angler | AED 4.99 a month | 19 | Yes |
+| Fisherman | AED 19.99 a month | 76 | Yes |
+| Boat | AED 49.99 a month per boat | 190 per boat, plus the owner's fleet page | Yes |
+
+Each allowance is set so that full use costs at most 40% of the price in AI, at the most expensive photo measured: a 10-fish whole-catch photo, AED 0.1047 (both AI looks; 22 Dec 2026, live site, prices in `src/lib/insights.ts`). The rule is in `src/lib/plans.ts`.
+
+| Measured AI cost | |
 |---|---|
-| AI cost per check | about AED 0.055 (all 48 successful AI readings, 14–22 Dec 2026, from the `ai_request` events: 297,606 input and 11,940 output tokens, Claude Sonnet 5.5 list price of $2 and $10 per million tokens at 3.6725 AED per USD, see `src/lib/insights.ts`). Testers' own 3 readings alone: AED 0.046 each |
-| Card fees per payment | Stripe UAE: 2.9% + AED 1, about 3.045% + AED 1.05 with VAT, so about AED 1.20 on AED 4.99 |
-| Left per subscriber per month | about AED 3.79 |
-| Checks that pays for | about 69 a month (AED 3.79 ÷ AED 0.055) |
+| One fish | about AED 0.055 (all 48 successful AI readings, 14–22 Dec 2026, from the `ai_request` events: 297,606 input and 11,940 output tokens, Claude Sonnet 5.5 list price of $2 and $10 per million tokens at 3.6725 AED per USD) |
+| A whole catch, 3 to 10 fish | AED 0.080 to 0.105 a photo (5 test photos built from fish pictures, 2 runs each, 22 Dec 2026) |
 
 Hosting is not included in these numbers.
 

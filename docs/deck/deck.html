@@ -33,6 +33,13 @@
   .mark { position: absolute; right: 128px; top: 52px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
   .dark .mark { color: #8fb0ae; } .light .mark { color: var(--sea); }
 
+  /* slide 1: the hook */
+  .hooktext { flex: 0 1 1080px; }
+  .hookslide .fish { flex: 0 0 470px; }
+  .hookslide .fish img { width: 470px; height: 679px; }
+  .hook { font-size: 196px; line-height: 0.95; letter-spacing: -0.03em; max-width: none; white-space: nowrap; color: var(--release); }
+  .hookline { margin-top: 40px; font-size: 52px; line-height: 1.2; font-weight: 600; max-width: 900px; }
+  .hooksrc { margin-top: 28px; font-size: 24px; color: var(--ink-soft); }
   /* slide 1 */
   .fish { flex: 0 0 560px; display: flex; flex-direction: column; justify-content: center; }
   .fish img { width: 560px; height: 809px; object-fit: cover; border-radius: 28px; display: block; }
@@ -101,15 +108,14 @@
 </head>
 <body>
 
-<!-- 1. The problem: who in Al Dhafra has it -->
-<section class="slide light">
+<!-- 1. The hook: the fine (Gulf News, last updated 21 Feb 2025: EAD fined a recreational fisherman
+     AED 50,000 for exceeding the daily catch limit) -->
+<section class="slide light hookslide">
   <div class="mark">Catch Check</div>
-  <div class="text">
-    <h1>The problem: Al&nbsp;Dhafra's anglers can't check a&nbsp;catch</h1>
-    <div class="lines">
-      <p>Adult hamour, shaari and farsh are down an estimated <b>90%</b> (EAD and MOCCAE, 2019).</p>
-      <p>An undersized fish costs <b>AED 1,000 to 5,000</b> (Cabinet Resolution 120/2023).</p>
-    </div>
+  <div class="text hooktext">
+    <h1 class="hook">AED&nbsp;50,000</h1>
+    <p class="hookline">fined for catching more fish than allowed in one day</p>
+    <p class="hooksrc">EAD, reported by Gulf News, Feb 2025</p>
   </div>
   <figure class="fish">
     <img src="angler.jpg" alt="An angler lifting a hamour into his boat">
@@ -121,13 +127,14 @@
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>The solution: one photo, keep or&nbsp;release</h1>
+    <h1>One photo: the fish, its length, keep or throw&nbsp;back</h1>
     <div class="lines">
-      <p>An angler photographs the fish beside a ruler. The AI names it and measures it, and the app gives Abu&nbsp;Dhabi's verdict with the rule.</p>
+      <p>The app also counts today's catch against the daily&nbsp;limit.</p>
     </div>
   </div>
   <div class="phones">
     <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div></div><div class="cap">The verdict</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-home-today.jpg" alt="Home: kept today, counted against the daily limit"></div></div><div class="cap">Today's catch</div></div>
   </div>
 </section>
 
@@ -170,27 +177,33 @@
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Improved since 19&nbsp;December: no frozen&nbsp;screen</h1>
+    <h1>Improved since 19&nbsp;December: a whole catch in one&nbsp;photo</h1>
     <div class="lines">
-      <p>Before: a stalled connection left "Measuring your fish" on screen past <b>60 seconds</b>.</p>
-      <p>Now: at <b>25 seconds</b> it says why, with Try again. Tested live, 22 December.</p>
+      <p>Every fish boxed, measured and checked. On 5 test photos built from fish pictures, all <b>32</b> fish read within <b>1&nbsp;cm</b>, twice.</p>
+      <p>No frozen screen on a weak signal: at <b>25 seconds</b> it says why.</p>
     </div>
   </div>
   <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-batch.jpg" alt="Whole catch: every fish boxed, one marked Check this one"></div></div><div class="cap">A whole catch</div></div>
     <div><div class="phone"><div class="scr"><img src="en-timeout.jpg" alt="Check screen: the connection is too slow, Try again"></div></div><div class="cap">25 seconds with no answer</div></div>
   </div>
 </section>
 
-<!-- 7. How it runs and who pays -->
-<section class="slide light solo">
+<!-- 7. How it runs and who pays. Photo allowances: at full use the AI cost is at most 40% of the price,
+     at the most expensive photo measured (a 10-fish whole catch, AED 0.1047, 22 Dec); src/lib/plans.ts -->
+<section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>How it runs and who pays: anglers, AED&nbsp;4.99 a&nbsp;month</h1>
+    <h1>Who pays: anglers and fishing&nbsp;companies</h1>
     <div class="lines">
-      <p>One check costs about <b>AED 0.055</b> in AI, measured over 48 readings from 14 to 22 December.</p>
-      <p>After card fees, AED 4.99 covers about <b>69 checks</b> a month.</p>
+      <p>Anglers: <b>AED 4.99</b> a month for <b>19</b> photos. Fishermen: AED 19.99 for 76.</p>
+      <p>Companies: <b>AED 49.99</b> per boat for 190 photos, and the owner sees every boat's catch.</p>
     </div>
   </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-fleet.jpg" alt="Fleet page: catch by boat and day"></div></div><div class="cap">The owner's fleet page</div></div>
+  </div>
+  <p class="source">At full use, a plan's AI cost stays under 40% of its price (most expensive photo measured: AED 0.105). Payments in Stripe test mode.</p>
 </section>
 
 <!-- 8. Next steps in Al Dhafra -->
@@ -200,7 +213,7 @@
     <h1>Next steps in Al&nbsp;Dhafra</h1>
     <div class="lines">
       <p>Take it to the <b>24</b> fishing organisations in Al&nbsp;Dhafra we have already listed.</p>
-      <p>Warn anglers in the Marawah and Al Yasat protected waters once EAD confirms the rules there.</p>
+      <p>Train our own Gulf species model on the photos fishermen choose to share.</p>
     </div>
     <div class="scan">
       <img src="qr-live.svg" alt="QR code for catch-check.abuqamar.dev">
