@@ -1,8 +1,28 @@
 # Catch Check · فحص الصيد
 
-**Tatweer Hackathon Edition 2 (Al Dhafra) — Track 1: Environment.** Team Celestial: Sulaiman AbuQamar and Luna El Mabsout.
+**Take one photo of a fish and know before you keep it.** Catch Check names the fish, reads its length and tells an angler in Abu Dhabi **KEEP**, **RELEASE** (too small), **PROTECTED** or **LIMIT REACHED**, with the official rule and its source on every answer. English and Arabic, on any phone, no app store.
 
-**Live:** https://catch-check.abuqamar.dev (also https://catch-check.vercel.app)
+**Try it:** https://catch-check.abuqamar.dev (open it on a phone). Tatweer Hackathon Edition 2 (Al Dhafra), Track 1: Environment.
+
+| Home | The answer | The fish |
+|---|---|---|
+| ![Home](docs/screenshots/2026-12-23/home.png) | ![Answer](docs/screenshots/2026-12-23/verdict.png) | ![The fish](docs/screenshots/2026-12-23/fish.png) |
+
+## In one minute
+
+1. **The problem.** Abu Dhabi limits how many of 24 kinds of fish an angler may keep a day, and a national chart sets minimum sizes for 21 kinds: two official documents to check on a boat. An undersized fish can cost up to AED 5,000 (Cabinet Resolution 120/2023), and adult hamour, shaari and farsh have fallen by about 90% (EAD and MOCCAE, 2019).
+2. **What it does.** Photo → the AI names the fish and reads its length → the angler confirms → the verdict, the rule and where it comes from. Typing a length always works, also with no signal. A whole catch can be checked in one photo, and a boat owner sees every boat's catch.
+3. **What we measured.** 58 of 64 length readings within 1 cm (22 Dec 2026, 5 whole-catch test photos built from published fish pictures, each run twice). 10 people signed up to test it; everyone who finished a check rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Every daily limit, minimum size and protected fish is checked against the official documents by an automatic test (`npm test`, 45 checks, sources re-read 23 Dec 2026).
+4. **Who pays.** Anglers AED 4.99 a month for 36 photos; fishing companies AED 49.99 per boat. Typing a length is free. [Plans and running cost](#price-and-running-cost).
+
+| Look at | |
+|---|---|
+| Pitch deck | [docs/deck.pdf](docs/deck.pdf) (opens offline from [docs/deck/deck.html](docs/deck/deck.html)) |
+| Demo videos | [docs/demo-final.mp4](docs/demo-final.mp4) (with voice-over) · [docs/demo.mp4](docs/demo.mp4) (the whole app, no sound) |
+| Who tested it | [docs/testing.md](docs/testing.md), made from the beta database by `npm run proof` (no names or emails) |
+| Where every rule comes from | [Rules sources](#rules-sources) below and `src/data/sources.ts` |
+| How it differs from existing apps | [docs/what-exists.md](docs/what-exists.md) |
+| No fish to test with? | https://catch-check.abuqamar.dev/try on a laptop |
 
 ## Team Celestial
 
@@ -13,22 +33,16 @@
 </tr>
 </table>
 
-## Submission
+## More detail
 
 | | |
 |---|---|
-| Live app | https://catch-check.abuqamar.dev (open on a phone) |
-| Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
-| Final demo video (50 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes); the fines for undersized fish and over-limit catches; he photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
-| Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
-| Tests on testers' own phones (15–21 Dec) | 10 people signed up (9 on iPhone, 1 on a Mac); 3 took a photo and got an AI reading, and 2 finished a full check and rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Notes from the first three, on 15 Dec: [docs/testing-notes.md](docs/testing-notes.md) |
-| Pitch deck (8 slides, demo-day rubric order) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` (tester numbers read from `docs/testing-anonymous.csv`) |
-| What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
+| Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo, the AI's fish and length, KEEP and RELEASE, "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
+| Final demo video (50 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes) and the live app says RELEASE (minimum 45 cm). Sources and licences: [docs/credits.md](docs/credits.md) |
+| Tests on testers' own phones (15–21 Dec) | 10 people signed up (9 on iPhone, 1 on a Mac); 3 took a photo and got an AI reading, and 2 finished a full check and rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Notes: [docs/testing-notes.md](docs/testing-notes.md) |
+| Pitch deck (8 slides) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
-| No fish to test with? | https://catch-check.abuqamar.dev/try on a laptop: hold a ruler against the screen next to the fish and photograph it with the app. Tester guide: [docs/tester-guide.png](docs/tester-guide.png) |
 | Run it yourself | [Run locally](#run-locally) below |
-
-An angler photographs a fish, ideally next to a ruler (or types its length). Catch Check says whether it may be kept under Abu Dhabi's recreational fishing rules — **KEEP / RELEASE (undersize) / PROTECTED / LIMIT REACHED** — and shows the rule and its source on every verdict. It keeps a trip log against the daily limits and drafts a post-trip catch summary.
 
 - **What we protect:** Abu Dhabi's fish stocks, including Al Dhafra's coast.
 - **What threatens them:** keeping undersized, protected or over-limit fish.
@@ -76,11 +90,15 @@ Hosting is not included in these numbers.
 | Password-protected `/admin`: users, per-user timeline, insights (activity, retention, sessions, funnel, feature use, AI cost, technical), errors, feedback, CSV and anonymised CSV | Working |
 | AI guess of the fish and its length from the photo, shown as points on the photo (editable) | Working. When the reading looks doubtful the app says *"Check this length against the ruler"*; offline or without a key it asks for the fish and length |
 | Protected-waters warnings | Coming — not shown until an official source is found |
-| Offline use | Service worker caches the app, rules and viewed fish photos |
+| Offline use | The app, rules and fish pages open with no signal and a typed length is answered at once. A photo taken with no signal is saved on the phone and checked by itself when signal returns (it uses a photo from the plan only once checked) |
+| Whole catch in one photo | Working (Angler plan and up) |
+| Plans and payment | Working, Stripe test mode (no money moves) |
+| Boat owner's page: boats, invite codes, each boat's catch, CSV | Working (Boat plan) |
+| Appearance: Automatic, Light or Dark | Working |
 
 ## Screenshots
 
-Phone screenshots with demo data (English and Arabic) are in `docs/screenshots/`, taken by `scripts/screenshots.mjs`.
+Phone screenshots with demo data (English and Arabic) are in `docs/screenshots/`, taken by `scripts/screenshots.mjs` (before the 23 Dec iPhone redesign; the three at the top of this page are current).
 
 | Home | Fish | Trips | Verdict |
 |---|---|---|---|
@@ -114,7 +132,10 @@ Accuracy test (2026-12-09, `scripts/test-estimate.mjs`, free-licence photos from
 
 Not yet tested on photos taken by anglers on their own phones.
 
-## Rules sources (all opened 2026-12-09)
+## Rules sources
+
+Opened 2026-12-09; the factsheet and the poster were read again on 2026-12-23 and `npm test` checks every value against them (`tests/sources-2026-12-23.json`).
+
 
 1. EAD, *2023 Recreational Fishing* factsheet (Decision No. 4 of 2023) — daily limits for 24 species, prohibited species, protected-area ban. https://www.ead.gov.ae/-/media/Project/EAD/EAD/Documents/KnowledgeHub/Resources-and-Materials/EN-Recreational-Fishing-Factsheet-2023.pdf
 2. MOCCAE, *Minimum lengths of fish allowed to catch and market, according to Ministerial Decree No. 580 for the year 2015* (poster). https://moccae.gov.ae/assets/c31a563b/fish_lengths_poster.pdf.aspx
@@ -142,6 +163,8 @@ Claude (Anthropic) built the app with Rayan, and Claude Sonnet 5.5 reads the pho
 ```bash
 npm install
 npm run dev
+npm test             # the keep/release rules for every fish, against the official sources
+npm run stage-check  # before the pitch: home, sign-up, a real photo check, the answer, the QR code, the deck video
 ```
 
 Optional environment variables (in `.env.local`, never committed):

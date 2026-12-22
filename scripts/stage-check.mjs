@@ -106,5 +106,5 @@ try {
   await browser.close();
 }
 const failed = results.filter((r) => !r.ok).length;
-console.log(`\n${failed ? "FAIL" : "PASS"}: ${results.length - failed} of ${results.length} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+console.log(`\n${failed ? "FAIL" : "PASS"}: ${results.length - failed} of ${results.length} lines passed in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 process.exitCode = failed ? 1 : 0;
