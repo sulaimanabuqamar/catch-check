@@ -17,8 +17,11 @@ import {
   setUid,
   track,
   flush,
+  getTrainShare,
+  setTrainShare,
 } from "@/lib/track";
 import { useLang } from "@/components/useLang";
+import { FLEET_ON, PLANS_ON } from "@/lib/plans";
 
 function Toggle({
   on,
@@ -98,6 +101,35 @@ export default function SettingsPage() {
             label={t.saveTrips}
           />
         </div>
+        <div className={row}>
+          <div>
+            <p className="font-medium">{t.trainShare}</p>
+            <p className="text-sm text-ink-soft">{t.trainHint}</p>
+          </div>
+          <Toggle
+            on={getTrainShare() === true}
+            onChange={(v) => {
+              track("consent_change", { key: "share_photos_for_training", value: v });
+              setTrainShare(v);
+            }}
+            label={t.trainShare}
+          />
+        </div>
+        {PLANS_ON && (
+          <Link href="/plans" className={row}>
+            <span className="font-medium text-sea underline">{t.plansTitle}</span>
+          </Link>
+        )}
+        {FLEET_ON && (
+          <Link href="/fleet/join" className={row}>
+            <span className="font-medium text-sea underline">{t.joinTitle}</span>
+          </Link>
+        )}
+        {FLEET_ON && (
+          <Link href="/fleet" className={row}>
+            <span className="font-medium text-sea underline">{t.fleetTitle}</span>
+          </Link>
+        )}
         <Link href="/settings/rules" className={row}>
           <span className="font-medium text-sea underline">
             {t.rulesPrivacy}

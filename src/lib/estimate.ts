@@ -13,10 +13,12 @@ export type Guess = {
   unsure: boolean;
   ruler: boolean;
   points: { a: Pt; b: Pt; snout: Pt; tail: Pt; rulerCm: number } | null;
+  /** set when the photo was kept for training (the person turned photo sharing on) */
+  trainId: string | null;
 };
 
 /** Why there is no AI reading: no connection, too slow, the server or AI failed, or the photo would not open. */
-export type EstimateFail = "offline" | "slow" | "server" | "photo";
+export type EstimateFail = "offline" | "slow" | "server" | "photo" | "allowance" | "tier";
 export const TIMEOUT_MS = 25000;
 
 async function toJpeg(url: string) {
@@ -59,6 +61,12 @@ export async function estimate(
       signal: ctrl.signal,
     });
     const ms = Math.round(performance.now() - t0);
+    if (res.status === 402) {
+      // no photos left on this month's plan
+      const r = await res.json().catch(() => ({}));
+      track("ai_result", { ok: false, ms, fail: "allowance", reason: r.reason });
+      return { fail: r.reason === "tier" ? "tier" : "allowance" };
+    }
     if (!res.ok) {
       reportError("ai", new Error(`AI request failed (${res.status})`), {
         endpoint: "/api/estimate",
@@ -100,6 +108,7 @@ export async function estimate(
       unsure: Boolean(d.unsure),
       ruler: d.rulerVisible,
       points: d.points,
+      trainId: typeof d.trainId === "string" ? d.trainId : null,
     };
   } catch (e) {
     const fail: EstimateFail =

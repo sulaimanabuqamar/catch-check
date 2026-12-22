@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { findSpecies, SPECIES, Species } from "@/data/species";
 import { check, type VerdictType } from "@/lib/verdict";
 import {
@@ -14,7 +15,7 @@ import {
   setPhoto,
   type CheckRecord,
 } from "@/lib/store";
-import { setScreen, track } from "@/lib/track";
+import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import FeedbackForm from "@/components/FeedbackForm";
 import { estimate, type EstimateFail } from "@/lib/estimate";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
@@ -22,6 +23,7 @@ import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
 import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
+import { shareFish, useFleetMe } from "@/components/useFleetMe";
 
 type Pt = { x: number; y: number };
 type Step =
@@ -59,6 +61,9 @@ export default function CheckPage() {
   const [answered, setAnswered] = useState(false);
   // what the AI said, to compare with what the angler finally checked
   const [tapped, setTapped] = useState(false);
+  const [trainId, setTrainId] = useState<string | null>(null); // the photo was kept for training
+  const boat = useFleetMe(); // the boat this fisherman joined, if any: checks are shared with its owner
+  const [fleetId, setFleetId] = useState<string | null>(null);
   const [ai, setAi] = useState<{
     speciesId: string | null;
     lengthCm: number | null;
@@ -95,6 +100,7 @@ export default function CheckPage() {
       const g = "fail" in r ? null : r;
       setFailed("fail" in r ? r.fail : null);
       setAi(g ? { speciesId: g.speciesId, lengthCm: g.lengthCm } : null);
+      setTrainId(g?.trainId ?? null);
       const s = g?.speciesId ? (findSpecies(g.speciesId) ?? null) : null;
       setSpecies(s);
       setCands(
@@ -189,6 +195,18 @@ export default function CheckPage() {
       speciesChanged: ai?.speciesId != null && s.id !== ai.speciesId,
       measuredByTap: tapped,
     });
+    // a photo shared for training gets what the angler confirmed as its label
+    if (trainId)
+      apiCall("/api/train/label", {
+        method: "POST",
+        headers: { "content-type": "application/json", ...idHeaders() },
+        body: JSON.stringify({ id: trainId, speciesId: s.id, lengthCm: cm, verdict: v }),
+      }).catch(() => {});
+    if (boat) {
+      const id = crypto.randomUUID();
+      setFleetId(id);
+      shareFish([{ id, kind: "single", species: s.id, lengthCm: cm, result: v }]);
+    }
     setResult({ rec, v, before });
     setStep("verdict");
   }
@@ -414,6 +432,7 @@ export default function CheckPage() {
               onClick={() => {
                 markKept(rec.id, true);
                 track("kept_choice", { kept: true, speciesId: species.id });
+                if (fleetId) shareFish([{ id: fleetId, kind: "action", action: "kept" }]);
                 finish();
               }}
               className="h-16 rounded-2xl bg-keep text-lg font-bold text-white"
@@ -423,12 +442,33 @@ export default function CheckPage() {
             <button
               onClick={() => {
                 track("kept_choice", { kept: false, speciesId: species.id });
+                if (fleetId) shareFish([{ id: fleetId, kind: "action", action: "released" }]);
                 finish();
               }}
               className="h-16 rounded-2xl border-2 border-line bg-white text-lg font-medium"
             >
               {t.releaseIt}
             </button>
+          </div>
+        ) : boat && fleetId && !answered ? (
+          // on a fleet boat: the owner sees what was done with a fish that should not be kept
+          <div>
+            <p className="text-center text-xl font-bold">{t.whatDid}</p>
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              {(["released", "kept"] as const).map((a) => (
+                <button
+                  key={a}
+                  onClick={() => {
+                    track("fleet_action", { verdict: v, action: a, speciesId: species.id });
+                    shareFish([{ id: fleetId, kind: "action", action: a }]);
+                    setAnswered(true);
+                  }}
+                  className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-bold"
+                >
+                  {a === "released" ? t.didRelease : t.didKeep}
+                </button>
+              ))}
+            </div>
           </div>
         ) : answered ? (
           <button
@@ -493,12 +533,21 @@ export default function CheckPage() {
       {failed && (
         <div role="alert" className="space-y-3">
           <p className="text-lg font-bold text-limit">{t.aiFail[failed]}</p>
-          <button
-            onClick={() => setStep("estimating")}
-            className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white"
-          >
-            {t.tryAgain}
-          </button>
+          {failed === "allowance" || failed === "tier" ? (
+            <Link
+              href="/plans"
+              className="flex h-14 w-full items-center justify-center rounded-2xl bg-sea text-lg font-bold text-white"
+            >
+              {t.plansSeePlans}
+            </Link>
+          ) : (
+            <button
+              onClick={() => setStep("estimating")}
+              className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white"
+            >
+              {t.tryAgain}
+            </button>
+          )}
         </div>
       )}
 

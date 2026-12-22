@@ -7,6 +7,8 @@ import { db } from "@/lib/db";
 import { clientIds, logEvent } from "@/lib/server-events";
 import { SPECIES } from "@/data/species";
 import { claudeSize } from "@/lib/resize";
+import { saveTrainPhoto, wantsTraining } from "@/lib/train-store";
+import { count, gate } from "@/lib/billing";
 
 export const maxDuration = 30;
 
@@ -292,6 +294,9 @@ export async function POST(req: Request) {
 
   // one "ai_request" event per photo, written after the reply is sent (tokens, time, result)
   const ids = clientIds(req);
+  // the plan's photos this month (a database hiccup never blocks a check)
+  const g = await gate(db(), req, ids, "single").catch(() => ({ ok: true as const, plan: null }));
+  if (!g.ok) return NextResponse.json({ ok: false, reason: g.reason, plan: g.plan }, { status: 402 });
   const usage = { input: 0, output: 0 };
   const t0 = Date.now();
   let tries = 0;
@@ -337,6 +342,23 @@ export async function POST(req: Request) {
         } catch {}
       }
     }
+    const sqlC = db();
+    if (sqlC) after(() => count(sqlC, g.plan, ids, "single").catch(() => {}));
+    // shared for training (Settings): keep the photo the AI saw with what it read
+    const trainId = wantsTraining(req) ? crypto.randomUUID() : null;
+    const sqlT = db();
+    if (trainId && sqlT)
+      after(() =>
+        saveTrainPhoto(sqlT, {
+          id: trainId,
+          ids,
+          kind: "single",
+          image: image as string,
+          width: w,
+          height: h,
+          ai: { speciesId: r.speciesId, candidates: r.candidates, lengthCm: r.lengthCm, unsure: r.unsure, points: r.points },
+        }).catch(() => {}),
+      );
     record({
       ok: true,
       speciesId: r.speciesId,
@@ -345,7 +367,7 @@ export async function POST(req: Request) {
       unsure: r.unsure,
       ruler: r.rulerVisible,
     });
-    return NextResponse.json({ ok: true, ...r });
+    return NextResponse.json({ ok: true, ...r, trainId });
   } catch (e) {
     const message =
       e instanceof Error ? e.message.slice(0, 400) : "model error";

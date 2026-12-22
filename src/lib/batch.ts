@@ -70,13 +70,18 @@ export async function batchCheck(photoUrl: string): Promise<BatchResult | { fail
         signal: ctrl.signal,
       });
     let res = await post(body);
+    if (res.status === 402) {
+      const r = await res.json().catch(() => ({}));
+      track("batch_result", { ok: false, fail: r.reason === "tier" ? "tier" : "allowance" });
+      return { fail: r.reason === "tier" ? "tier" : "allowance" };
+    }
     let d = res.ok ? await res.json() : null;
     let zoomed = false;
     if (d?.ok && !d.rulerOk && d.rulerBox && d.fish.length) {
       // The ruler's numbers were too small to read in the whole photo: look again at just the ruler.
       const part = pad(d.rulerBox);
       const z = toJpeg(img, part);
-      res = await post({ width: body.width, height: body.height, raw: d.raw, zoom: { ...z, ...part } });
+      res = await post({ width: body.width, height: body.height, raw: d.raw, trainId: d.trainId, zoom: { ...z, ...part } });
       const d2 = res.ok ? await res.json() : null;
       if (d2?.ok) d = d2;
       zoomed = true;

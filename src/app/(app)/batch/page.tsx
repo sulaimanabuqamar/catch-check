@@ -14,6 +14,9 @@ import { todayUAE } from "@/lib/verdict";
 import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
 import { CameraIcon } from "@/components/icons";
+import { usePlan } from "@/components/usePlan";
+import { shareFish, useFleetMe } from "@/components/useFleetMe";
+import { tier } from "@/lib/plans";
 
 type Flag = "check" | "hand" | "ok";
 type Row = { n: number; f: BatchFish; s: Species | null; flag: Flag; why: string };
@@ -27,6 +30,10 @@ const TAG_BG: Record<Flag, string> = { check: "bg-release", hand: "bg-limit", ok
 
 export default function BatchPage() {
   const { t, name } = useLang();
+  const { plan } = usePlan();
+  const fleetBoat = useFleetMe(); // on a fleet boat: every fish is shared with the owner
+  const [batchId, setBatchId] = useState<string | null>(null);
+  const [actions, setActions] = useState<Record<number, "kept" | "released">>({});
   const photo = getPhoto();
   const [step, setStep] = useState<"start" | "measuring" | "result">(photo ? "measuring" : "start");
   const [fish, setFish] = useState<BatchFish[]>([]);
@@ -40,6 +47,8 @@ export default function BatchPage() {
     setStep(photo ? "measuring" : "start");
     setFailed(null);
     setSlow(false);
+    setBatchId(null);
+    setActions({});
   }
 
   useEffect(() => setScreen(`batch:${step}`), [step]);
@@ -127,12 +136,32 @@ export default function BatchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, failed, rows.length]);
 
+  // on a fleet boat: share every fish in this photo with the owner, once
+  useEffect(() => {
+    if (step !== "result" || failed || !fleetBoat || rows.length === 0 || batchId) return;
+    const id = crypto.randomUUID();
+    shareFish(
+      rows.map((r) => ({ id: `${id}-${r.n}`, kind: "batch", batchId: id, species: r.s?.id ?? null, lengthCm: r.f.lengthCm, result: r.flag })),
+    );
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBatchId(id);
+  }, [step, failed, fleetBoat, rows, batchId]);
+
   // ---------- no photo yet
   if (step === "start" || !photo) {
     return (
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">{t.batchTitle}</h1>
         <p className="text-lg text-ink-soft">{t.batchHow}</p>
+        {plan && <p className="font-medium">{t.plansLeft(plan.left, plan.allowance)}</p>}
+        {plan && !tier(plan.tier).batch ? (
+          <div className="space-y-3">
+            <p className="text-lg font-bold text-limit">{t.aiFail.tier}</p>
+            <Link href="/plans" className="flex h-16 items-center justify-center rounded-2xl bg-sea text-lg font-medium text-white">
+              {t.plansSeePlans}
+            </Link>
+          </div>
+        ) : (
         <CameraInput
           to="/batch"
           ariaLabel={t.batchTake}
@@ -141,6 +170,7 @@ export default function BatchPage() {
           <CameraIcon />
           {t.batchTake}
         </CameraInput>
+        )}
       </div>
     );
   }
@@ -194,7 +224,13 @@ export default function BatchPage() {
       {failed ? (
         <div role="alert" className="space-y-3">
           <p className="text-lg font-bold text-limit">{t.aiFail[failed]}</p>
+          {(failed === "allowance" || failed === "tier") && (
+            <Link href="/plans" className="flex h-14 w-full items-center justify-center rounded-2xl bg-sea text-lg font-bold text-white">
+              {t.plansSeePlans}
+            </Link>
+          )}
           <button
+            hidden={failed === "allowance" || failed === "tier"}
             onClick={() => {
               setFailed(null);
               setSlow(false);
@@ -258,6 +294,23 @@ export default function BatchPage() {
                     {r.flag === "check" ? `${t.batchCheckThis}: ` : r.flag === "hand" ? `${t.batchByHand}: ` : ""}
                     {r.why}
                   </p>
+                  {fleetBoat && batchId && r.flag !== "ok" && (
+                    <div className="mt-2 flex gap-2" role="group" aria-label={t.whatDid}>
+                      {(["released", "kept"] as const).map((a) => (
+                        <button
+                          key={a}
+                          onClick={() => {
+                            setActions((x) => ({ ...x, [r.n]: a }));
+                            shareFish([{ id: `${batchId}-${r.n}`, kind: "action", action: a }]);
+                            track("fleet_action", { batch: true, flag: r.flag, action: a });
+                          }}
+                          className={`rounded-lg border-2 px-3 py-1 text-sm font-bold ${actions[r.n] === a ? "border-sea bg-sea text-white" : "border-line"}`}
+                        >
+                          {a === "released" ? t.didRelease : t.didKeep}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </li>
             ))}

@@ -57,6 +57,22 @@ export function ensureSchema(sql: Sql) {
         app_version TEXT,
         received_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )`;
+    // Photos people chose to share for training (Settings): the image the AI saw and its labels.
+    await sql`
+      CREATE TABLE IF NOT EXISTS app_train_photos (
+        id TEXT PRIMARY KEY,
+        user_id TEXT,
+        device_id TEXT,
+        ts TIMESTAMPTZ NOT NULL DEFAULT now(),
+        kind TEXT NOT NULL,
+        image TEXT NOT NULL,
+        width INT,
+        height INT,
+        ai JSONB,
+        final JSONB,
+        internal BOOLEAN NOT NULL DEFAULT false
+      )`;
+    await sql`CREATE INDEX IF NOT EXISTS app_train_user ON app_train_photos (user_id)`;
     await sql`CREATE INDEX IF NOT EXISTS app_events_user ON app_events (user_id, ts)`;
     await sql`CREATE INDEX IF NOT EXISTS app_events_name ON app_events (name, ts)`;
     await sql`CREATE INDEX IF NOT EXISTS app_events_device ON app_events (device_id)`;

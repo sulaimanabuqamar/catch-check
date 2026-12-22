@@ -9,9 +9,11 @@ import CameraInput from "@/components/CameraInput";
 import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
 import Link from "next/link";
+import { usePlan } from "@/components/usePlan";
 
 export default function Home() {
   const { t, name } = useLang();
+  const { plan } = usePlan();
   const today = getTrips().find((tr) => tr.date === todayUAE());
   const checks = getChecks().slice(0, 6);
   const total = today
@@ -74,6 +76,15 @@ export default function Home() {
       >
         {t.batchTitle}
       </Link>
+
+      {plan && (
+        <p className="-mt-3 flex items-baseline justify-between gap-3">
+          <span className="font-medium">{t.plansLeft(plan.left, plan.allowance)}</span>
+          <Link href="/plans" className="font-medium text-sea underline">
+            {t.plansSeePlans}
+          </Link>
+        </p>
+      )}
 
       <section>
         <h2 className="mb-3 text-lg font-bold">{t.recent}</h2>

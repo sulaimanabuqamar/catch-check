@@ -56,6 +56,15 @@ export function deviceId() {
   return d;
 }
 export const isInternal = () => get("cc.internal") === "1";
+/** "Share my photos for training" (Settings): null until the person answers. */
+export const getTrainShare = (): boolean | null => {
+  const v = get("cc.train");
+  return v === null ? null : v === "1";
+};
+export function setTrainShare(on: boolean) {
+  put("cc.train", on ? "1" : "0");
+  notify();
+}
 export const markInternal = () => put("cc.internal", "1");
 
 /** A session ends after 30 minutes without activity. */
@@ -90,6 +99,7 @@ export function idHeaders(): Record<string, string> {
   const uid = getUid();
   if (uid) h["x-cc-uid"] = uid;
   if (isInternal()) h["x-cc-internal"] = "1";
+  if (getTrainShare() === true && !isDemo()) h["x-cc-train"] = "1";
   h["x-cc-screen"] = screen;
   return h;
 }

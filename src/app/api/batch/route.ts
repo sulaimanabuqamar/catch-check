@@ -6,6 +6,8 @@ import { db } from "@/lib/db";
 import { clientIds, logEvent } from "@/lib/server-events";
 import { SPECIES } from "@/data/species";
 import { claudeSize } from "@/lib/resize";
+import { relabelAi, saveTrainPhoto, wantsTraining } from "@/lib/train-store";
+import { count, gate } from "@/lib/billing";
 
 export const maxDuration = 30;
 
@@ -232,7 +234,7 @@ export async function POST(req: Request) {
   if (origin && host && new URL(origin).host !== host) return NextResponse.json({ ok: false }, { status: 403 });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let body: { image?: unknown; width?: unknown; height?: unknown; zoom?: Zoom; raw?: any };
+  let body: { image?: unknown; width?: unknown; height?: unknown; zoom?: Zoom; raw?: any; trainId?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -256,6 +258,11 @@ export async function POST(req: Request) {
   const [w, h] = claudeSize(width, height);
 
   const ids = clientIds(req);
+  // whole-catch photos come with the paid plans; the close-up of the ruler is part of the same photo
+  const g = isZoom
+    ? { ok: true as const, plan: null }
+    : await gate(db(), req, ids, "batch").catch(() => ({ ok: true as const, plan: null }));
+  if (!g.ok) return NextResponse.json({ ok: false, reason: g.reason, plan: g.plan }, { status: 402 });
   const usage = { input: 0, output: 0 };
   const t0 = Date.now();
   const sent = isZoom ? (zoom as Zoom).image : (body.image as string);
@@ -307,8 +314,27 @@ export async function POST(req: Request) {
     }
     const r = measure(out, w, h);
     record({ ok: true, fish: r.fish.length, ruler: r.rulerVisible, rulerOk: r.rulerOk });
+    const sqlC = db();
+    if (sqlC && !isZoom) after(() => count(sqlC, g.plan, ids, "batch").catch(() => {}));
+    // shared for training (Settings): keep the whole-catch photo and every fish the AI found
+    const sqlT = db();
+    const labels = { fish: r.fish.map((f: { speciesId: string | null; candidates: string[]; box: unknown; lengthCm: number | null; unsure: boolean }) => ({ speciesId: f.speciesId, candidates: f.candidates, box: f.box, lengthCm: f.lengthCm, unsure: f.unsure })) };
+    let trainId: string | null = null;
+    if (sqlT && wantsTraining(req)) {
+      if (!isZoom) {
+        trainId = crypto.randomUUID();
+        const id = trainId;
+        after(() =>
+          saveTrainPhoto(sqlT, { id, ids, kind: "batch", image: body.image as string, width: w, height: h, ai: labels }).catch(() => {}),
+        );
+      } else if (typeof body.trainId === "string") {
+        trainId = body.trainId;
+        const id = trainId;
+        after(() => relabelAi(sqlT, id, ids.deviceId, labels).catch(() => {}));
+      }
+    }
     // raw: the model's own points, sent back with the ruler close-up if one is needed
-    return NextResponse.json({ ok: true, ...r, raw: out });
+    return NextResponse.json({ ok: true, ...r, raw: out, trainId });
   } catch (e) {
     const message = e instanceof Error ? e.message.slice(0, 400) : "model error";
     record({ ok: false, error: message });

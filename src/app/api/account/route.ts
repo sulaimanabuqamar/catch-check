@@ -24,6 +24,7 @@ export async function DELETE(req: Request) {
     if (own.length === 0)
       return NextResponse.json({ ok: false }, { status: 403 });
     await sql`DELETE FROM app_events WHERE user_id = ${uid} OR device_id = ${did}`;
+    await sql`DELETE FROM app_train_photos WHERE user_id = ${uid} OR device_id = ${did}`;
     await sql`DELETE FROM app_sessions WHERE user_id = ${uid} OR device_id = ${did}`;
     await sql`DELETE FROM app_users WHERE id = ${uid}`;
     return NextResponse.json({ ok: true });
