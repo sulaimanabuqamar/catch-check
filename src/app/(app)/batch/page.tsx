@@ -293,7 +293,7 @@ export default function BatchPage() {
       ) : (
         <>
           <p className="mt-5 px-1 text-title2 font-bold">{t.batchFound(rows.length)}</p>
-          {rows.length > 0 && <LocationAsk onYes={() => shareToMap("batch", mapFish())} />}
+          {rows.length > 0 && <LocationAsk delayMs={2500} onYes={() => shareToMap("batch", mapFish())} />}
           {((!rulerOk && rows.length > 0) || over.length > 0) && (
             <div className="mt-1 space-y-1 px-1">
               {!rulerOk && rows.length > 0 && <p className="text-subhead font-semibold text-limit">{t.batchNoRuler}</p>}

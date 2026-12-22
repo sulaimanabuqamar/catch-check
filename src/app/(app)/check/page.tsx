@@ -492,7 +492,12 @@ export default function CheckPage() {
           </Row>
         </Section>
 
-        <LocationAsk onYes={() => shareToMap("single", [{ species: species.id, flagged: v === "RELEASE" }])} />
+        {/* the map question waits until the answer has been read: after "Would you have kept it?", or 2.5 s on a KEEP */}
+        <LocationAsk
+          ready={v === "KEEP" || answered}
+          delayMs={v === "KEEP" ? 2500 : 0}
+          onYes={() => shareToMap("single", [{ species: species.id, flagged: v === "RELEASE" }])}
+        />
 
         <div className="mt-8">
           {v === "KEEP" ? (
