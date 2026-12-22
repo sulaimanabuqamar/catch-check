@@ -1,8 +1,10 @@
 // Plans, counted in photos: a single-fish photo uses 1, a whole-catch photo uses 2.
 // Allowance rule (Rayan, 22 Dec): at full use, the AI cost of a plan's photos is at most 40% of its price.
-// COST_PER_PHOTO_AED is the most one counted photo cost on the live pipeline in the 22 Dec A/B test
-// (.cand/ab-full.json, prices in insights.ts): a single-fish photo read twice, AED 0.0977. A whole-catch
-// photo cost at most AED 0.1052 and uses 2, so AED 0.0526 a counted photo.
+// COST_PER_PHOTO_AED is the unit price (Rayan, 22 Dec 22:46): the most expensive single-fish photo
+// measured, unless half the most expensive whole-catch photo is more. All successful AI readings in
+// app_events, 14-22 Dec 2026 (.cand/single-max.mjs, prices in insights.ts): 75 single-fish photos, most
+// expensive AED 0.0977 (read twice; mean 0.0543); 55 whole-catch photos, most expensive AED 0.1080,
+// half = 0.0540. So the unit is AED 0.0977.
 export const COST_PER_PHOTO_AED = 0.0977;
 
 // Switched on one at a time, each after the step before it was live and measured (22 Dec).

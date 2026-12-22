@@ -1,5 +1,6 @@
-// After Stripe's page sends the person back: check the session with Stripe and switch the plan on.
-// (The webhook does the same, and also handles renewals and cancellations.)
+// After Stripe's page sends the person back: look the checkout session up with the secret key and switch
+// the plan on if it is paid. This needs no webhook secret. (The webhook does the same when one is set,
+// and also handles renewals and cancellations.)
 import { NextResponse } from "next/server";
 import { db, sameOrigin } from "@/lib/db";
 import { clientIds } from "@/lib/server-events";
@@ -22,7 +23,9 @@ export async function POST(req: Request) {
   try {
     const s = await stripe(`checkout/sessions/${b.session}?expand[]=subscription`, "GET");
     if (s.metadata?.user_key !== key) return NextResponse.json({ ok: false }, { status: 403 });
-    if (s.status !== "complete") return NextResponse.json({ ok: false, reason: "not paid" }, { status: 409 });
+    if (s.livemode !== false) return NextResponse.json({ ok: false, reason: "not test mode" }, { status: 403 });
+    const paid = s.status === "complete" && (s.payment_status === "paid" || s.payment_status === "no_payment_required");
+    if (!paid) return NextResponse.json({ ok: false, reason: "not paid" }, { status: 409 });
     const sub = s.subscription;
     await setPlan(sql, {
       key,
