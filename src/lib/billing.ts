@@ -90,8 +90,17 @@ export async function planFor(sql: Sql, key: string): Promise<PlanState> {
     boatName = fleet[0].boat_name;
   }
   const allowance = photosFor(t, boats);
+  // a company owner's photos are their own plus every one of their boats' photos
+  const keys = [countKey];
+  if (t === "boat" && countKey === key) {
+    const boatsOf = (await sql`
+      SELECT b.id FROM fleet_boats b JOIN fleet_companies c ON c.id = b.company_id WHERE c.owner_key = ${key}`.catch(
+      () => [],
+    )) as { id: string }[];
+    for (const b of boatsOf) keys.push(`boat:${b.id}`);
+  }
   const used =
-    ((await sql`SELECT count(*)::int AS n FROM app_usage WHERE user_key = ${countKey} AND month = ${month}`) as {
+    ((await sql`SELECT count(*)::int AS n FROM app_usage WHERE user_key = ANY(${keys}) AND month = ${month}`) as {
       n: number;
     }[])[0]?.n ?? 0;
   return { tier: t, boats, allowance, used, left: Math.max(0, allowance - used), month, countKey, boatName };
