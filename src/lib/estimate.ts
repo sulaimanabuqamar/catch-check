@@ -1,5 +1,6 @@
 // Shrinks the photo on the phone to the size Claude reads, and asks /api/estimate for the
-// fish and its length.
+// fish and its length. The request gives up after TIMEOUT_MS, so a stalled connection never
+// leaves the screen on "Measuring" for ever; the check screen then says why and offers Try again.
 import { claudeSize } from "./resize";
 import { apiCall, idHeaders, reportError, track } from "./track";
 
@@ -13,6 +14,10 @@ export type Guess = {
   ruler: boolean;
   points: { a: Pt; b: Pt; snout: Pt; tail: Pt; rulerCm: number } | null;
 };
+
+/** Why there is no AI reading: no connection, too slow, the server or AI failed, or the photo would not open. */
+export type EstimateFail = "offline" | "slow" | "server" | "photo";
+export const TIMEOUT_MS = 25000;
 
 async function toJpeg(url: string) {
   const img = new Image();
@@ -30,17 +35,28 @@ async function toJpeg(url: string) {
   };
 }
 
-/** Returns null when the guess isn't available (no key, offline, error) — the app then asks the angler. */
-export async function estimate(photoUrl: string): Promise<Guess | null> {
+/** Returns the guess, or why there is none — the app then says so and asks the angler. */
+export async function estimate(
+  photoUrl: string,
+): Promise<Guess | { fail: EstimateFail }> {
   const t0 = performance.now();
   let sentBytes = 0;
+  let stage: "photo" | "request" = "photo";
+  const ctrl = new AbortController();
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    ctrl.abort();
+  }, TIMEOUT_MS);
   try {
     const body = await toJpeg(photoUrl);
     sentBytes = Math.round(body.image.length * 0.75);
+    stage = "request";
     const res = await apiCall("/api/estimate", {
       method: "POST",
       headers: { "content-type": "application/json", ...idHeaders() },
       body: JSON.stringify(body),
+      signal: ctrl.signal,
     });
     const ms = Math.round(performance.now() - t0);
     if (!res.ok) {
@@ -50,8 +66,8 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
         ms,
         sentBytes,
       });
-      track("ai_result", { ok: false, status: res.status, ms, sentBytes });
-      return null;
+      track("ai_result", { ok: false, status: res.status, ms, sentBytes, fail: "server" });
+      return { fail: "server" };
     }
     const d = await res.json();
     if (!d.ok) {
@@ -60,8 +76,8 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
         new Error(`AI returned no result (${d.reason ?? "unknown"})`),
         { endpoint: "/api/estimate", ms, sentBytes },
       );
-      track("ai_result", { ok: false, ms, sentBytes });
-      return null;
+      track("ai_result", { ok: false, ms, sentBytes, fail: "server" });
+      return { fail: "server" };
     }
     track("ai_result", {
       ok: true,
@@ -86,6 +102,8 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
       points: d.points,
     };
   } catch (e) {
+    const fail: EstimateFail =
+      stage === "photo" ? "photo" : timedOut ? "slow" : "offline";
     reportError("ai", e, {
       endpoint: "/api/estimate",
       ms: Math.round(performance.now() - t0),
@@ -96,7 +114,10 @@ export async function estimate(photoUrl: string): Promise<Guess | null> {
       ms: Math.round(performance.now() - t0),
       sentBytes,
       offline: !navigator.onLine,
+      fail,
     });
-    return null;
+    return { fail };
+  } finally {
+    clearTimeout(timer);
   }
 }

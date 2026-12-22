@@ -16,7 +16,7 @@ import {
 } from "@/lib/store";
 import { setScreen, track } from "@/lib/track";
 import FeedbackForm from "@/components/FeedbackForm";
-import { estimate } from "@/lib/estimate";
+import { estimate, type EstimateFail } from "@/lib/estimate";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
 import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
@@ -45,6 +45,8 @@ export default function CheckPage() {
   const [guess, setGuess] = useState(false); // the AI's length is a guess with no ruler in the photo
   const [askLength, setAskLength] = useState(false); // no length yet, for any reason
   const [unsure, setUnsure] = useState(false); // the AI's two readings disagree: angler should check
+  const [failed, setFailed] = useState<EstimateFail | null>(null); // why there is no AI reading
+  const [slow, setSlow] = useState(false); // still measuring after 10 s
   const [q, setQ] = useState("");
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
@@ -84,8 +86,14 @@ export default function CheckPage() {
   useEffect(() => {
     if (!photo || step !== "estimating") return;
     let live = true;
-    estimate(photo).then((g) => {
+    setFailed(null);
+    setSlow(false);
+    const slowTimer = setTimeout(() => live && setSlow(true), 10000);
+    estimate(photo).then((r) => {
+      clearTimeout(slowTimer);
       if (!live) return;
+      const g = "fail" in r ? null : r;
+      setFailed("fail" in r ? r.fail : null);
       setAi(g ? { speciesId: g.speciesId, lengthCm: g.lengthCm } : null);
       const s = g?.speciesId ? (findSpecies(g.speciesId) ?? null) : null;
       setSpecies(s);
@@ -108,6 +116,7 @@ export default function CheckPage() {
     });
     return () => {
       live = false;
+      clearTimeout(slowTimer);
     };
   }, [photo, step]);
 
@@ -242,6 +251,11 @@ export default function CheckPage() {
         <p className="text-center text-xl font-bold" aria-live="polite">
           {t.measuring}
         </p>
+        {slow && (
+          <p className="text-center text-lg text-limit" aria-live="polite">
+            {t.measuringSlow}
+          </p>
+        )}
       </div>
     );
   }
@@ -473,6 +487,18 @@ export default function CheckPage() {
             }
           />
           {pts.length === 4 && <Marks pts={pts} />}
+        </div>
+      )}
+
+      {failed && (
+        <div role="alert" className="space-y-3">
+          <p className="text-lg font-bold text-limit">{t.aiFail[failed]}</p>
+          <button
+            onClick={() => setStep("estimating")}
+            className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white"
+          >
+            {t.tryAgain}
+          </button>
         </div>
       )}
 
