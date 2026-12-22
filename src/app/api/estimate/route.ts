@@ -98,10 +98,11 @@ async function ask(
   w: number,
   h: number,
   ms: number,
+  stop?: AbortSignal,
 ) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
-    signal: AbortSignal.timeout(ms),
+    signal: stop ? AbortSignal.any([AbortSignal.timeout(ms), stop]) : AbortSignal.timeout(ms),
     headers: {
       "x-api-key": key,
       "anthropic-version": "2023-06-01",
@@ -294,9 +295,15 @@ export async function POST(req: Request) {
 
   // one "ai_request" event per photo, written after the reply is sent (tokens, time, result)
   const ids = clientIds(req);
-  // the plan's photos this month (a database hiccup never blocks a check)
-  const g = await gate(db(), req, ids, "single").catch(() => ({ ok: true as const, plan: null }));
-  if (!g.ok) return NextResponse.json({ ok: false, reason: g.reason, plan: g.plan }, { status: 402 });
+  // the plan's photos this month, checked while the AI already reads the photo (a database hiccup
+  // never blocks a check); with no photo left the AI request is stopped and the app is told why
+  const stop = new AbortController();
+  const gateP = gate(db(), req, ids, "single").catch(() => ({ ok: true as const, plan: null }));
+  gateP.then((x) => !x.ok && stop.abort());
+  const denied = async () => {
+    const x = await gateP;
+    return x.ok ? null : NextResponse.json({ ok: false, reason: x.reason, plan: x.plan }, { status: 402 });
+  };
   const usage = { input: 0, output: 0 };
   const t0 = Date.now();
   let tries = 0;
@@ -326,7 +333,7 @@ export async function POST(req: Request) {
   try {
     // Read the photo; if the length is missing or doubtful, read it once more and keep the better reading.
     tries = 1;
-    let r = measure(await ask(usage, key, image, w, h, 15_000), w, h);
+    let r = measure(await ask(usage, key, image, w, h, 15_000, stop.signal), w, h);
     const left = 27_000 - (Date.now() - t0);
     if (
       (r.lengthCm === null && r.rulerVisible) ||
@@ -335,13 +342,16 @@ export async function POST(req: Request) {
       if (left > 6_000) {
         try {
           tries = 2;
-          const r2 = measure(await ask(usage, key, image, w, h, left), w, h);
+          const r2 = measure(await ask(usage, key, image, w, h, left, stop.signal), w, h);
           const score = (x: typeof r) =>
             x.lengthCm === null ? 0 : x.unsure ? 1 : 2;
           if (score(r2) > score(r)) r = r2;
         } catch {}
       }
     }
+    const no = await denied();
+    if (no) return no;
+    const g = await gateP;
     const sqlC = db();
     if (sqlC) after(() => count(sqlC, g.plan, ids, "single").catch(() => {}));
     // shared for training (Settings): keep the photo the AI saw with what it read
@@ -369,6 +379,8 @@ export async function POST(req: Request) {
     });
     return NextResponse.json({ ok: true, ...r, trainId });
   } catch (e) {
+    const no = await denied();
+    if (no) return no;
     const message =
       e instanceof Error ? e.message.slice(0, 400) : "model error";
     record({ ok: false, error: message });
