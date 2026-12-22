@@ -7,6 +7,7 @@ import { TIERS, type TierId } from "@/lib/plans";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
 import { usePlan } from "@/components/usePlan";
+import { Alert, PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
 
 export default function PlansPage() {
   const { t } = useLang();
@@ -15,6 +16,8 @@ export default function PlansPage() {
   const [boats, setBoats] = useState(1);
   const [busy, setBusy] = useState<TierId | "cancel" | null>(null);
   const [note, setNote] = useState<string | null>(null);
+  const [pick, setPick] = useState<TierId | null>(null); // the plan in the sheet
+  const [ending, setEnding] = useState(false); // "End my plan?" alert
 
   useEffect(() => setScreen("plans"), []);
 
@@ -69,93 +72,113 @@ export default function PlansPage() {
     setBusy(null);
   }
 
+  const pickTier = TIERS.find((x) => x.id === pick) ?? null;
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t.plansTitle}</h1>
+    <Screen title={t.plansTitle} large={false} back={{ href: "/settings", label: t.settings }}>
+      {note === "done" && <p className="mt-3 px-4 text-footnote font-semibold text-keep">{t.plansDone}</p>}
+      {note === null && new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).has("session") && (
+        <p className="mt-3 px-4 text-footnote text-label2">{t.plansConfirming}</p>
+      )}
 
       {plan && (
-        <div>
-          <p className="text-lg">
-            {t.plansCurrent}: <span className="font-bold">{t.tierName[plan.tier]}</span>
-          </p>
-          <p className="text-lg font-bold text-sea">{t.plansLeft(plan.left, plan.allowance)}</p>
-          <p className="text-sm text-ink-soft">{t.plansUses2}</p>
-          {plan.boatName && <p className="text-ink-soft">{t.plansViaBoat(plan.boatName)}</p>}
-        </div>
-      )}
-      {note === "done" && <p className="font-bold text-keep">{t.plansDone}</p>}
-      {note === null && new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).has("session") && (
-        <p className="text-ink-soft">{t.plansConfirming}</p>
+        <Section footer={plan.boatName ? t.plansViaBoat(plan.boatName) : t.uses2Note}>
+          <Row detail={t.tierName[plan.tier]}>{t.plansCurrent}</Row>
+          <Row>{t.plansLeft(plan.left, plan.allowance)}</Row>
+        </Section>
       )}
 
-      <p className="font-medium text-limit">{plan && !plan.payments ? t.plansOff : t.plansTest}</p>
-
-      <ul className="divide-y divide-line border-y border-line">
+      <Section header={t.plansTitle} footer={plan && !plan.payments ? t.plansOff : t.plansTest}>
         {TIERS.map((x) => {
           const mine = plan?.tier === x.id;
+          const can = !mine && x.priceAed > 0 && Boolean(plan?.payments) && busy === null;
           return (
-            <li key={x.id} className="space-y-2 py-4">
-              <div className="flex items-baseline justify-between gap-3">
-                <p className="text-xl font-bold">{t.tierName[x.id]}</p>
-                <p className="text-lg">
-                  AED {x.priceAed.toFixed(2)}
-                  {x.priceAed > 0 && (
-                    <span className="text-sm text-ink-soft"> {x.perBoat ? t.plansPerBoat : t.plansMonth}</span>
-                  )}
-                </p>
-              </div>
-              <p>
-                {x.perBoat ? t.plansPhotosBoat(x.photos) : t.plansPhotos(x.photos)}. {x.batch ? t.plansBatch : t.plansSingle}
-                {x.perBoat ? `. ${t.plansFleet}` : ""}.
-              </p>
-              {x.perBoat && !mine && (
-                <div className="flex items-center gap-3" role="group" aria-label={t.plansBoats}>
-                  <span className="text-ink-soft">{t.plansBoats}</span>
-                  <button
-                    onClick={() => setBoats((b) => Math.max(1, b - 1))}
-                    className="h-10 w-10 rounded-xl border-2 border-line text-lg font-bold"
-                    aria-label="-1"
-                  >
-                    −
-                  </button>
-                  <span className="w-6 text-center text-lg font-bold">{boats}</span>
-                  <button
-                    onClick={() => setBoats((b) => Math.min(50, b + 1))}
-                    className="h-10 w-10 rounded-xl border-2 border-line text-lg font-bold"
-                    aria-label="+1"
-                  >
-                    +
-                  </button>
-                </div>
-              )}
-              {mine ? (
-                <p className="font-bold text-sea">{t.plansCurrent}</p>
-              ) : (
-                x.priceAed > 0 && (
-                  <button
-                    disabled={busy !== null || !plan?.payments}
-                    onClick={() => choose(x.id)}
-                    className="h-12 w-full rounded-2xl bg-sea text-lg font-bold text-white disabled:opacity-50"
-                  >
-                    {t.plansChoose} {t.tierName[x.id]}
-                    {x.perBoat ? `, ${t.plansBoatCount(boats)}` : ""}
-                  </button>
-                )
-              )}
-            </li>
+            <Row
+              key={x.id}
+              checked={mine}
+              onClick={can ? () => setPick(x.id) : undefined}
+              ariaLabel={t.tierName[x.id]}
+              sub={`${x.perBoat ? t.plansPhotosBoat(x.photos) : t.plansPhotos(x.photos)}. ${x.batch ? t.plansBatch : t.plansSingle}${x.perBoat ? `. ${t.plansFleet}` : ""}.`}
+              detail={
+                <span className="block leading-tight">
+                  <span className="block text-label">AED {x.priceAed.toFixed(2)}</span>
+                  {x.priceAed > 0 && <span className="block text-footnote">{x.perBoat ? t.plansPerBoat : t.plansMonth}</span>}
+                </span>
+              }
+              chevron={can}
+            >
+              <span className="font-semibold">{t.tierName[x.id]}</span>
+            </Row>
           );
         })}
-      </ul>
+      </Section>
 
       {plan && plan.tier !== "free" && !plan.boatName && (
-        <button
-          disabled={busy !== null}
-          onClick={cancel}
-          className="h-12 w-full rounded-2xl border-2 border-release/40 font-medium text-release"
-        >
-          {t.plansCancel}
-        </button>
+        <Section>
+          <Row tone="destructive" onClick={busy === null ? () => setEnding(true) : undefined}>
+            {t.plansCancel}
+          </Row>
+        </Section>
       )}
-    </div>
+
+      <Sheet open={pickTier !== null} onClose={() => setPick(null)} title={pickTier ? t.tierName[pickTier.id] : ""} grouped>
+        {pickTier && (
+          <>
+            <div className="px-2 pt-2 text-center">
+              <p className="text-title1 font-bold">AED {pickTier.priceAed.toFixed(2)}</p>
+              <p className="text-subhead text-label2">{pickTier.perBoat ? t.plansPerBoat : t.plansMonth}</p>
+              <p className="mx-auto mt-3 max-w-[22rem] text-body">
+                {pickTier.perBoat ? t.plansPhotosBoat(pickTier.photos) : t.plansPhotos(pickTier.photos)}. {pickTier.batch ? t.plansBatch : t.plansSingle}
+                {pickTier.perBoat ? `. ${t.plansFleet}` : ""}.
+              </p>
+            </div>
+            {pickTier.perBoat && (
+              <Section>
+                <Row
+                  trailing={
+                    <span className="flex items-center gap-1" role="group" aria-label={t.plansBoats}>
+                      <button type="button" onClick={() => setBoats((b) => Math.max(1, b - 1))} aria-label="-1" className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-title3 text-accent">
+                        −
+                      </button>
+                      <span className="w-8 text-center text-body font-semibold tabular-nums">{boats}</span>
+                      <button type="button" onClick={() => setBoats((b) => Math.min(50, b + 1))} aria-label="+1" className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-title3 text-accent">
+                        +
+                      </button>
+                    </span>
+                  }
+                >
+                  {t.plansBoats}
+                </Row>
+              </Section>
+            )}
+            <div className="mt-6">
+              <PrimaryButton disabled={busy !== null} onClick={() => choose(pickTier.id)}>
+                {t.plansChoose} {t.tierName[pickTier.id]}
+                {pickTier.perBoat ? `, ${t.plansBoatCount(boats)}` : ""}
+              </PrimaryButton>
+              <TextButton className="mt-1 w-full" onClick={() => setPick(null)}>
+                {t.notNow}
+              </TextButton>
+            </div>
+            <p className="px-4 pt-2 text-center text-footnote text-label2">{t.plansTest}</p>
+          </>
+        )}
+      </Sheet>
+
+      <Alert
+        open={ending}
+        title={t.plansCancel}
+        actions={[
+          { label: t.cancel, onPress: () => setEnding(false), style: "cancel" },
+          {
+            label: t.plansCancel,
+            style: "destructive",
+            onPress: () => {
+              setEnding(false);
+              cancel();
+            },
+          },
+        ]}
+      />
+    </Screen>
   );
 }

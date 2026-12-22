@@ -22,6 +22,7 @@ import {
 } from "@/lib/track";
 import { useLang } from "./useLang";
 import Nav from "./Nav";
+import { CheckCircle, PrimaryButton, Row, Section } from "./ios";
 
 const SCREENS: Record<string, string> = {
   "/": "home",
@@ -134,10 +135,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   // the rules & privacy page can be read before signing up
   if (!getUid() && path !== "/settings/rules") return <SignUp />;
 
+  // task screens (a check in progress) hide the tab bar, as a pushed task view does on iOS
+  const tabs = Boolean(getUid()) && !path.startsWith("/check") && !path.startsWith("/batch");
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-      <main className="flex-1 px-4 pb-28 pt-5">{children}</main>
-      {getUid() && <Nav />}
+    <div className="mx-auto min-h-dvh max-w-md">
+      <main className={`px-4 ${tabs ? "pb-[calc(env(safe-area-inset-bottom)+116px)]" : "pb-[calc(env(safe-area-inset-bottom)+28px)]"}`}>{children}</main>
+      {tabs && <Nav />}
     </div>
   );
 }
@@ -145,23 +148,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 function PickLanguage() {
   useEffect(() => setScreen("language"), []);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
-      <p className="mb-6 text-center text-3xl font-bold text-ink">
-        Catch Check
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 pb-16 pt-[env(safe-area-inset-top)]">
+      <h1 className="px-4 text-large font-bold">Catch Check</h1>
+      <p className="px-4 pt-1 text-title3 text-label2" lang="ar">
+        فحص الصيد
       </p>
-      <button
-        onClick={() => setLang("en")}
-        className="h-16 rounded-2xl bg-ink text-xl font-medium text-white"
-      >
-        English
-      </button>
-      <button
-        onClick={() => setLang("ar")}
-        lang="ar"
-        className="h-16 rounded-2xl bg-ink text-xl font-medium text-white"
-      >
-        العربية
-      </button>
+      <Section>
+        <Row onClick={() => setLang("en")} chevron>
+          English
+        </Row>
+        <Row onClick={() => setLang("ar")} chevron>
+          <span lang="ar">العربية</span>
+        </Row>
+      </Section>
     </div>
   );
 }
@@ -244,67 +243,59 @@ function SignUp() {
     }
   }
 
-  const field =
-    "h-14 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg outline-none focus:border-sea";
   return (
-    <form
-      onSubmit={submit}
-      className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6 py-8"
-      noValidate
-    >
-      <h1 className="text-3xl font-bold">{t.signupTitle}</h1>
-      <p className="text-ink-soft">{t.signupLead}</p>
-      <label className="block">
-        <span className="mb-1 block font-medium">{t.yourName}</span>
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          autoComplete="name"
-          maxLength={80}
-          className={field}
-        />
-      </label>
-      <label className="block">
-        <span className="mb-1 block font-medium">{t.yourEmail}</span>
-        <input
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          dir="ltr"
-          maxLength={254}
-          className={field}
-        />
-      </label>
-      <label className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          checked={agree}
-          onChange={(e) => setAgree(e.target.checked)}
-          className="mt-1 h-6 w-6 shrink-0 accent-sea"
-        />
-        <span className="leading-relaxed text-ink-soft">
-          {t.signupConsent}{" "}
-          <Link
-            href="/settings/rules"
-            className="font-medium text-sea underline"
-          >
-            {t.rulesPrivacy}
-          </Link>
-        </span>
-      </label>
+    <form onSubmit={submit} className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+56px)]" noValidate>
+      <h1 className="px-4 text-large font-bold">{t.signupTitle}</h1>
+      <p className="px-4 pt-2 text-body text-label2">{t.signupLead}</p>
+      <Section>
+        <div className="ios-row relative flex min-h-11 items-center px-4">
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            autoComplete="name"
+            maxLength={80}
+            aria-label={t.yourName}
+            placeholder={t.yourName}
+            className="h-11 w-full bg-transparent text-body outline-none placeholder:text-label3"
+          />
+        </div>
+        <div className="ios-row relative flex min-h-11 items-center px-4">
+          <input
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            dir="ltr"
+            maxLength={254}
+            aria-label={t.yourEmail}
+            placeholder={t.yourEmail}
+            className="h-11 w-full bg-transparent text-body outline-none placeholder:text-label3 rtl:text-end"
+          />
+        </div>
+      </Section>
+      <Section>
+        <label className="ios-row relative flex items-start gap-1 py-1 pe-4 ps-1">
+          <CheckCircle checked={agree} onChange={setAgree} />
+          <span className="py-[11px] text-subhead text-label">
+            {t.signupConsent}{" "}
+            <Link href="/settings/rules" className="text-accent">
+              {t.rulesPrivacy}
+            </Link>
+          </span>
+        </label>
+      </Section>
       {err && (
-        <p role="alert" className="font-medium text-release">
+        <p role="alert" className="px-4 pt-3 text-footnote text-release">
           {err}
         </p>
       )}
-      <button
-        disabled={busy}
-        className="h-14 rounded-2xl bg-sea text-lg font-bold text-white disabled:opacity-50"
-      >
-        {busy ? t.signingUp : t.start}
-      </button>
+      <div className="mt-auto pt-10">
+        <PrimaryButton type="submit" disabled={busy}>
+          {busy ? t.signingUp : t.start}
+        </PrimaryButton>
+      </div>
     </form>
   );
 }

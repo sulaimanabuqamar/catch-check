@@ -1,7 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-plex), system-ui, sans-serif;
+  /* iOS system font (SF Pro / SF Arabic); IBM Plex Sans Arabic only where there is no system font */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, var(--font-plex), sans-serif;
+
+  /* fixed brand colours (admin pages, deck screenshots) */
   --color-ink: #0e3b43;
   --color-ink-soft: #4f6f73;
   --color-sea: #1f7a80;
@@ -9,21 +12,114 @@
   --color-foam: #eef4f3;
   --color-sand: #e8d9b5;
   --color-line: #d3e0de;
-  --color-keep: #1e7d4f;
-  --color-release: #c8402f;
-  --color-limit: #b86e0f;
-  --color-protected: #9e2424;
+
+  /* verdict fills, white text on top: the same in light and dark */
+  --color-keep-fill: #1e7d4f;
+  --color-release-fill: #c8402f;
+  --color-limit-fill: #b0650a;
+  --color-protected-fill: #9e2424;
+
+  /* iOS text styles (pt = CSS px at 1x) */
+  --text-large: 34px;
+  --text-large--line-height: 41px;
+  --text-title1: 28px;
+  --text-title1--line-height: 34px;
+  --text-title2: 22px;
+  --text-title2--line-height: 28px;
+  --text-title3: 20px;
+  --text-title3--line-height: 25px;
+  --text-body: 17px;
+  --text-body--line-height: 22px;
+  --text-callout: 16px;
+  --text-callout--line-height: 21px;
+  --text-subhead: 15px;
+  --text-subhead--line-height: 20px;
+  --text-footnote: 13px;
+  --text-footnote--line-height: 18px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption2: 11px;
+  --text-caption2--line-height: 13px;
+}
+
+/* iOS semantic colours that follow light and dark mode */
+@theme inline {
+  --color-bg: var(--ios-bg);
+  --color-card: var(--ios-card);
+  --color-raised: var(--ios-raised);
+  --color-label: var(--ios-label);
+  --color-label2: var(--ios-label2);
+  --color-label3: var(--ios-label3);
+  --color-sep: var(--ios-sep);
+  --color-fill: var(--ios-fill);
+  --color-fill2: var(--ios-fill2);
+  --color-accent: var(--ios-accent);
+  --color-on-accent: var(--ios-on-accent);
+  --color-keep: var(--ios-keep);
+  --color-release: var(--ios-release);
+  --color-limit: var(--ios-limit);
+  --color-protected: var(--ios-protected);
+  --color-switch: var(--ios-switch);
+  --color-bar: var(--ios-bar);
+  --color-scrim: var(--ios-scrim);
+}
+
+:root {
+  color-scheme: light dark;
+  --ios-bg: #f2f2f7; /* systemGroupedBackground */
+  --ios-card: #ffffff; /* secondarySystemGroupedBackground */
+  --ios-raised: #ffffff; /* sheets */
+  --ios-label: #000000;
+  --ios-label2: rgba(60, 60, 67, 0.6);
+  --ios-label3: rgba(60, 60, 67, 0.3);
+  --ios-sep: rgba(60, 60, 67, 0.29);
+  --ios-fill: rgba(118, 118, 128, 0.12);
+  --ios-fill2: rgba(120, 120, 128, 0.2);
+  --ios-accent: #1a7076;
+  --ios-on-accent: #ffffff;
+  --ios-keep: #1e7d4f;
+  --ios-release: #c8402f;
+  --ios-limit: #a85d07;
+  --ios-protected: #9e2424;
+  --ios-switch: #34c759;
+  --ios-bar: rgba(249, 249, 251, 0.8);
+  --ios-scrim: rgba(0, 0, 0, 0.32);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ios-bg: #000000;
+    --ios-card: #1c1c1e;
+    --ios-raised: #1c1c1e;
+    --ios-label: #ffffff;
+    --ios-label2: rgba(235, 235, 245, 0.6);
+    --ios-label3: rgba(235, 235, 245, 0.3);
+    --ios-sep: rgba(84, 84, 88, 0.65);
+    --ios-fill: rgba(118, 118, 128, 0.24);
+    --ios-fill2: rgba(120, 120, 128, 0.32);
+    --ios-accent: #4fc0c6;
+    --ios-on-accent: #00262a;
+    --ios-keep: #4cd07d;
+    --ios-release: #ff6b5b;
+    --ios-limit: #ffb340;
+    --ios-protected: #ff6b6b;
+    --ios-switch: #30d158;
+    --ios-bar: rgba(30, 30, 32, 0.76);
+    --ios-scrim: rgba(0, 0, 0, 0.5);
+  }
 }
 
 html,
 body {
-  background: var(--color-foam);
-  color: var(--color-ink);
+  background: var(--ios-bg);
+  color: var(--ios-label);
+  font-size: 17px;
+  line-height: 22px;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-sea);
+  outline: 3px solid var(--ios-accent);
   outline-offset: 2px;
 }
 
@@ -55,4 +151,71 @@ body {
   to {
     transform: translateX(300%);
   }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes alert-in {
+  from {
+    transform: scale(1.12);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.sheet-up {
+  animation: sheet-up 320ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+.scrim-in {
+  animation: scrim-in 200ms ease-out both;
+}
+.alert-in {
+  animation: alert-in 200ms ease-out both;
+}
+/* Liquid Glass: translucent, blurred, with a soft edge highlight */
+.glass {
+  background: var(--ios-bar);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.5),
+    0 8px 28px rgba(0, 0, 0, 0.12);
+}
+@media (prefers-color-scheme: dark) {
+  .glass {
+    box-shadow:
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+      0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+}
+.hairline {
+  border-color: var(--ios-sep);
+  border-width: 0;
+  border-bottom-width: 0.5px;
+}
+/* inset grouped list: hairline separators between rows, starting at the text */
+.ios-group > .ios-row + .ios-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline-start: var(--sep, 16px);
+  inset-inline-end: 0;
+  height: 0.5px;
+  background: var(--ios-sep);
 }

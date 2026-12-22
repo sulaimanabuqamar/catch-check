@@ -24,6 +24,9 @@ import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
 import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
+import { borderedClass, primaryClass, PrimaryButton, Row, Screen, SearchField, Section, Segmented, TextButton, textButtonClass } from "@/components/ios";
+import PlanSheet from "@/components/PlanSheet";
+import { usePlan } from "@/components/usePlan";
 import { shareFish, useFleetMe } from "@/components/useFleetMe";
 import LocationAsk from "@/components/LocationAsk";
 import { shareToMap } from "@/lib/location";
@@ -65,6 +68,8 @@ export default function CheckPage() {
   // what the AI said, to compare with what the angler finally checked
   const [tapped, setTapped] = useState(false);
   const [trainId, setTrainId] = useState<string | null>(null); // the photo was kept for training
+  const { plan } = usePlan();
+  const [sheetClosed, setSheetClosed] = useState(false); // the plans sheet was closed with "Not now"
   const boat = useFleetMe(); // the boat this fisherman joined, if any: checks are shared with its owner
   const [fleetId, setFleetId] = useState<string | null>(null);
   const [ai, setAi] = useState<{
@@ -223,6 +228,19 @@ export default function CheckPage() {
     setUnsure(false);
   };
 
+  const cancel = (
+    <Link
+      href="/"
+      onClick={() => {
+        track("check_cancel", { step });
+        setPhoto(null);
+      }}
+      className={textButtonClass}
+    >
+      {t.cancel}
+    </Link>
+  );
+
   // ---------- feedback after the first verdict
   if (step === "feedback") {
     const done = () => {
@@ -236,93 +254,83 @@ export default function CheckPage() {
   // ---------- no photo yet
   if (step === "start") {
     return (
-      <div className="flex min-h-[70dvh] flex-col justify-center gap-4">
-        <CameraInput
-          ariaLabel={t.takePhoto}
-          className="flex h-40 flex-col items-center justify-center gap-2 rounded-3xl bg-sea text-xl font-medium text-white"
-        >
-          <CameraIcon />
-          {t.takePhoto}
-        </CameraInput>
-        <CameraInput
-          library
-          ariaLabel={t.choosePhoto}
-          className="flex h-14 items-center justify-center rounded-2xl border-2 border-sea bg-white text-lg font-medium text-sea"
-        >
-          {t.choosePhoto}
-        </CameraInput>
-        <button
-          onClick={() => {
-            track("type_length_start");
-            setStep("review");
-          }}
-          className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium"
-        >
-          {t.typeLength}
-        </button>
-      </div>
+      <Screen title={t.checkAFish} large={false} leading={cancel}>
+        <div className="flex min-h-[62dvh] flex-col justify-center">
+          <CameraInput ariaLabel={t.takePhoto} className={primaryClass}>
+            <CameraIcon size={22} />
+            {t.takePhoto}
+          </CameraInput>
+          <CameraInput library ariaLabel={t.choosePhoto} className={`${textButtonClass} mt-2 w-full`}>
+            {t.choosePhoto}
+          </CameraInput>
+          <TextButton
+            className="w-full"
+            onClick={() => {
+              track("type_length_start");
+              setStep("review");
+            }}
+          >
+            {t.typeLength}
+          </TextButton>
+        </div>
+      </Screen>
     );
   }
 
   // ---------- AI is measuring
   if (step === "estimating" && photo) {
     return (
-      <div className="space-y-5">
-        <div className="relative overflow-hidden rounded-3xl bg-ink">
+      <Screen title={t.checkAFish} large={false} leading={cancel}>
+        <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photo}
-            alt=""
-            className="aspect-[4/3] w-full object-cover opacity-80"
-          />
-          <div className="absolute inset-x-0 bottom-0 h-2 overflow-hidden bg-ink/40">
-            <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-sand" />
+          <img src={photo} alt="" className="aspect-[4/3] w-full object-cover opacity-85" />
+          <div className="absolute inset-x-0 bottom-0 h-1.5 overflow-hidden bg-black/30">
+            <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-white/90" />
           </div>
         </div>
-        <p className="text-center text-xl font-bold" aria-live="polite">
+        <p className="mt-6 text-center text-title3 font-semibold" aria-live="polite">
           {t.measuring}
         </p>
         {slow && (
-          <p className="text-center text-lg text-limit" aria-live="polite">
+          <p className="mt-2 text-center text-body text-limit" aria-live="polite">
             {t.measuringSlow}
           </p>
         )}
-      </div>
+      </Screen>
     );
   }
 
   // ---------- pick the fish
   if (step === "fish") {
     return (
-      <div className="space-y-4">
-        <h1 className="text-2xl font-bold">{t.whichFish}</h1>
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder={t.searchFish}
-          className="h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg"
-        />
-        <ul className="grid grid-cols-2 gap-3">
+      <Screen
+        title={t.whichFish}
+        large={false}
+        leading={
+          <TextButton onClick={() => setStep("review")}>{t.cancel}</TextButton>
+        }
+      >
+        <div className="sticky top-[calc(env(safe-area-inset-top)+44px)] z-20 -mx-4 bg-bg px-4 pb-2 pt-1">
+          <SearchField value={q} onChange={setQ} placeholder={t.searchFish} />
+        </div>
+        <Section>
           {list.map((s) => (
-            <li key={s.id}>
-              <button
-                onClick={() => {
-                  pick(s, "list");
-                  setStep("review");
-                }}
-                className="block w-full text-start"
-              >
-                <FishPhoto
-                  id={s.id}
-                  alt={name(s)}
-                  className="aspect-[4/3] w-full rounded-2xl"
-                />
-                <p className="pt-2 font-bold">{name(s)}</p>
-              </button>
-            </li>
+            <Row
+              key={s.id}
+              inset={84}
+              leading={<FishPhoto id={s.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+              sub={s.minCm !== null ? `${s.minCm} ${t.cm}` : undefined}
+              checked={species?.id === s.id}
+              onClick={() => {
+                pick(s, "list");
+                setStep("review");
+              }}
+            >
+              {name(s)}
+            </Row>
           ))}
-        </ul>
-      </div>
+        </Section>
+      </Screen>
     );
   }
 
@@ -330,58 +338,46 @@ export default function CheckPage() {
   if (step === "measure" && photo) {
     const prompts = [t.tapZero, t.tapMark(rulerCm), t.tapNose, t.tapTail];
     return (
-      <div className="space-y-4">
-        <p className="text-center text-xl font-bold" aria-live="polite">
+      <Screen
+        title={t.measureByTap}
+        large={false}
+        leading={
+          <TextButton onClick={() => setStep("review")}>{t.cancel}</TextButton>
+        }
+      >
+        <p className="mt-2 min-h-[50px] text-center text-title3 font-semibold" aria-live="polite">
           {measured === null ? prompts[pts.length] : `${measured} ${t.cm}`}
         </p>
-        <div className="relative overflow-hidden rounded-3xl bg-ink">
+        <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photo}
             alt=""
             className="w-full select-none"
-            onLoad={(e) =>
-              setAspect(
-                e.currentTarget.naturalHeight / e.currentTarget.naturalWidth ||
-                  1,
-              )
-            }
+            onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
             onClick={(e) => {
               if (pts.length >= 4) return;
               const r = e.currentTarget.getBoundingClientRect();
-              setPts([
-                ...pts,
-                {
-                  x: (e.clientX - r.left) / r.width,
-                  y: (e.clientY - r.top) / r.height,
-                },
-              ]);
+              setPts([...pts, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }]);
             }}
           />
           <Marks pts={pts} />
         </div>
         {pts.length === 1 && (
-          <div className="flex items-center justify-center gap-3">
-            {[5, 10, 20, 30].map((cm) => (
-              <button
-                key={cm}
-                onClick={() => setRulerCm(cm)}
-                className={`h-11 min-w-14 rounded-full px-3 font-medium ${rulerCm === cm ? "bg-ink text-white" : "bg-white"}`}
-              >
-                {cm} {t.cm}
-              </button>
-            ))}
+          <div className="mt-4">
+            <Segmented
+              label={t.tapMark(rulerCm)}
+              value={rulerCm}
+              onChange={setRulerCm}
+              options={[5, 10, 20, 30].map((cm) => ({ value: cm, label: `${cm} ${t.cm}` }))}
+            />
           </div>
         )}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setPts(pts.slice(0, -1))}
-            disabled={!pts.length}
-            className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-medium disabled:opacity-40"
-          >
+        <div className="mt-6 flex items-center gap-3">
+          <TextButton onClick={() => setPts(pts.slice(0, -1))} disabled={!pts.length} className="px-4">
             {t.undo}
-          </button>
-          <button
+          </TextButton>
+          <PrimaryButton
             disabled={measured === null}
             onClick={() => {
               if (measured !== null) setLength(String(measured));
@@ -392,12 +388,11 @@ export default function CheckPage() {
               setAskLength(false);
               setStep("review");
             }}
-            className="h-14 rounded-2xl bg-sea text-lg font-medium text-white disabled:opacity-40"
           >
             {t.next}
-          </button>
+          </PrimaryButton>
         </div>
-      </div>
+      </Screen>
     );
   }
 
@@ -405,237 +400,182 @@ export default function CheckPage() {
   if (step === "verdict" && species && result) {
     const { v, rec, before } = result;
     return (
-      <div className="space-y-5">
-        <div className="relative overflow-hidden rounded-3xl">
+      <Screen title={t.verdictTitle} large={false}>
+        <div className="relative mt-2 overflow-hidden rounded-[22px]">
           {photo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photo}
-              alt={name(species)}
-              className="aspect-[4/3] w-full object-cover"
-            />
+            <img src={photo} alt={name(species)} className="aspect-[4/3] w-full object-cover" />
           ) : (
-            <FishPhoto
-              id={species.id}
-              alt={name(species)}
-              className="aspect-[4/3] w-full"
-            />
+            <FishPhoto id={species.id} alt={name(species)} className="aspect-[4/3] w-full" />
           )}
-          <div
-            className={`stamp absolute inset-x-0 bottom-0 px-5 py-4 text-white ${VERDICT_BG[v]}`}
-          >
-            <p className="text-[clamp(2.4rem,13vw,3.6rem)] font-bold leading-none">
-              {t[v]}
-            </p>
-            <p className="mt-2 text-lg">{shortReason(t, species, v, before)}</p>
+          <div className={`stamp absolute inset-x-0 bottom-0 px-5 pb-4 pt-3 text-white ${VERDICT_BG[v]}`}>
+            <p className="text-[clamp(2.4rem,13vw,3.4rem)] font-bold leading-none tracking-tight">{t[v]}</p>
+            <p className="mt-1.5 text-body">{shortReason(t, species, v, before)}</p>
           </div>
         </div>
-        <div className="flex items-baseline justify-between">
-          <p className="text-2xl font-bold">{name(species)}</p>
-          {rec.lengthCm !== null && (
-            <p className="text-2xl">
-              {rec.lengthCm} {t.cm}
-            </p>
-          )}
-        </div>
+
+        <Section>
+          <Row detail={rec.lengthCm !== null ? `${rec.lengthCm} ${t.cm}` : undefined}>
+            <span className="font-semibold">{name(species)}</span>
+          </Row>
+        </Section>
 
         <LocationAsk onYes={() => shareToMap("single", [{ species: species.id, flagged: v === "RELEASE" }])} />
 
-        {v === "KEEP" ? (
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              onClick={() => {
-                markKept(rec.id, true);
-                track("kept_choice", { kept: true, speciesId: species.id });
-                if (fleetId) shareFish([{ id: fleetId, kind: "action", action: "kept" }]);
-                finish();
-              }}
-              className="h-16 rounded-2xl bg-keep text-lg font-bold text-white"
-            >
-              {t.keepIt}
-            </button>
-            <button
-              onClick={() => {
-                track("kept_choice", { kept: false, speciesId: species.id });
-                if (fleetId) shareFish([{ id: fleetId, kind: "action", action: "released" }]);
-                finish();
-              }}
-              className="h-16 rounded-2xl border-2 border-line bg-white text-lg font-medium"
-            >
-              {t.releaseIt}
-            </button>
-          </div>
-        ) : boat && fleetId && !answered ? (
-          // on a fleet boat: the owner sees what was done with a fish that should not be kept
-          <div>
-            <p className="text-center text-xl font-bold">{t.whatDid}</p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {(["released", "kept"] as const).map((a) => (
-                <button
-                  key={a}
-                  onClick={() => {
-                    track("fleet_action", { verdict: v, action: a, speciesId: species.id });
-                    shareFish([{ id: fleetId, kind: "action", action: a }]);
-                    setAnswered(true);
-                  }}
-                  className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-bold"
-                >
-                  {a === "released" ? t.didRelease : t.didKeep}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : answered ? (
-          <button
-            onClick={finish}
-            className="h-16 w-full rounded-2xl bg-ink text-lg font-bold text-white"
-          >
-            {t.done}
-          </button>
-        ) : (
-          <div>
-            <p className="text-center text-xl font-bold">{t.wouldYou}</p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {[true, false].map((yes) => (
-                <button
-                  key={String(yes)}
-                  onClick={() => {
-                    track("proof_answer", {
-                      speciesId: species.id,
-                      verdict: v,
-                      wouldHaveKept: yes,
-                    });
-                    setAnswered(true);
-                  }}
-                  className="h-14 rounded-2xl border-2 border-line bg-white text-lg font-bold"
-                >
-                  {yes ? t.yes : t.no}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+        <div className="mt-8">
+          {v === "KEEP" ? (
+            <>
+              <PrimaryButton
+                onClick={() => {
+                  markKept(rec.id, true);
+                  track("kept_choice", { kept: true, speciesId: species.id });
+                  if (fleetId) shareFish([{ id: fleetId, kind: "action", action: "kept" }]);
+                  finish();
+                }}
+              >
+                {t.keepIt}
+              </PrimaryButton>
+              <TextButton
+                className="mt-1 w-full"
+                onClick={() => {
+                  track("kept_choice", { kept: false, speciesId: species.id });
+                  if (fleetId) shareFish([{ id: fleetId, kind: "action", action: "released" }]);
+                  finish();
+                }}
+              >
+                {t.releaseIt}
+              </TextButton>
+            </>
+          ) : boat && fleetId && !answered ? (
+            // on a fleet boat: the owner sees what was done with a fish that should not be kept
+            <>
+              <p className="text-center text-title3 font-semibold">{t.whatDid}</p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                {(["released", "kept"] as const).map((a) => (
+                  <button
+                    key={a}
+                    type="button"
+                    onClick={() => {
+                      track("fleet_action", { verdict: v, action: a, speciesId: species.id });
+                      shareFish([{ id: fleetId, kind: "action", action: a }]);
+                      setAnswered(true);
+                    }}
+                    className={`${borderedClass} h-[52px]`}
+                  >
+                    {a === "released" ? t.didRelease : t.didKeep}
+                  </button>
+                ))}
+              </div>
+            </>
+          ) : answered ? (
+            <PrimaryButton onClick={finish}>{t.done}</PrimaryButton>
+          ) : (
+            <>
+              <p className="text-center text-title3 font-semibold">{t.wouldYou}</p>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                {[true, false].map((yes) => (
+                  <button
+                    key={String(yes)}
+                    type="button"
+                    onClick={() => {
+                      track("proof_answer", { speciesId: species.id, verdict: v, wouldHaveKept: yes });
+                      setAnswered(true);
+                    }}
+                    className={`${borderedClass} h-[52px]`}
+                  >
+                    {yes ? t.yes : t.no}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+      </Screen>
     );
   }
 
   // ---------- review: the guess, editable
-  const needsLength =
-    species !== null &&
-    species.minCm !== null &&
-    !species.protected?.some((p) => !p.from);
+  const needsLength = species !== null && species.minCm !== null && !species.protected?.some((p) => !p.from);
   const canCheck = species !== null && (!needsLength || length.trim() !== "");
+  const lengthLabel = noRuler ? t.noRuler : askLength ? t.typeLength : guess ? t.guessLength : unsure ? t.checkLength : t.length;
+  const planFail = failed === "allowance" || failed === "tier";
   return (
-    <div className="space-y-5">
+    <Screen title={t.checkAFish} large={false} leading={cancel}>
       {photo && (
-        <div className="relative overflow-hidden rounded-3xl bg-ink">
+        <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={photo}
             alt=""
             className="w-full"
-            onLoad={(e) =>
-              setAspect(
-                e.currentTarget.naturalHeight / e.currentTarget.naturalWidth ||
-                  1,
-              )
-            }
+            onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
           />
           {pts.length === 4 && <Marks pts={pts} />}
         </div>
       )}
 
       {failed && (
-        <div role="alert" className="space-y-3">
-          <p className="text-lg font-bold text-limit">{t.aiFail[failed]}</p>
-          {failed === "allowance" || failed === "tier" ? (
-            <Link
-              href="/plans"
-              className="flex h-14 w-full items-center justify-center rounded-2xl bg-sea text-lg font-bold text-white"
-            >
-              {t.plansSeePlans}
-            </Link>
-          ) : (
-            <button
-              onClick={() => setStep("estimating")}
-              className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white"
-            >
+        <div role="alert" className="mt-4 px-4">
+          <p className="text-footnote text-limit">{planFail ? t.limitBody : t.aiFail[failed]}</p>
+          {!planFail && (
+            <TextButton className="-ms-2" onClick={() => setStep("estimating")}>
               {t.tryAgain}
-            </button>
+            </TextButton>
           )}
         </div>
       )}
+      {planFail && <PlanSheet open={!sheetClosed} kind={failed} plan={plan} onClose={() => setSheetClosed(true)} />}
 
-      {species ? (
-        <button
-          onClick={() => setStep("fish")}
-          className="flex w-full items-center gap-3 text-start"
-        >
-          <FishPhoto
-            id={species.id}
-            alt={name(species)}
-            className="h-16 w-24 rounded-xl"
-          />
-          <span className="flex-1 text-xl font-bold">{name(species)}</span>
-          <span className="px-2 font-medium text-sea">{t.change}</span>
-        </button>
-      ) : cands.length > 0 ? (
-        <div>
-          <p className="text-ink-soft">{t.oneOfThese}</p>
-          <ul className="mt-2 divide-y divide-line">
-            {cands.map((c) => (
-              <li key={c.id}>
-                <button
-                  onClick={() => pick(c, "candidate")}
-                  className="flex w-full items-center gap-3 py-2 text-start"
-                >
-                  <FishPhoto
-                    id={c.id}
-                    alt={name(c)}
-                    className="h-14 w-20 rounded-xl"
-                  />
-                  <span className="flex-1 text-lg font-bold">{name(c)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button
+      <Section header={species || cands.length === 0 ? t.sectionFish : t.oneOfThese}>
+        {species ? (
+          <Row
+            inset={84}
+            leading={<FishPhoto id={species.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+            detail={t.change}
+            chevron
             onClick={() => setStep("fish")}
-            className="mt-2 h-12 w-full rounded-2xl border-2 border-sea bg-white font-bold text-sea"
           >
-            {t.somethingElse}
-          </button>
-        </div>
-      ) : (
-        <button
-          onClick={() => setStep("fish")}
-          className="h-16 w-full rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea"
-        >
-          {t.whichFish}
-        </button>
-      )}
+            <span className="font-semibold">{name(species)}</span>
+          </Row>
+        ) : cands.length > 0 ? (
+          <>
+            {cands.map((c) => (
+              <Row
+                key={c.id}
+                inset={84}
+                leading={<FishPhoto id={c.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+                onClick={() => pick(c, "candidate")}
+              >
+                {name(c)}
+              </Row>
+            ))}
+            <Row tone="accent" chevron onClick={() => setStep("fish")}>
+              {t.somethingElse}
+            </Row>
+          </>
+        ) : (
+          <Row tone="accent" chevron onClick={() => setStep("fish")}>
+            {t.whichFish}
+          </Row>
+        )}
+      </Section>
 
-      <div className="border-y border-line py-4">
-        <p className={unsure ? "font-bold text-limit" : "text-ink-soft"}>
-          {noRuler
-            ? t.noRuler
-            : askLength
-              ? t.typeLength
-              : guess
-                ? t.guessLength
-                : unsure
-                  ? t.checkLength
-                  : t.length}
-        </p>
-        <div className="mt-2 flex items-center justify-between gap-2" dir="ltr">
-          <button
-            onClick={() => nudge(-0.5)}
-            aria-label="−0.5"
-            className="h-14 w-14 rounded-full bg-white text-3xl font-bold"
-          >
+      <Section
+        header={<span className={unsure ? "font-semibold text-limit" : ""}>{lengthLabel}</span>}
+        footer={
+          photo &&
+          (askLength || pts.length === 4) && (
+            <button type="button" onClick={() => setStep("measure")} className="-ms-1 min-h-11 px-1 text-footnote text-accent">
+              {pts.length === 4 ? t.adjust : t.measureByTap}
+            </button>
+          )
+        }
+      >
+        <div className="ios-row relative flex items-center justify-between gap-2 px-3 py-2" dir="ltr">
+          <button type="button" onClick={() => nudge(-0.5)} aria-label="−0.5" className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
             −
           </button>
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-1.5">
             <input
               inputMode="decimal"
               value={length}
@@ -645,36 +585,22 @@ export default function CheckPage() {
               }}
               placeholder="0"
               aria-label={t.length}
-              className="w-32 bg-transparent text-center text-5xl font-bold outline-none"
+              className="w-28 bg-transparent text-center text-[44px] font-semibold tabular-nums leading-[52px] outline-none placeholder:text-label3"
             />
-            <span className="text-2xl">{t.cm}</span>
+            <span className="text-title3 text-label2">{t.cm}</span>
           </div>
-          <button
-            onClick={() => nudge(0.5)}
-            aria-label="+0.5"
-            className="h-14 w-14 rounded-full bg-white text-3xl font-bold"
-          >
+          <button type="button" onClick={() => nudge(0.5)} aria-label="+0.5" className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
             +
           </button>
         </div>
-        {photo && (askLength || pts.length === 4) && (
-          <button
-            onClick={() => setStep("measure")}
-            className="mt-3 w-full text-center font-medium text-sea underline"
-          >
-            {pts.length === 4 ? t.adjust : t.measureByTap}
-          </button>
-        )}
-      </div>
+      </Section>
 
-      <button
-        onClick={() => species && runCheck(species)}
-        disabled={!canCheck}
-        className="h-16 w-full rounded-2xl bg-sea text-xl font-bold text-white disabled:opacity-40"
-      >
-        {t.check}
-      </button>
-    </div>
+      <div className="mt-8">
+        <PrimaryButton onClick={() => species && runCheck(species)} disabled={!canCheck}>
+          {t.check}
+        </PrimaryButton>
+      </div>
+    </Screen>
   );
 }
 
@@ -714,7 +640,7 @@ function Marks({ pts }: { pts: Pt[] }) {
       {pts.map((p, i) => (
         <span
           key={i}
-          className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-sea"}`}
+          className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-[#1a7076]"}`}
           style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
         />
       ))}

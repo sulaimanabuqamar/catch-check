@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Screen, Section } from "@/components/ios";
 import { SPECIES, PROHIBITED_OTHER } from "@/data/species";
 import { SOURCES, RULES_LAST_CHECKED } from "@/data/sources";
 import credits from "@/data/photo-credits.json";
@@ -100,135 +100,93 @@ export default function RulesPage() {
   const x = TEXT[lang];
   const missing = SPECIES.filter((s) => !CREDITS[s.id]);
 
+  const card = "rounded-[22px] bg-card px-4 py-3";
   return (
-    <article className="space-y-6 leading-relaxed">
-      <Link href="/settings" className="text-sea underline">
-        {x.back}
-      </Link>
-      <h1 className="text-2xl font-bold">{x.title}</h1>
-      <p className="text-ink-soft">
+    <Screen title={x.title} large={false} back={{ href: "/settings", label: x.back }}>
+      <p className="mt-3 px-4 text-footnote text-label2">
         {x.legal} {x.checked}
       </p>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.privacy}</h2>
-        <ul className="list-disc space-y-1 ps-5">
+      <Section header={x.privacy} plain>
+        <div className={`${card} space-y-3 text-subhead`}>
           {x.privacyText.map((p) => (
-            <li key={p}>{p}</li>
+            <p key={p}>{p}</p>
           ))}
-        </ul>
-      </section>
+        </div>
+      </Section>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.rules}</h2>
-        <p className="mb-3 text-sm text-ink-soft">{x.dash}</p>
-        <div className="overflow-x-auto">
-          <table className="w-full text-start text-sm">
-            <thead className="bg-foam">
-              <tr>
-                <th className="p-2 text-start">{x.fish}</th>
-                <th className="p-2 text-start">{x.min}</th>
-                <th className="p-2 text-start">{x.day}</th>
+      <Section header={x.rules} footer={x.latin} plain>
+        <p className="px-4 pb-2 text-footnote text-label2">{x.dash}</p>
+        <div className="overflow-x-auto rounded-[22px] bg-card">
+          <table className="w-full text-start text-footnote">
+            <thead>
+              <tr className="border-b-[0.5px] border-sep text-label2">
+                <th className="px-4 py-2.5 text-start font-semibold">{x.fish}</th>
+                <th className="px-2 py-2.5 text-start font-semibold">{x.min}</th>
+                <th className="py-2.5 pe-4 ps-2 text-start font-semibold">{x.day}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y-[0.5px] divide-sep">
               {SPECIES.map((s) => {
                 const st = fishStatus(s);
                 return (
                   <tr key={s.id} className="align-top">
-                    <td className="p-2">
-                      <b>{name(s)}</b>
-                      {lang === "en" && s.en && (
-                        <span className="block text-ink-soft">{s.en}</span>
-                      )}
+                    <td className="px-4 py-2.5">
+                      <span className="block text-subhead font-semibold">{name(s)}</span>
+                      {lang === "en" && s.en && <span className="block text-label2">{s.en}</span>}
                       {s.latin && (
-                        <i className="block text-ink-soft" dir="ltr">
+                        <i className="block text-label2" dir="ltr">
                           {s.latin}
                         </i>
                       )}
-                      {(s.nameMatch === "order" || s.nameMatch === "none") && (
-                        <span className="block text-limit">{x.unverified}</span>
-                      )}
+                      {(s.nameMatch === "order" || s.nameMatch === "none") && <span className="block text-limit">{x.unverified}</span>}
                     </td>
-                    <td className="p-2">
-                      {st === "protected" ? (
-                        <b className="text-protected">—</b>
-                      ) : (
-                        (s.minCm ?? "—")
-                      )}
-                    </td>
-                    <td className="p-2">
-                      {s.perPerson ? `${s.perPerson} / ${s.perBoat}` : "—"}
-                    </td>
+                    <td className="px-2 py-2.5 text-subhead">{st === "protected" ? <b className="text-protected">—</b> : (s.minCm ?? "—")}</td>
+                    <td className="py-2.5 pe-4 ps-2 text-subhead">{s.perPerson ? `${s.perPerson} / ${s.perBoat}` : "—"}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm text-ink-soft">{x.latin}</p>
-      </section>
+      </Section>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.never}</h2>
-        <p dir="ltr" className={lang === "ar" ? "text-end" : ""}>
+      <Section header={x.never} plain>
+        <p dir="ltr" className={`${card} text-subhead ${lang === "ar" ? "text-end" : ""}`}>
           Painted sweetlips (Farsh), {PROHIBITED_OTHER.join(", ")}.
         </p>
-      </section>
+      </Section>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.seasons}</h2>
-        <p>{x.seasonsText}</p>
-      </section>
+      <Section header={x.seasons} plain>
+        <p className={`${card} text-subhead`}>{x.seasonsText}</p>
+      </Section>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.zones}</h2>
-        <p>{x.zonesText}</p>
-      </section>
+      <Section header={x.zones} plain>
+        <p className={`${card} text-subhead`}>{x.zonesText}</p>
+      </Section>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.sources}</h2>
-        <ul className="space-y-3 text-sm" dir="ltr">
-          {Object.values(SOURCES).map((s) => (
-            <li key={s.id}>
-              <a
-                className="text-sea underline"
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {s.title}
-              </a>
-              <span className="block text-ink-soft">
-                {s.publisher}, {s.published}. Checked {s.opened}.
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <Section header={x.sources}>
+        {Object.values(SOURCES).map((s) => (
+          <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="ios-row relative block px-4 py-[11px] active:bg-fill2">
+            <span className="block text-subhead text-accent">{s.title}</span>
+            <span className="block text-footnote text-label2">
+              {s.publisher}, {s.published}. Checked {s.opened}.
+            </span>
+          </a>
+        ))}
+      </Section>
 
-      <section>
-        <h2 className="mb-2 text-lg font-bold">{x.photos}</h2>
-        <ul className="space-y-2 text-sm" dir="ltr">
+      <Section header={x.photos} footer={missing.length > 0 ? `${x.noPhoto} ${missing.map((s) => name(s)).join(", ")}` : undefined} plain>
+        <ul className={`${card} space-y-2 text-footnote`} dir="ltr">
           {Object.entries(CREDITS).map(([id, c]) => (
             <li key={id}>
               <b>{id}</b>:{" "}
-              <a
-                className="text-sea underline"
-                href={c.page}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a className="text-accent" href={c.page} target="_blank" rel="noopener noreferrer">
                 {c.file}
               </a>{" "}
               by {c.author},{" "}
               {c.licenseUrl ? (
-                <a
-                  className="underline"
-                  href={c.licenseUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+                <a className="text-accent" href={c.licenseUrl} target="_blank" rel="noopener noreferrer">
                   {c.license}
                 </a>
               ) : (
@@ -238,12 +196,7 @@ export default function RulesPage() {
             </li>
           ))}
         </ul>
-        {missing.length > 0 && (
-          <p className="mt-2 text-sm text-ink-soft">
-            {x.noPhoto} {missing.map((s) => name(s)).join(", ")}
-          </p>
-        )}
-      </section>
-    </article>
+      </Section>
+    </Screen>
   );
 }

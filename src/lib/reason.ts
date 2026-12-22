@@ -11,11 +11,11 @@ export const VERDICT_TEXT: Record<VerdictType, string> = {
 };
 
 export const VERDICT_BG: Record<VerdictType, string> = {
-  KEEP: "bg-keep",
-  RELEASE: "bg-release",
-  CLOSED: "bg-limit",
-  PROTECTED: "bg-protected",
-  LIMIT: "bg-limit",
+  KEEP: "bg-keep-fill",
+  RELEASE: "bg-release-fill",
+  CLOSED: "bg-limit-fill",
+  PROTECTED: "bg-protected-fill",
+  LIMIT: "bg-limit-fill",
 };
 
 export function fishStatus(s: Species) {

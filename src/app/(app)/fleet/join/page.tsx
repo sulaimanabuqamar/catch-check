@@ -2,10 +2,10 @@
 
 // A fisherman joins their boat with the owner's invite code, and agrees to share their checks.
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
 import { useFleetMe } from "@/components/useFleetMe";
+import { CheckCircle, PrimaryButton, Row, Screen, Section } from "@/components/ios";
 
 export default function JoinPage() {
   const { t } = useLang();
@@ -37,46 +37,45 @@ export default function JoinPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <Link href="/settings" className="text-sea underline">
-        {t.settings}
-      </Link>
-      <h1 className="text-2xl font-bold">{t.joinTitle}</h1>
+    <Screen title={t.joinTitle} large={false} back={{ href: "/settings", label: t.settings }}>
       {me && !left && !msg && (
-        <div className="space-y-3">
-          <p className="text-lg font-bold">{t.joinDone(me.name, me.company)}</p>
-          <button onClick={leave} className="h-12 w-full rounded-2xl border-2 border-release/40 font-medium text-release">
+        <Section>
+          <Row>{t.joinDone(me.name, me.company)}</Row>
+          <Row tone="destructive" onClick={leave}>
             {t.joinLeave}
-          </button>
-        </div>
+          </Row>
+        </Section>
       )}
       {msg ? (
-        <p className="text-lg font-bold text-keep">{msg}</p>
+        <p className="mt-6 px-4 text-body font-semibold text-keep">{msg}</p>
       ) : (
         <>
-          <p className="text-lg text-ink-soft">{t.joinHint}</p>
-          <input
-            value={code}
-            onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}
-            aria-label={t.fleetCode}
-            dir="ltr"
-            autoCapitalize="characters"
-            className="h-16 w-full rounded-2xl border-2 border-line bg-white px-4 text-center font-mono text-2xl tracking-[0.4em]"
-          />
-          <label className="flex gap-3">
-            <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-1 h-6 w-6 shrink-0" />
-            <span>{t.joinConsent}</span>
-          </label>
-          {bad && <p className="font-bold text-release">{t.joinBad}</p>}
-          <button
-            disabled={code.length !== 6 || !agree}
-            onClick={join}
-            className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white disabled:opacity-50"
-          >
-            {t.joinButton}
-          </button>
+          <Section header={t.fleetCode} footer={t.joinHint}>
+            <div className="ios-row relative flex min-h-11 items-center px-4">
+              <input
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}
+                aria-label={t.fleetCode}
+                dir="ltr"
+                autoCapitalize="characters"
+                autoComplete="off"
+                className="h-14 w-full bg-transparent text-center font-mono text-title2 font-semibold tracking-[0.4em] outline-none"
+              />
+            </div>
+          </Section>
+          <Section footer={bad ? <span className="text-release">{t.joinBad}</span> : undefined}>
+            <label className="ios-row relative flex items-start gap-1 py-1 pe-4 ps-1">
+              <CheckCircle checked={agree} onChange={setAgree} />
+              <span className="py-[11px] text-subhead">{t.joinConsent}</span>
+            </label>
+          </Section>
+          <div className="mt-8">
+            <PrimaryButton disabled={code.length !== 6 || !agree} onClick={join}>
+              {t.joinButton}
+            </PrimaryButton>
+          </div>
         </>
       )}
-    </div>
+    </Screen>
   );
 }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { flush, track } from "@/lib/track";
 import { useLang } from "./useLang";
+import { PrimaryButton, Row, Screen, Section, Segmented, TextButton } from "./ios";
 
 export const WHO = [
   "fish_uae",
@@ -42,8 +43,6 @@ export default function FeedbackForm({
     knows_angler: t.whoKnowsAngler,
     other: t.whoOther,
   };
-  const choice = (on: boolean) =>
-    `rounded-2xl px-4 text-start text-lg font-medium ${on ? "bg-ink text-white" : "border-2 border-line bg-white"}`;
 
   function send() {
     track("feedback", {
@@ -60,107 +59,77 @@ export default function FeedbackForm({
   }
 
   if (sent)
-    return <p className="py-10 text-center text-xl font-bold">{t.thanks}</p>;
-
-  const area =
-    "mt-1 min-h-24 w-full rounded-2xl border-2 border-line bg-white p-3 text-lg outline-none focus:border-sea";
+    return (
+      <Screen title={report ? t.reportProblem : t.howWasIt} large={false}>
+        <p className="py-16 text-center text-title2 font-bold">{t.thanks}</p>
+      </Screen>
+    );
+  const area = "block min-h-24 w-full resize-none bg-transparent px-4 py-[11px] text-body outline-none placeholder:text-label3";
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">
-        {report ? t.reportProblem : t.howWasIt}
-      </h1>
+    <Screen
+      title={report ? t.reportProblem : t.howWasIt}
+      large={!report}
+      back={report ? { href: "/settings", label: t.settings } : undefined}
+      trailing={
+        skippable ? (
+          <TextButton
+            onClick={() => {
+              track("feedback_skipped", { source });
+              onDone();
+            }}
+          >
+            {t.skip}
+          </TextButton>
+        ) : undefined
+      }
+    >
       {!report && (
         <>
-          <div>
-            <p className="font-medium">{t.whoAreYou}</p>
-            <div className="mt-2 grid gap-2">
-              {WHO.map((w) => (
-                <button
-                  key={w}
-                  onClick={() => setWho(w)}
-                  aria-pressed={who === w}
-                  className={`min-h-12 py-2 ${choice(who === w)}`}
-                >
-                  {whoLabel[w]}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div>
-            <p className="font-medium">{t.fromDhafra}</p>
-            <div className="mt-2 grid grid-cols-2 gap-2">
-              {[true, false].map((y) => (
-                <button
-                  key={String(y)}
-                  onClick={() => setDhafra(y)}
-                  aria-pressed={dhafra === y}
-                  className={`h-12 text-center ${choice(dhafra === y)}`}
-                >
-                  {y ? t.yes : t.no}
-                </button>
-              ))}
-            </div>
-          </div>
+          <Section header={t.whoAreYou}>
+            {WHO.map((w) => (
+              <Row key={w} onClick={() => setWho(w)} checked={who === w}>
+                {whoLabel[w]}
+              </Row>
+            ))}
+          </Section>
+          <Section header={t.fromDhafra} plain>
+            <Segmented
+              label={t.fromDhafra}
+              value={dhafra}
+              onChange={setDhafra}
+              options={[
+                { value: true, label: t.yes },
+                { value: false, label: t.no },
+              ]}
+            />
+          </Section>
         </>
       )}
-      <div>
-        <p className="font-medium">{t.rateIt}</p>
-        <div className="mt-2 grid grid-cols-5 gap-2" dir="ltr">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              onClick={() => setRating(n)}
-              aria-pressed={rating === n}
-              className={`h-14 rounded-2xl text-xl font-bold ${rating === n ? "bg-ink text-white" : "border-2 border-line bg-white"}`}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        <div
-          className="mt-1 flex justify-between text-sm text-ink-soft"
-          dir="ltr"
-        >
-          <span>{t.rateLow}</span>
-          <span>{t.rateHigh}</span>
-        </div>
-      </div>
-      <label className="block">
-        <span className="font-medium">{t.whatWrong}</span>
-        <textarea
-          value={wrong}
-          onChange={(e) => setWrong(e.target.value)}
-          maxLength={1000}
-          className={area}
-        />
-      </label>
-      <label className="block">
-        <span className="font-medium">{t.whatAdd}</span>
-        <textarea
-          value={add}
-          onChange={(e) => setAdd(e.target.value)}
-          maxLength={1000}
-          className={area}
-        />
-      </label>
-      <button
-        onClick={send}
-        disabled={!can}
-        className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white disabled:opacity-40"
+      <Section
+        header={t.rateIt}
+        plain
+        footer={
+          <span className="flex justify-between" dir="ltr">
+            <span>{t.rateLow}</span>
+            <span>{t.rateHigh}</span>
+          </span>
+        }
       >
-        {t.send}
-      </button>
-      {skippable && (
-        <button
-          onClick={() => {
-            track("feedback_skipped", { source });
-            onDone();
-          }}
-          className="h-12 w-full font-medium text-ink-soft underline"
-        >
-          {t.skip}
-        </button>
-      )}
-    </div>
+        <div dir="ltr">
+          <Segmented label={t.rateIt} value={rating} onChange={setRating} options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))} />
+        </div>
+      </Section>
+      <Section header={t.whatWrong}>
+        <textarea value={wrong} onChange={(e) => setWrong(e.target.value)} maxLength={1000} aria-label={t.whatWrong} className={area} />
+      </Section>
+      <Section header={t.whatAdd}>
+        <textarea value={add} onChange={(e) => setAdd(e.target.value)} maxLength={1000} aria-label={t.whatAdd} className={area} />
+      </Section>
+      <div className="mt-8">
+        <PrimaryButton onClick={send} disabled={!can}>
+          {t.send}
+        </PrimaryButton>
+      </div>
+    </Screen>
   );
 }

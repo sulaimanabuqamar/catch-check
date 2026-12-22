@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   getConsent,
   isDemo,
@@ -23,178 +22,194 @@ import {
 import { useLang } from "@/components/useLang";
 import { FLEET_ON, PLANS_ON } from "@/lib/plans";
 import { getLocShare, setLocShare } from "@/lib/location";
-
-function Toggle({
-  on,
-  onChange,
-  label,
-}: {
-  on: boolean;
-  onChange: (v: boolean) => void;
-  label: string;
-}) {
-  return (
-    <button
-      role="switch"
-      aria-checked={on}
-      aria-label={label}
-      onClick={() => onChange(!on)}
-      className={`relative h-8 w-14 shrink-0 rounded-full transition-colors ${on ? "bg-sea" : "bg-line"}`}
-    >
-      <span
-        className="absolute top-1 h-6 w-6 rounded-full bg-white transition-all"
-        style={{ insetInlineStart: on ? 28 : 4 }}
-      />
-    </button>
-  );
-}
+import { useState } from "react";
+import { Alert, Row, Screen, Section, Segmented, Toggle } from "@/components/ios";
+import { usePlan } from "@/components/usePlan";
 
 export default function SettingsPage() {
   const { t, lang } = useLang();
-  const row = "flex min-h-16 items-center justify-between gap-4 py-3";
+  const { plan } = usePlan();
+  const [ask, setAsk] = useState<"clear" | "delete" | "failed" | null>(null);
+  // re-render after a switch changes a stored value
+  const [, bump] = useState(0);
+  const flip = (fn: () => void) => {
+    fn();
+    bump((n) => n + 1);
+  };
+
+  async function deleteAccount() {
+    setAsk(null);
+    flush();
+    try {
+      const r = await apiCall("/api/account", {
+        method: "DELETE",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ uid: getUid(), did: deviceId() }),
+      });
+      if (!r.ok) throw new Error(`delete account ${r.status}`);
+      clearData();
+      setUid(null);
+    } catch (e) {
+      reportError("api", e, { endpoint: "/api/account" });
+      setAsk("failed");
+    }
+  }
+
   return (
-    <div className="space-y-5">
-      <h1 className="text-2xl font-bold">{t.settings}</h1>
+    <Screen title={t.settings}>
+      <Section header={t.language} plain>
+        <Segmented
+          label={t.language}
+          value={lang}
+          onChange={(l) => {
+            if (l !== lang) track("setting_change", { key: "language", value: l });
+            setLang(l);
+          }}
+          options={[
+            { value: "en" as const, label: "English", lang: "en" },
+            { value: "ar" as const, label: "العربية", lang: "ar" },
+          ]}
+        />
+      </Section>
 
-      <section>
-        <p className="mb-3 font-medium">{t.language}</p>
-        <div className="grid grid-cols-2 gap-2 rounded-2xl bg-line/60 p-1">
-          {(["en", "ar"] as const).map((l) => (
-            <button
-              key={l}
-              lang={l}
-              onClick={() => {
-                if (l !== lang)
-                  track("setting_change", { key: "language", value: l });
-                setLang(l);
-              }}
-              className={`h-12 rounded-xl text-lg font-medium ${lang === l ? "bg-ink text-white" : ""}`}
-            >
-              {l === "en" ? "English" : "العربية"}
-            </button>
-          ))}
-        </div>
-      </section>
+      {PLANS_ON && (
+        <Section>
+          <Row
+            href="/plans"
+            chevron
+            detail={plan ? t.tierName[plan.tier] : undefined}
+            sub={plan ? t.plansLeft(plan.left, plan.allowance) : undefined}
+          >
+            {t.planRow}
+          </Row>
+        </Section>
+      )}
 
-      <section className="divide-y divide-line border-y border-line">
-        <div className={row}>
-          <div>
-            <p className="font-medium">{t.demoMode}</p>
-            <p className="text-sm text-ink-soft">{t.demoHint}</p>
-          </div>
-          <Toggle
-            on={isDemo()}
-            onChange={(v) => {
-              track("setting_change", { key: "demo", value: v });
-              setDemo(v);
-            }}
-            label={t.demoMode}
-          />
-        </div>
-        <div className={row}>
-          <p className="font-medium">{t.saveTrips}</p>
-          <Toggle
-            on={getConsent() === true}
-            onChange={(v) => {
-              track("consent_change", { key: "save_trips_on_phone", value: v });
-              setConsent(v);
-            }}
-            label={t.saveTrips}
-          />
-        </div>
-        <div className={row}>
-          <div>
-            <p className="font-medium">{t.locSetting}</p>
-            <p className="text-sm text-ink-soft">{t.locSettingHint}</p>
-          </div>
-          <Toggle
-            on={getLocShare() === true}
-            onChange={(v) => {
-              track("map_consent", { value: v, where: "settings" });
-              setLocShare(v);
-            }}
-            label={t.locSetting}
-          />
-        </div>
-        <div className={row}>
-          <div>
-            <p className="font-medium">{t.trainShare}</p>
-            <p className="text-sm text-ink-soft">{t.trainHint}</p>
-          </div>
-          <Toggle
-            on={getTrainShare() === true}
-            onChange={(v) => {
-              track("consent_change", { key: "share_photos_for_training", value: v });
-              setTrainShare(v);
-            }}
-            label={t.trainShare}
-          />
-        </div>
-        {PLANS_ON && (
-          <Link href="/plans" className={row}>
-            <span className="font-medium text-sea underline">{t.plansTitle}</span>
-          </Link>
-        )}
-        {FLEET_ON && (
-          <Link href="/fleet/join" className={row}>
-            <span className="font-medium text-sea underline">{t.joinTitle}</span>
-          </Link>
-        )}
-        {FLEET_ON && (
-          <Link href="/fleet" className={row}>
-            <span className="font-medium text-sea underline">{t.fleetTitle}</span>
-          </Link>
-        )}
-        <Link href="/settings/rules" className={row}>
-          <span className="font-medium text-sea underline">
-            {t.rulesPrivacy}
-          </span>
-        </Link>
-        <Link
-          href="/settings/feedback"
-          className={row}
-          onClick={() => track("report_problem_open")}
+      {FLEET_ON && (
+        <Section header={t.sectionFleet}>
+          <Row href="/fleet/join" chevron>
+            {t.joinTitle}
+          </Row>
+          <Row href="/fleet" chevron>
+            {t.fleetTitle}
+          </Row>
+        </Section>
+      )}
+
+      <Section header={t.sectionPrivacy}>
+        <Row
+          sub={t.demoHint}
+          trailing={
+            <Toggle
+              on={isDemo()}
+              onChange={(v) =>
+                flip(() => {
+                  track("setting_change", { key: "demo", value: v });
+                  setDemo(v);
+                })
+              }
+              label={t.demoMode}
+            />
+          }
         >
-          <span className="font-medium text-sea underline">
-            {t.reportProblem}
-          </span>
-        </Link>
-      </section>
-
-      <button
-        onClick={() => {
-          if (window.confirm(t.confirmClear)) {
-            track("clear_data");
-            clearData();
+          {t.demoMode}
+        </Row>
+        <Row
+          trailing={
+            <Toggle
+              on={getConsent() === true}
+              onChange={(v) =>
+                flip(() => {
+                  track("consent_change", { key: "save_trips_on_phone", value: v });
+                  setConsent(v);
+                })
+              }
+              label={t.saveTrips}
+            />
           }
-        }}
-        className="h-14 w-full rounded-2xl border-2 border-release/40 font-medium text-release"
-      >
-        {t.clearData}
-      </button>
-
-      <button
-        onClick={async () => {
-          if (!window.confirm(t.confirmDeleteAccount)) return;
-          flush();
-          try {
-            const r = await apiCall("/api/account", {
-              method: "DELETE",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({ uid: getUid(), did: deviceId() }),
-            });
-            if (!r.ok) throw new Error(`delete account ${r.status}`);
-            clearData();
-            setUid(null);
-          } catch (e) {
-            reportError("api", e, { endpoint: "/api/account" });
-            window.alert(t.deleteFailed);
+        >
+          {t.saveTrips}
+        </Row>
+        <Row
+          sub={t.locSettingHint}
+          trailing={
+            <Toggle
+              on={getLocShare() === true}
+              onChange={(v) =>
+                flip(() => {
+                  track("map_consent", { value: v, where: "settings" });
+                  setLocShare(v);
+                })
+              }
+              label={t.locSetting}
+            />
           }
-        }}
-        className="h-12 w-full text-center font-medium text-release underline"
-      >
-        {t.deleteAccount}
-      </button>
-    </div>
+        >
+          {t.locSetting}
+        </Row>
+        <Row
+          sub={t.trainHint}
+          trailing={
+            <Toggle
+              on={getTrainShare() === true}
+              onChange={(v) =>
+                flip(() => {
+                  track("consent_change", { key: "share_photos_for_training", value: v });
+                  setTrainShare(v);
+                })
+              }
+              label={t.trainShare}
+            />
+          }
+        >
+          {t.trainShare}
+        </Row>
+      </Section>
+
+      <Section header={t.sectionAbout}>
+        <Row href="/settings/rules" chevron>
+          {t.rulesPrivacy}
+        </Row>
+        <Row href="/settings/feedback" chevron onClick={() => track("report_problem_open")}>
+          {t.reportProblem}
+        </Row>
+      </Section>
+
+      <Section>
+        <Row tone="destructive" onClick={() => setAsk("clear")}>
+          {t.clearData}
+        </Row>
+        <Row tone="destructive" onClick={() => setAsk("delete")}>
+          {t.deleteAccount}
+        </Row>
+      </Section>
+
+      <Alert
+        open={ask === "clear"}
+        title={t.confirmClear}
+        actions={[
+          { label: t.cancel, onPress: () => setAsk(null), style: "cancel" },
+          {
+            label: t.clearData,
+            style: "destructive",
+            onPress: () => {
+              setAsk(null);
+              track("clear_data");
+              clearData();
+            },
+          },
+        ]}
+      />
+      <Alert
+        open={ask === "delete"}
+        title={t.deleteAccount}
+        message={t.confirmDeleteAccount}
+        actions={[
+          { label: t.cancel, onPress: () => setAsk(null), style: "cancel" },
+          { label: t.deleteAccount, style: "destructive", onPress: deleteAccount },
+        ]}
+      />
+      <Alert open={ask === "failed"} title={t.deleteFailed} actions={[{ label: t.ok, onPress: () => setAsk(null), style: "cancel" }]} />
+    </Screen>
   );
 }

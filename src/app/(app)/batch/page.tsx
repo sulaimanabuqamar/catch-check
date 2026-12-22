@@ -19,20 +19,25 @@ import { shareFish, useFleetMe } from "@/components/useFleetMe";
 import LocationAsk from "@/components/LocationAsk";
 import { shareToMap } from "@/lib/location";
 import { tier } from "@/lib/plans";
+import { borderedClass, primaryClass, Screen, Section, Segmented, textButtonClass, TextButton } from "@/components/ios";
+import PlanSheet from "@/components/PlanSheet";
+import { useRouter } from "next/navigation";
 
 type Flag = "check" | "hand" | "ok";
 type Row = { n: number; f: BatchFish; s: Species | null; flag: Flag; why: string };
 
 const COLOR: Record<Flag, string> = {
-  check: "border-release",
-  hand: "border-limit",
+  check: "border-release-fill",
+  hand: "border-limit-fill",
   ok: "border-white/80",
 };
-const TAG_BG: Record<Flag, string> = { check: "bg-release", hand: "bg-limit", ok: "bg-ink/70" };
+const TAG_BG: Record<Flag, string> = { check: "bg-release-fill", hand: "bg-limit-fill", ok: "bg-black/65" };
 
 export default function BatchPage() {
   const { t, name } = useLang();
   const { plan } = usePlan();
+  const router = useRouter();
+  const [sheetClosed, setSheetClosed] = useState(false);
   const fleetBoat = useFleetMe(); // on a fleet boat: every fish is shared with the owner
   const [batchId, setBatchId] = useState<string | null>(null);
   const [actions, setActions] = useState<Record<number, "kept" | "released">>({});
@@ -165,69 +170,84 @@ export default function BatchPage() {
     setBatchId(id);
   }, [step, failed, fleetBoat, rows, batchId]);
 
+  const home = (
+    <Link href="/" className={textButtonClass}>
+      {t.cancel}
+    </Link>
+  );
+  const locked = plan !== null && !tier(plan.tier).batch;
+
   // ---------- no photo yet
   if (step === "start" || !photo) {
     return (
-      <div className="space-y-6">
-        <h1 className="text-2xl font-bold">{t.batchTitle}</h1>
-        <p className="text-lg text-ink-soft">{t.batchHow}</p>
+      <Screen title={t.batchTitle} large={false} leading={home}>
+        <p className="mt-3 px-1 text-body text-label2">{t.batchHow}</p>
+        <div className="mt-8">
+          {locked ? (
+            <PlanSheet
+              open={!sheetClosed}
+              kind="tier"
+              plan={plan}
+              onClose={() => {
+                setSheetClosed(true);
+                router.push("/");
+              }}
+            />
+          ) : (
+            <>
+              <CameraInput to="/batch" ariaLabel={t.batchTake} className={primaryClass}>
+                <CameraIcon size={22} />
+                {t.batchTake}
+              </CameraInput>
+              <CameraInput to="/batch" library ariaLabel={t.batchChoose} className={`${textButtonClass} mt-1 w-full`}>
+                {t.batchChoose}
+              </CameraInput>
+            </>
+          )}
+        </div>
         {plan && (
-          <p className="font-medium">
-            {t.plansLeft(plan.left, plan.allowance)} <span className="font-normal text-ink-soft">({t.plansUses2})</span>
+          <p className="mt-4 px-4 text-center text-footnote text-label2">
+            {t.plansLeft(plan.left, plan.allowance)}
+            <br />
+            {t.uses2Note}
           </p>
         )}
-        {plan && !tier(plan.tier).batch ? (
-          <div className="space-y-3">
-            <p className="text-lg font-bold text-limit">{t.aiFail.tier}</p>
-            <Link href="/plans" className="flex h-16 items-center justify-center rounded-2xl bg-sea text-lg font-medium text-white">
-              {t.plansSeePlans}
-            </Link>
-          </div>
-        ) : (
-        <CameraInput
-          to="/batch"
-          ariaLabel={t.batchTake}
-          className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-sea text-lg font-medium text-white"
-        >
-          <CameraIcon />
-          {t.batchTake}
-        </CameraInput>
-        )}
-        {(!plan || tier(plan.tier).batch) && (
-          <CameraInput
-            to="/batch"
-            library
-            ariaLabel={t.batchChoose}
-            className="flex h-14 items-center justify-center rounded-2xl border-2 border-sea bg-white text-lg font-medium text-sea"
-          >
-            {t.batchChoose}
-          </CameraInput>
-        )}
-      </div>
+      </Screen>
     );
   }
 
   // ---------- measuring
   if (step === "measuring") {
     return (
-      <div className="space-y-5">
-        <div className="relative overflow-hidden rounded-3xl bg-ink">
+      <Screen title={t.batchTitle} large={false} leading={home}>
+        <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt="" className="w-full opacity-80" />
-          <div className="absolute inset-x-0 bottom-0 h-2 overflow-hidden bg-ink/40">
-            <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-sand" />
+          <img src={photo} alt="" className="w-full opacity-85" />
+          <div className="absolute inset-x-0 bottom-0 h-1.5 overflow-hidden bg-black/30">
+            <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-white/90" />
           </div>
         </div>
-        <p className="text-center text-xl font-bold" aria-live="polite">{t.batchMeasuring}</p>
-        {slow && <p className="text-center text-lg text-limit" aria-live="polite">{t.measuringSlow}</p>}
-      </div>
+        <p className="mt-6 text-center text-title3 font-semibold" aria-live="polite">
+          {t.batchMeasuring}
+        </p>
+        {slow && (
+          <p className="mt-2 text-center text-body text-limit" aria-live="polite">
+            {t.measuringSlow}
+          </p>
+        )}
+      </Screen>
     );
   }
 
   // ---------- result
+  const planFail = failed === "allowance" || failed === "tier";
   return (
-    <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-3xl bg-ink">
+    <Screen
+      title={t.batchTitle}
+      large={false}
+      leading={home}
+    >
+      <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo} alt="" className="block w-full" />
         {rows.map((r) => (
@@ -242,7 +262,7 @@ export default function BatchPage() {
             }}
           >
             <span
-              className={`absolute left-0 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-bold text-white ${TAG_BG[r.flag]} ${
+              className={`absolute left-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-caption font-semibold text-white ${TAG_BG[r.flag]} ${
                 r.f.box.y0 < 0.07 ? "top-0" : "-top-1 -translate-y-full"
               }`}
             >
@@ -254,63 +274,60 @@ export default function BatchPage() {
       </div>
 
       {failed ? (
-        <div role="alert" className="space-y-3">
-          <p className="text-lg font-bold text-limit">{t.aiFail[failed]}</p>
-          {(failed === "allowance" || failed === "tier") && (
-            <Link href="/plans" className="flex h-14 w-full items-center justify-center rounded-2xl bg-sea text-lg font-bold text-white">
-              {t.plansSeePlans}
-            </Link>
+        <div role="alert" className="mt-4 px-4">
+          <p className="text-footnote text-limit">{planFail ? t.limitBody : t.aiFail[failed]}</p>
+          {!planFail && (
+            <TextButton
+              className="-ms-2"
+              onClick={() => {
+                setFailed(null);
+                setSlow(false);
+                setStep("measuring");
+              }}
+            >
+              {t.tryAgain}
+            </TextButton>
           )}
-          <button
-            hidden={failed === "allowance" || failed === "tier"}
-            onClick={() => {
-              setFailed(null);
-              setSlow(false);
-              setStep("measuring");
-            }} className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white">
-            {t.tryAgain}
-          </button>
+          {planFail && <PlanSheet open={!sheetClosed} kind={failed} plan={plan} onClose={() => setSheetClosed(true)} />}
         </div>
       ) : (
         <>
-          <p className="text-lg font-bold">{t.batchFound(rows.length)}</p>
+          <p className="mt-5 px-1 text-title2 font-bold">{t.batchFound(rows.length)}</p>
           {rows.length > 0 && <LocationAsk onYes={() => shareToMap("batch", mapFish())} />}
-          {!rulerOk && rows.length > 0 && <p className="font-bold text-limit">{t.batchNoRuler}</p>}
-
-          {over.length > 0 && (
-            <div className="space-y-1">
+          {((!rulerOk && rows.length > 0) || over.length > 0) && (
+            <div className="mt-1 space-y-1 px-1">
+              {!rulerOk && rows.length > 0 && <p className="text-subhead font-semibold text-limit">{t.batchNoRuler}</p>}
               {over.map(({ s, n }) => (
-                <p key={s.id} className="font-bold text-release">
+                <p key={s.id} className="text-subhead font-semibold text-release">
                   {t.batchOver(name(s), n, (boat ? s.perBoat : s.perPerson) ?? 0, boat)}
                 </p>
               ))}
             </div>
           )}
 
-          <div className="flex gap-2 text-sm" role="group" aria-label={t.batchLimitFor}>
-            <span className="self-center text-ink-soft">{t.batchLimitFor}</span>
-            {[false, true].map((b) => (
-              <button
-                key={String(b)}
-                onClick={() => setBoat(b)}
-                className={`rounded-lg border-2 px-3 py-1 font-bold ${boat === b ? "border-sea bg-sea text-white" : "border-line text-ink"}`}
-              >
-                {b ? t.batchBoat : t.batchAngler}
-              </button>
-            ))}
-          </div>
+          <Section header={t.batchLimitFor} plain>
+            <Segmented
+              label={t.batchLimitFor}
+              value={boat}
+              onChange={setBoat}
+              options={[
+                { value: false, label: t.batchAngler },
+                { value: true, label: t.batchBoat },
+              ]}
+            />
+          </Section>
 
-          <ul className="divide-y divide-line">
+          <Section>
             {rows.map((r) => (
-              <li key={r.n} className="flex items-start gap-3 py-3">
-                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${TAG_BG[r.flag]}`}>
+              <div key={r.n} className="ios-row relative flex items-start gap-3 px-4 py-[11px]" style={{ "--sep": "56px" } as React.CSSProperties}>
+                <span className={`mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-footnote font-semibold text-white ${TAG_BG[r.flag]}`}>
                   {r.n}
                 </span>
-                <div className="flex-1">
-                  <p className="font-bold">
-                    {r.s ? name(r.s) : t.batchUnknownName}
+                <div className="min-w-0 flex-1">
+                  <p className="text-body">
+                    <span className="font-semibold">{r.s ? name(r.s) : t.batchUnknownName}</span>
                     {!r.s && r.f.candidates.length > 0 && (
-                      <span className="font-normal text-ink-soft">
+                      <span className="text-label2">
                         {" "}
                         {t.batchMaybe(
                           r.f.candidates
@@ -321,9 +338,13 @@ export default function BatchPage() {
                         )}
                       </span>
                     )}
-                    {r.f.lengthCm !== null && <span className="font-normal text-ink-soft">, {r.f.lengthCm} {t.cm}</span>}
+                    {r.f.lengthCm !== null && (
+                      <span className="text-label2">
+                        , {r.f.lengthCm} {t.cm}
+                      </span>
+                    )}
                   </p>
-                  <p className={r.flag === "check" ? "font-bold text-release" : r.flag === "hand" ? "font-bold text-limit" : "text-ink-soft"}>
+                  <p className={`mt-0.5 text-footnote ${r.flag === "check" ? "font-semibold text-release" : r.flag === "hand" ? "font-semibold text-limit" : "text-label2"}`}>
                     {r.flag === "check" ? `${t.batchCheckThis}: ` : r.flag === "hand" ? `${t.batchByHand}: ` : ""}
                     {r.why}
                   </p>
@@ -332,12 +353,14 @@ export default function BatchPage() {
                       {(["released", "kept"] as const).map((a) => (
                         <button
                           key={a}
+                          type="button"
                           onClick={() => {
                             setActions((x) => ({ ...x, [r.n]: a }));
                             shareFish([{ id: `${batchId}-${r.n}`, kind: "action", action: a }]);
                             track("fleet_action", { batch: true, flag: r.flag, action: a });
                           }}
-                          className={`rounded-lg border-2 px-3 py-1 text-sm font-bold ${actions[r.n] === a ? "border-sea bg-sea text-white" : "border-line"}`}
+                          aria-pressed={actions[r.n] === a}
+                          className={`${borderedClass} text-subhead ${actions[r.n] === a ? "!bg-accent !text-on-accent" : ""}`}
                         >
                           {a === "released" ? t.didRelease : t.didKeep}
                         </button>
@@ -345,24 +368,21 @@ export default function BatchPage() {
                     </div>
                   )}
                 </div>
-              </li>
+              </div>
             ))}
-          </ul>
+          </Section>
         </>
       )}
 
-      <div className="flex flex-col gap-3">
-        <CameraInput
-          to="/batch"
-          ariaLabel={t.batchAgain}
-          className="flex h-14 items-center justify-center gap-3 rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea"
-        >
+      <div className="mt-8">
+        <CameraInput to="/batch" ariaLabel={t.batchAgain} className={primaryClass}>
+          <CameraIcon size={22} />
           {t.batchAgain}
         </CameraInput>
-        <Link href="/" className="text-center font-medium text-sea underline">
+        <Link href="/" className={`${textButtonClass} mt-1 w-full`}>
           {t.home}
         </Link>
       </div>
-    </div>
+    </Screen>
   );
 }

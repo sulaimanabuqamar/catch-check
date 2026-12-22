@@ -9,6 +9,7 @@ import { findSpecies } from "@/data/species";
 import { apiCall, setScreen, track } from "@/lib/track";
 import { YOUNG_MIN_CHECKS, YOUNG_MIN_SHARE, zoneBounds } from "@/lib/zones";
 import { useLang } from "@/components/useLang";
+import { Row, Screen, Section, Sheet } from "@/components/ios";
 
 type Zone = { iy: number; ix: number; test: boolean; checks: number; fish: number; flagged: number; top: { id: string; n: number }[] };
 const young = (z: Zone) => z.checks >= YOUNG_MIN_CHECKS && z.fish > 0 && z.flagged / z.fish >= YOUNG_MIN_SHARE;
@@ -46,7 +47,7 @@ export default function MapPage() {
       for (const z of zones) {
         const b = zoneBounds(z.iy, z.ix);
         all.push(...b);
-        const color = young(z) ? "#c8402f" : "#1f7a80";
+        const color = young(z) ? "#c8402f" : "#1a7076";
         L.rectangle(b, { color, weight: 2, fillOpacity: 0.35, dashArray: z.test ? "6 6" : undefined })
           .addTo(map!)
           .on("click", () => {
@@ -63,24 +64,22 @@ export default function MapPage() {
   }, [zones]);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t.mapTitle}</h1>
-      <p className="text-ink-soft">{t.mapHint}</p>
-      <div ref={box} className="h-[52vh] w-full overflow-hidden rounded-3xl bg-line" />
-      {zones && zones.length === 0 && <p className="text-ink-soft">{t.mapEmpty}</p>}
-      {open && (
-        <div className="space-y-1 rounded-2xl bg-white p-4">
-          {young(open) && <p className="font-bold text-release">{t.mapYoung}</p>}
-          <p className="font-bold">
-            {t.mapChecks(open.checks)}, {t.mapFish(open.fish)}
-          </p>
-          <p>
-            {t.mapMain}: {open.top.map((x) => `${findSpecies(x.id) ? name(findSpecies(x.id)!) : x.id} ${x.n}`).join(", ")}
-          </p>
-          <p className="text-ink-soft">{t.mapFlagged(open.flagged, open.fish)}</p>
-          {open.test && <p className="text-sm font-medium text-limit">{t.mapTest}</p>}
-        </div>
-      )}
-    </div>
+    <Screen title={t.mapTitle} large={false} back={{ href: "/", label: t.home }}>
+      <p className="mt-2 px-1 text-subhead text-label2">{t.mapHint}</p>
+      <div ref={box} className="relative z-0 mt-3 h-[60dvh] w-full overflow-hidden rounded-[22px] bg-fill" />
+      {zones && zones.length === 0 && <p className="mt-3 px-4 text-footnote text-label2">{t.mapEmpty}</p>}
+      <Sheet open={open !== null} onClose={() => setOpen(null)} title={t.mapTitle} done={t.done} grouped>
+        {open && (
+          <>
+            {young(open) && <p className="px-4 pb-1 pt-2 text-body font-semibold text-release">{t.mapYoung}</p>}
+            <Section footer={open.test ? <span className="text-limit">{t.mapTest}</span> : undefined}>
+              <Row detail={t.mapFish(open.fish)}>{t.mapChecks(open.checks)}</Row>
+              <Row sub={open.top.map((x) => `${findSpecies(x.id) ? name(findSpecies(x.id)!) : x.id} ${x.n}`).join(", ")}>{t.mapMain}</Row>
+              <Row>{t.mapFlagged(open.flagged, open.fish)}</Row>
+            </Section>
+          </>
+        )}
+      </Sheet>
+    </Screen>
   );
 }

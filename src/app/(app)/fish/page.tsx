@@ -6,6 +6,7 @@ import { SPECIES, Species } from "@/data/species";
 import { useLang } from "@/components/useLang";
 import FishPhoto from "@/components/FishPhoto";
 import { fishStatus } from "@/lib/reason";
+import { Row, Screen, SearchField, Section, Sheet } from "@/components/ios";
 
 export default function FishPage() {
   const { t, name, sub } = useLang();
@@ -32,108 +33,68 @@ export default function FishPage() {
   }, [q, list.length]);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t.fish}</h1>
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder={t.searchFish}
-        className="h-12 w-full rounded-2xl border-2 border-line bg-white px-4 text-lg"
-      />
-      <ul className="grid grid-cols-2 gap-3">
+    <Screen title={t.fish}>
+      <div className="mb-1 mt-1">
+        <SearchField value={q} onChange={setQ} placeholder={t.searchFish} />
+      </div>
+      <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5">
         {list.map((s) => {
           const st = fishStatus(s);
           return (
             <li key={s.id}>
               <button
+                type="button"
                 onClick={() => {
                   track("fish_open", { id: s.id });
                   setOpen(s);
                 }}
-                className="block w-full text-start"
+                className="block w-full text-start active:opacity-70"
               >
-                <FishPhoto
-                  id={s.id}
-                  alt={name(s)}
-                  className="aspect-[4/3] w-full rounded-2xl"
-                />
-                <div className="pt-2">
-                  <p className="font-bold leading-tight">{name(s)}</p>
-                  <p className="mt-1 text-sm text-ink-soft">
-                    {st === "protected" ? (
-                      <span className="font-medium text-protected">
-                        {t.protectedLabel}
-                      </span>
-                    ) : s.minCm !== null ? (
-                      `${s.minCm} ${t.cm}`
-                    ) : (
-                      "—"
-                    )}
-                  </p>
-                </div>
+                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full rounded-[16px]" />
+                <p className="mt-2 text-subhead font-semibold leading-tight">{name(s)}</p>
+                <p className="mt-0.5 text-footnote text-label2">
+                  {st === "protected" ? (
+                    <span className="font-semibold text-protected">{t.protectedLabel}</span>
+                  ) : s.minCm !== null ? (
+                    `${s.minCm} ${t.cm}`
+                  ) : (
+                    "—"
+                  )}
+                </p>
               </button>
             </li>
           );
         })}
       </ul>
 
-      {open && <FishSheet s={open} onClose={() => setOpen(null)} />}
-    </div>
+      <Sheet open={open !== null} onClose={() => setOpen(null)} title={open ? name(open) : ""} done={t.done} grouped>
+        {open && <FishDetail s={open} />}
+      </Sheet>
+    </Screen>
   );
 
-  function FishSheet({ s, onClose }: { s: Species; onClose: () => void }) {
+  function FishDetail({ s }: { s: Species }) {
     const st = fishStatus(s);
     return (
-      <div
-        className="fixed inset-0 z-30 flex items-end bg-ink/50"
-        onClick={onClose}
-      >
-        <div
-          className="mx-auto w-full max-w-md overflow-hidden rounded-t-3xl bg-white pb-8"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <FishPhoto
-            id={s.id}
-            alt={name(s)}
-            className="aspect-[16/10] w-full"
-          />
-          <div className="space-y-4 p-5">
-            <div>
-              <h2 className="text-2xl font-bold">{name(s)}</h2>
-              {sub(s) && <p className="text-ink-soft">{sub(s)}</p>}
-            </div>
-            {st === "protected" ? (
-              <p className="rounded-2xl bg-protected p-4 text-lg font-bold text-white">
-                {t.protectedLabel}
-              </p>
-            ) : (
-              <dl className="grid grid-cols-2 gap-3">
-                <div>
-                  <dt className="text-sm text-ink-soft">{t.minSize}</dt>
-                  <dd className="text-2xl font-bold">
-                    {s.minCm !== null ? `${s.minCm} ${t.cm}` : t.noLimit}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-ink-soft">{t.perDay}</dt>
-                  <dd className="text-2xl font-bold">
-                    {s.perPerson ?? t.noLimit}
-                  </dd>
-                </div>
-              </dl>
-            )}
-            {st === "until2026" && (
-              <p className="font-medium text-limit">{t.bannedFrom2027}</p>
-            )}
-            <button
-              onClick={onClose}
-              className="h-12 w-full rounded-2xl border-2 border-line font-medium"
-            >
-              {t.done}
-            </button>
-          </div>
+      <>
+        <FishPhoto id={s.id} alt={name(s)} className="aspect-[16/10] w-full rounded-[22px]" />
+        <div className="px-1 pt-4">
+          <h2 className="text-title2 font-bold">{name(s)}</h2>
+          {sub(s) && <p className="text-subhead text-label2">{sub(s)}</p>}
         </div>
-      </div>
+        {st === "protected" ? (
+          <Section>
+            <Row>
+              <span className="font-semibold text-protected">{t.protectedLabel}</span>
+            </Row>
+          </Section>
+        ) : (
+          <Section footer={st === "until2026" ? <span className="text-limit">{t.bannedFrom2027}</span> : undefined}>
+            <Row detail={s.minCm !== null ? `${s.minCm} ${t.cm}` : t.noLimit}>{t.minSize}</Row>
+            <Row detail={s.perPerson ?? t.noLimit}>{t.perDay}</Row>
+          </Section>
+        )}
+      </>
     );
   }
 }
