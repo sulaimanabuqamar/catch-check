@@ -32,6 +32,17 @@ const MARK = {
   required: ["label", "x", "y", "cm"],
   additionalProperties: false,
 };
+const INCH = {
+  type: "object",
+  properties: {
+    label: { type: "string" },
+    x: { type: "number" },
+    y: { type: "number" },
+    inches: { type: "number" },
+  },
+  required: ["label", "x", "y", "inches"],
+  additionalProperties: false,
+};
 const SCHEMA = {
   type: "object",
   properties: {
@@ -40,12 +51,17 @@ const SCHEMA = {
     speciesConfidence: { type: "string", enum: ["high", "medium", "low"] },
     rulerVisible: { type: "boolean" },
     rulerNumbers: { type: "array", items: { type: "string" } },
+    scales: { type: "string", enum: ["none", "cm", "inch", "cm and inch", "other"] },
+    markUnit: { type: "string", enum: ["cm", "mm", "inch", "unclear", "none"] },
     mark1: { anyOf: [MARK, { type: "null" }] },
     mark2: { anyOf: [MARK, { type: "null" }] },
     markMid: { anyOf: [MARK, { type: "null" }] },
     snout: { anyOf: [PT, { type: "null" }] },
     tail: { anyOf: [PT, { type: "null" }] },
+    inch1: { anyOf: [INCH, { type: "null" }] },
+    inch2: { anyOf: [INCH, { type: "null" }] },
     lengthCm: { anyOf: [{ type: "number" }, { type: "null" }] },
+    ownCm: { anyOf: [{ type: "number" }, { type: "null" }] },
   },
   required: [
     "candidates",
@@ -53,12 +69,17 @@ const SCHEMA = {
     "speciesConfidence",
     "rulerVisible",
     "rulerNumbers",
+    "scales",
+    "markUnit",
     "mark1",
     "mark2",
     "markMid",
     "snout",
     "tail",
+    "inch1",
+    "inch2",
     "lengthCm",
+    "ownCm",
   ],
   additionalProperties: false,
 };
@@ -77,16 +98,23 @@ const prompt = (
 ${LIST}
 
 2. rulerNumbers: every number printed along the ruler or scale, from left to right, exactly as printed (an empty list if there is none). Look closely: a tick line can run through a two-digit number.
+scales: which scales the ruler or tape carries. Many tape measures have inches along one edge and centimetres along the other ("cm and inch"). Tell the edges apart before reading anything:
+- centimetre edge: numbered marks about 1 cm apart with 10 small ticks between them; the tens are often printed in red or bold (a red 30, then 1 2 3 … 9, then a red 40: those small numbers mean 31, 32 … 39);
+- inch edge: numbers 2.54 times further apart than on the centimetre edge, with half, quarter and eighth ticks and no tens marker.
 
 3. Points, in absolute pixel coordinates of this ${w}×${h} image (origin top-left, x to the right, y down):
-- mark1 and mark2: two numbered marks on the ruler or scale that you can read clearly, as far apart as possible: when the fish covers the middle of the ruler, take one near each end. For each: label = the number printed at that mark, as it appears in rulerNumbers, cm = its value in centimetres (convert mm to cm; use the centimetre scale, never inches). Put each point exactly on the mark's line, at the ruler's edge.
+- mark1 and mark2: two numbered marks on the centimetre (or millimetre) edge that you can read clearly, as far apart as possible: when the fish covers the middle of the ruler, take one near each end. For each: label = the number printed at that mark, as it appears in rulerNumbers, cm = its full value in centimetres (convert mm to cm; on a tape with red tens, the 7 after a red 30 is 37). Put each point exactly on the mark's line, at the ruler's edge. Only if the ruler has no centimetre edge, or only its inch edge can be read, read the marks on the inch edge and give cm = inches × 2.54.
+- markUnit: the edge mark1 and mark2 were read on: "cm", "mm", "inch", "unclear" if you cannot tell which edge they are on, or "none" with no marks.
+- inch1 and inch2: when the tape also has an inch edge, two numbered inch marks on it as far apart as possible (label as printed, inches = its value, the point on the mark's line); otherwise null.
 - markMid: a third numbered mark between mark1 and mark2 if one is readable (otherwise null), same fields. Read all three labels from left to right before answering: their values must rise or fall evenly along the ruler.
   A printed scale bar labelled with a length (for example "10 cm") counts as a scale: use its two ends as mark1 and mark2 and set markMid to null.
 - snout: the tip of the fish's snout or mouth.
 - tail: the tip of the tail fin, the point furthest from the snout.
 If there is no ruler or scale with readable marks, set rulerVisible false and mark1, mark2, markMid to null. If the fish's ends are not visible, set snout and tail to null.
 
-4. lengthCm: your own estimate of the fish's total length in cm. With a scale, read it from the scale. With no scale, estimate it from the species' usual body proportions and anything of known size in the photo (a hand, a foot, a shoe, deck boards, a cool box, a rod, a phone); give your best single number. Null only if no fish is visible.`;
+4. lengthCm: your own estimate of the fish's total length in cm. With a scale, read it from the scale. With no scale, estimate it from the species' usual body proportions and anything of known size in the photo (a hand, a foot, a shoe, deck boards, a cool box, a rod, a phone); give your best single number. Null only if no fish is visible.
+
+5. ownCm: a second, independent estimate of the fish's total length in cm made WITHOUT the ruler or tape: from the fish itself (its species, eye, fins and proportions) and anything else of known size in the photo. It is a cross-check on the ruler reading, so do not copy that reading. Null only if no fish is visible.`;
 
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
@@ -156,8 +184,14 @@ function measure(out: any, w: number, h: number) {
   const b = rel(out.mark2);
   const snout = rel(out.snout);
   const tail = rel(out.tail);
+  // Inch marks: the model should give their value in cm (× 2.54); if it copied the inch number instead, convert.
+  if (out.markUnit === "inch")
+    for (const mk of [out.mark1, out.mark2, out.markMid])
+      if (mk && Math.abs(mk.cm - parseFloat(mk.label)) < 0.01) mk.cm = mk.cm * 2.54;
+  // It could not tell the inch edge from the centimetre edge: no length from the ruler, ask the angler.
+  const unitUnclear = Boolean(out.rulerVisible) && out.markUnit === "unclear";
   const rulerCm =
-    out.mark1 && out.mark2 ? Math.abs(out.mark2.cm - out.mark1.cm) : 0;
+    out.mark1 && out.mark2 && !unitUnclear ? Math.abs(out.mark2.cm - out.mark1.cm) : 0;
   // Third mark: its position along mark1→mark2 must match its value. A misread label breaks this.
   const m = rel(out.markMid);
   let ruleOk = true;
@@ -202,9 +236,20 @@ function measure(out: any, w: number, h: number) {
   // measurement maths: fish length in pixels ÷ pixels per cm (using real pixel distances)
   const px = (p: { x: number; y: number }, q: { x: number; y: number }) =>
     Math.hypot((p.x - q.x) * w, (p.y - q.y) * h);
+  // A tape with both edges: an inch on the inch edge must span about 2.54 times the pixels of a cm on the
+  // cm edge. If it does not (for example inch numbers read as centimetres), the reading is not trusted.
+  const i1 = rel(out.inch1),
+    i2 = rel(out.inch2);
+  let scaleRatio: number | null = null;
+  if (a && b && i1 && i2 && out.inch1 && out.inch2 && rulerCm >= 1 && out.inch1.inches !== out.inch2.inches && px(a, b) > 10 && px(i1, i2) > 10) {
+    const perCm = px(a, b) / rulerCm;
+    const perInch = px(i1, i2) / Math.abs(out.inch2.inches - out.inch1.inches);
+    scaleRatio = perInch / perCm;
+    if (scaleRatio < 2.2 || scaleRatio > 2.9) ruleOk = false;
+  }
   let lengthCm: number | null = null;
   let method: "points" | "estimate" | null = null;
-  if (a && b && snout && tail && rulerCm >= 1 && px(a, b) > 10) {
+  if (!unitUnclear && a && b && snout && tail && rulerCm >= 1 && px(a, b) > 10) {
     const v = (px(snout, tail) / px(a, b)) * rulerCm;
     if (v > 3 && v < 400) {
       lengthCm = Math.round(v * 2) / 2;
@@ -213,6 +258,7 @@ function measure(out: any, w: number, h: number) {
   }
   if (
     lengthCm === null &&
+    !unitUnclear &&
     typeof out.lengthCm === "number" &&
     out.lengthCm > 3 &&
     out.lengthCm < 400
@@ -224,10 +270,17 @@ function measure(out: any, w: number, h: number) {
   // Two readings of the same photo: the measured points and the model's own estimate.
   // If they disagree, or the ruler labels don't add up, ask the angler to check the length.
   const own = typeof out.lengthCm === "number" ? out.lengthCm : null;
+  // A third reading made without the ruler: more than 30% away from the ruler length means the ruler
+  // was probably misread (a wrong edge, a wrong scale), so the photo is read again and, if it still
+  // disagrees, the angler is asked to check.
+  const free = typeof out.ownCm === "number" && out.ownCm > 3 ? out.ownCm : null;
+  const freeOff = method === "points" && free !== null && lengthCm !== null && Math.abs(free - lengthCm) / Math.max(free, lengthCm) > 0.3;
   const unsure =
+    unitUnclear ||
     lengthCm === null ||
     lengthCm < 8 ||
     !ruleOk ||
+    freeOff ||
     (method === "points" &&
       own !== null &&
       Math.abs(own - lengthCm) / Math.max(own, lengthCm) > 0.2);
@@ -251,6 +304,11 @@ function measure(out: any, w: number, h: number) {
     lengthCm,
     method,
     modelLengthCm: typeof out.lengthCm === "number" ? out.lengthCm : null,
+    ownCm: free,
+    markUnit: out.markUnit ?? null,
+    scales: out.scales ?? null,
+    scaleRatio: scaleRatio === null ? null : Math.round(scaleRatio * 100) / 100,
+    unitUnclear,
     ruleOk,
     labels: [out.mark1?.label, out.markMid?.label, out.mark2?.label],
     rulerNumbers: out.rulerNumbers,
@@ -338,14 +396,15 @@ export async function POST(req: Request) {
     const left = 27_000 - (Date.now() - t0);
     if (
       (r.lengthCm === null && r.rulerVisible) ||
-      (r.lengthCm !== null && r.unsure)
+      (r.lengthCm !== null && r.unsure) ||
+      r.unitUnclear
     ) {
       if (left > 6_000) {
         try {
           tries = 2;
           const r2 = measure(await ask(usage, key, image, w, h, left, stop.signal), w, h);
           const score = (x: typeof r) =>
-            x.lengthCm === null ? 0 : x.unsure ? 1 : 2;
+            x.unitUnclear ? -1 : x.lengthCm === null ? 0 : x.unsure ? 1 : 2;
           if (score(r2) > score(r)) r = r2;
         } catch {}
       }
