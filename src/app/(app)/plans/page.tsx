@@ -137,7 +137,7 @@ export default function PlansPage() {
                     className="h-12 w-full rounded-2xl bg-sea text-lg font-bold text-white disabled:opacity-50"
                   >
                     {t.plansChoose} {t.tierName[x.id]}
-                    {x.perBoat ? `, ${boats} ${t.plansBoats.toLowerCase()}` : ""}
+                    {x.perBoat ? `, ${t.plansBoatCount(boats)}` : ""}
                   </button>
                 )
               )}
