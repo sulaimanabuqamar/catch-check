@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/detect.py": { "includeFiles": "api/_model/**", "maxDuration": 30, "memory": 2048 }
+  }
+}

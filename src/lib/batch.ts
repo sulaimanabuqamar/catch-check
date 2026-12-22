@@ -1,6 +1,7 @@
 // Batch check: shrinks the photo to the size Claude reads and asks /api/batch for every fish in it.
 // Gives up after BATCH_TIMEOUT_MS so the screen never hangs; the batch screen then says why.
 import { claudeSize } from "./resize";
+import { PipeHttpError, keepLast, pipeB, runPipeline } from "./pipeline";
 import { apiCall, idHeaders, reportError, track } from "./track";
 import type { EstimateFail } from "./estimate";
 
@@ -49,7 +50,7 @@ function pad(b: Box): Box {
   };
 }
 
-export async function batchCheck(photoUrl: string): Promise<BatchResult | { fail: EstimateFail }> {
+export async function batchCheck(photoUrl: string, upload = false): Promise<BatchResult | { fail: EstimateFail }> {
   const t0 = performance.now();
   let stage: "photo" | "request" = "photo";
   const ctrl = new AbortController();
@@ -59,8 +60,27 @@ export async function batchCheck(photoUrl: string): Promise<BatchResult | { fail
     ctrl.abort();
   }, BATCH_TIMEOUT_MS);
   try {
+    // the cheaper pipeline (free fish detector + cut-out fish); falls back to the full photo
+    if (pipeB()) {
+      try {
+        const r = await runPipeline(photoUrl, "batch", ctrl.signal, upload);
+        if (r) {
+          const ms = Math.round(performance.now() - t0);
+          track("batch_result", { ok: true, ms, fish: r.fish.length, ruler: r.rulerVisible, rulerOk: r.rulerOk, pipe: "b", upload });
+          keepLast({ pipe: "b", ...r });
+          return { rulerVisible: r.rulerVisible, rulerOk: r.rulerOk, fish: r.fish };
+        }
+      } catch (e) {
+        if (e instanceof PipeHttpError && e.status === 402) {
+          track("batch_result", { ok: false, fail: e.reason === "tier" ? "tier" : "allowance", pipe: "b" });
+          return { fail: e.reason === "tier" ? "tier" : "allowance" };
+        }
+        if (ctrl.signal.aborted) throw e;
+        reportError("ai", e, { endpoint: "/api/fish", pipe: "b" });
+      }
+    }
     const img = await load(photoUrl);
-    const body = toJpeg(img);
+    const body = { ...toJpeg(img), upload };
     stage = "request";
     const post = (b: unknown) =>
       apiCall("/api/batch", {
@@ -92,6 +112,7 @@ export async function batchCheck(photoUrl: string): Promise<BatchResult | { fail
       track("batch_result", { ok: false, status: res.status, ms, fail: "server" });
       return { fail: "server" };
     }
+    keepLast({ pipe: "a", ...d });
     track("batch_result", { ok: true, ms, fish: d.fish.length, ruler: d.rulerVisible, rulerOk: d.rulerOk, zoomed });
     return { rulerVisible: d.rulerVisible, rulerOk: d.rulerOk, fish: d.fish };
   } catch (e) {

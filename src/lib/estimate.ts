@@ -1,6 +1,7 @@
 // Shrinks the photo on the phone to the size Claude reads, and asks /api/estimate for the
 // fish and its length. The request gives up after TIMEOUT_MS, so a stalled connection never
 // leaves the screen on "Measuring" for ever; the check screen then says why and offers Try again.
+import { PipeHttpError, keepLast, pipeB, runPipeline } from "./pipeline";
 import { claudeSize } from "./resize";
 import { apiCall, idHeaders, reportError, track } from "./track";
 
@@ -40,6 +41,7 @@ async function toJpeg(url: string) {
 /** Returns the guess, or why there is none — the app then says so and asks the angler. */
 export async function estimate(
   photoUrl: string,
+  upload = false,
 ): Promise<Guess | { fail: EstimateFail }> {
   const t0 = performance.now();
   let sentBytes = 0;
@@ -51,7 +53,40 @@ export async function estimate(
     ctrl.abort();
   }, TIMEOUT_MS);
   try {
-    const body = await toJpeg(photoUrl);
+    // the cheaper pipeline (free fish detector + cut-out fish); falls back to the full photo
+    if (pipeB()) {
+      try {
+        const r = await runPipeline(photoUrl, "single", ctrl.signal, upload);
+        if (r && r.fish[0]) {
+          const f = r.fish[0];
+          const ms = Math.round(performance.now() - t0);
+          track("ai_result", {
+            ok: true, ms, sentBytes: r.sentBytes, pipe: "b", upload,
+            speciesId: f.speciesId, confidence: f.confidence, candidates: f.candidates.length,
+            lengthCm: f.lengthCm, unsure: f.unsure, ruler: r.rulerVisible,
+          });
+          keepLast({ pipe: "b", ...r });
+          return {
+            speciesId: f.speciesId,
+            candidates: f.candidates,
+            confident: f.confidence !== "low",
+            lengthCm: f.lengthCm,
+            unsure: f.unsure,
+            ruler: r.rulerVisible,
+            points: r.scale && f.snout && f.tail && f.method === "points" ? { a: r.scale.a, b: r.scale.b, snout: f.snout, tail: f.tail, rulerCm: r.scale.cm } : null,
+            trainId: r.trainId,
+          };
+        }
+      } catch (e) {
+        if (e instanceof PipeHttpError && e.status === 402) {
+          track("ai_result", { ok: false, fail: "allowance", reason: e.reason, pipe: "b" });
+          return { fail: e.reason === "tier" ? "tier" : "allowance" };
+        }
+        if (ctrl.signal.aborted) throw e;
+        reportError("ai", e, { endpoint: "/api/fish", pipe: "b" });
+      }
+    }
+    const body = { ...(await toJpeg(photoUrl)), upload };
     sentBytes = Math.round(body.image.length * 0.75);
     stage = "request";
     const res = await apiCall("/api/estimate", {
@@ -87,6 +122,7 @@ export async function estimate(
       track("ai_result", { ok: false, ms, sentBytes, fail: "server" });
       return { fail: "server" };
     }
+    keepLast({ pipe: "a", ...d });
     track("ai_result", {
       ok: true,
       ms,
