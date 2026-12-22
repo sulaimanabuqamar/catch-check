@@ -67,33 +67,41 @@ export default function BatchPage() {
   }, [photo, step]);
 
   const date = todayUAE();
+  // One species' flag for a length. Protected beats everything; then under 90% of the minimum, then
+  // within 10% of it (or no sure length), then fine.
+  const judge = (s: Species | null, f: BatchFish): { flag: Flag; why: string } => {
+    if (!s) return { flag: "hand", why: t.batchUnknown };
+    if (s.protected?.some((p) => (!p.from || date >= p.from) && (!p.to || date <= p.to)))
+      return { flag: "check", why: t.reasonProtected };
+    if (s.minCm === null) return { flag: "ok", why: t.reasonNoRule };
+    if (f.lengthCm === null || f.unsure) return { flag: "hand", why: t.batchClose(s.minCm) };
+    if (f.lengthCm < s.minCm * 0.9) return { flag: "check", why: t.batchUnder(s.minCm) };
+    if (f.lengthCm <= s.minCm * 1.1) return { flag: "hand", why: t.batchClose(s.minCm) };
+    return { flag: "ok", why: t.reasonOk };
+  };
+  const RANK: Record<Flag, number> = { ok: 0, hand: 1, check: 2 };
+
   const rows: Row[] = useMemo(
     () =>
       fish.map((f, i) => {
         const s = f.speciesId ? (findSpecies(f.speciesId) ?? null) : null;
-        let flag: Flag = "ok";
-        let why = "";
-        const prot = s?.protected?.find((p) => (!p.from || date >= p.from) && (!p.to || date <= p.to));
-        if (!s) {
-          flag = "hand";
-          why = t.batchUnknown;
-        } else if (prot) {
-          flag = "check";
-          why = t.reasonProtected;
-        } else if (s.minCm !== null) {
-          if (f.lengthCm === null || f.unsure) {
-            flag = "hand";
-            why = t.batchClose(s.minCm);
-          } else if (f.lengthCm < s.minCm * 0.9) {
-            flag = "check";
-            why = t.batchUnder(s.minCm);
-          } else if (f.lengthCm <= s.minCm * 1.1) {
-            flag = "hand";
-            why = t.batchClose(s.minCm);
-          } else why = t.reasonOk;
-        } else why = t.reasonNoRule;
+        let { flag, why } = judge(s, f);
+        // Look-alike emperors and breams have different minimums. Unless the AI is sure of the species,
+        // the strictest rule among its other guesses decides the flag, so a wrong name cannot make a
+        // small fish look fine.
+        if (f.confidence !== "high")
+          for (const id of f.candidates) {
+            const c = findSpecies(id);
+            if (!c) continue;
+            const j = judge(c, f);
+            if (RANK[j.flag] > RANK[flag]) {
+              flag = j.flag;
+              why = `${j.why} ${t.batchIfItIs(name(c))}`;
+            }
+          }
         return { n: i + 1, f, s, flag, why };
       }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [fish, date, t],
   );
 
