@@ -19,6 +19,7 @@ import {
   textButtonClass,
 } from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
+import PendingList from "@/components/PendingList";
 
 export default function Home() {
   const { t, name } = useLang();
@@ -95,6 +96,8 @@ export default function Home() {
           {t.mapTitle}
         </Row>
       </Section>
+
+      <PendingList />
 
       {checks.length > 0 && (
         <Section header={t.recent}>

@@ -1,7 +1,7 @@
 // Catch Check service worker: cache first, refresh in the background.
 // The rules ship inside the app bundle, so a cached app = cached rules. Fish photos are cached as they are viewed.
-const CACHE = "catch-check-v6";
-const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules"];
+const CACHE = "catch-check-v7";
+const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules", "/batch", "/map", "/plans"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -31,7 +31,8 @@ self.addEventListener("fetch", (e) => {
           caches.open(CACHE).then((c) => c.put(req, copy));
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match("/"))),
+        // offline: the cached page, also when the address has a query (/check?pending=…)
+        .catch(() => caches.match(req, { ignoreSearch: true }).then((r) => r || caches.match("/"))),
     );
     return;
   }

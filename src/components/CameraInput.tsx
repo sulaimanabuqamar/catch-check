@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { setPhoto } from "@/lib/store";
+import { addPending } from "@/lib/pending";
 import { track } from "@/lib/track";
 
 // When the camera opens, its time is kept here until a photo arrives or the camera is closed,
@@ -113,6 +114,13 @@ export default function CameraInput({
           if (!end("photo_taken", details)) track("photo_taken", details);
           setPhoto(f, library);
           e.target.value = "";
+          // no signal: keep the photo on the phone first, so it survives the page reloading or the app closing
+          if (to === "/check" && typeof navigator !== "undefined" && navigator.onLine === false) {
+            addPending(f, library)
+              .then((id) => router.push(`/check?pending=${id}`))
+              .catch(() => router.push(to));
+            return;
+          }
           router.push(to);
         }}
       />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { findSpecies, SPECIES, Species } from "@/data/species";
@@ -18,7 +18,8 @@ import {
 } from "@/lib/store";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import FeedbackForm from "@/components/FeedbackForm";
-import { estimate, type EstimateFail } from "@/lib/estimate";
+import { estimate, type EstimateFail, type Guess } from "@/lib/estimate";
+import { addPending, getPending, removePending } from "@/lib/pending";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
 import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
@@ -39,7 +40,8 @@ type Step =
   | "measure"
   | "fish"
   | "verdict"
-  | "feedback";
+  | "feedback"
+  | "queued";
 
 export default function CheckPage() {
   const { t, name } = useLang();
@@ -70,7 +72,11 @@ export default function CheckPage() {
   const [trainId, setTrainId] = useState<string | null>(null); // the photo was kept for training
   const { plan } = usePlan();
   const [sheetClosed, setSheetClosed] = useState(false);
-  const [unitUnclear, setUnitUnclear] = useState(false); // inches or centimetres? the AI could not tell // the plans sheet was closed with "Not now"
+  const [unitUnclear, setUnitUnclear] = useState(false); // inches or centimetres? the AI could not tell
+  // a photo checked while waiting for signal: its stored answer is used, the AI is not asked again
+  const pendingGuess = useRef<Guess | null>(null);
+  const [openQueued, setOpenQueued] = useState(false); // opening a photo that is still waiting for signal
+  const [pendingId, setPendingId] = useState<string | null>(null);
   const boat = useFleetMe(); // the boat this fisherman joined, if any: checks are shared with its owner
   const [fleetId, setFleetId] = useState<string | null>(null);
   const [ai, setAi] = useState<{
@@ -80,11 +86,28 @@ export default function CheckPage() {
 
   useEffect(() => setScreen(`check:${step}`), [step]);
 
+  // /check?pending=<id>: a photo that waited for signal and has been checked since
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("pending");
+    if (!id) return;
+    getPending(id)
+      .then((p) => {
+        if (!p) return;
+        pendingGuess.current = p.status === "ready" && p.guess ? p.guess : null;
+        setOpenQueued(p.status === "waiting" || p.status === "checking");
+        setPendingId(p.id);
+        setPhoto(new File([p.photo], "photo.jpg", { type: p.photo.type || "image/jpeg" }), p.upload);
+        track("pending_open", { status: p.status });
+      })
+      .catch(() => {});
+  }, []);
+
   // a new photo (from the camera button) restarts the flow
   const [lastPhoto, setLastPhoto] = useState(photo);
   if (photo !== lastPhoto) {
     setLastPhoto(photo);
-    setStep(photo ? "estimating" : "start");
+    setStep(photo ? (openQueued ? "queued" : "estimating") : "start");
+    setOpenQueued(false);
     setSpecies(null);
     setCands([]);
     setLength("");
@@ -103,9 +126,22 @@ export default function CheckPage() {
     setFailed(null);
     setSlow(false);
     const slowTimer = setTimeout(() => live && setSlow(true), 10000);
-    estimate(photo, isUpload()).then((r) => {
+    const stored = pendingGuess.current;
+    pendingGuess.current = null;
+    (stored ? Promise.resolve(stored) : estimate(photo, isUpload())).then(async (r) => {
       clearTimeout(slowTimer);
       if (!live) return;
+      // no signal: keep the photo on the phone and check it by itself later
+      if ("fail" in r && r.fail === "offline" && !pendingId) {
+        try {
+          const blob = await (await fetch(photo)).blob();
+          const id = await addPending(blob, isUpload());
+          if (!live) return;
+          setPendingId(id);
+          setStep("queued");
+          return;
+        } catch {}
+      }
       const g = "fail" in r ? null : r;
       setFailed("fail" in r ? r.fail : null);
       setAi(g ? { speciesId: g.speciesId, lengthCm: g.lengthCm } : null);
@@ -193,6 +229,7 @@ export default function CheckPage() {
       before,
     ).type;
     const rec = saveCheck({ speciesId: s.id, lengthCm: cm, verdict: v });
+    if (pendingId) removePending(pendingId).catch(() => {});
     track("verdict", {
       upload: isUpload(),
       speciesId: s.id,
@@ -251,6 +288,42 @@ export default function CheckPage() {
       router.push("/");
     };
     return <FeedbackForm source="first_verdict" onDone={done} skippable />;
+  }
+
+  // ---------- no signal: the photo waits on the phone
+  if (step === "queued") {
+    return (
+      <Screen title={t.checkAFish} large={false}>
+        <div className="flex min-h-[62dvh] flex-col justify-center text-center">
+          {photo && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt="" className="mx-auto mb-6 aspect-[4/3] w-2/3 rounded-[18px] object-cover" />
+          )}
+          <h2 className="text-title2 font-bold">{t.queuedTitle}</h2>
+          <p className="mx-auto mt-2 max-w-[22rem] text-body text-label2">{t.queuedBody}</p>
+          <div className="mt-8">
+            <PrimaryButton
+              onClick={() => {
+                setPhoto(null);
+                router.push("/");
+              }}
+            >
+              {t.done}
+            </PrimaryButton>
+            <TextButton
+              className="mt-1 w-full"
+              onClick={() => {
+                track("type_length_start", { queued: true });
+                setAskLength(true);
+                setStep("review");
+              }}
+            >
+              {t.typeLength}
+            </TextButton>
+          </div>
+        </div>
+      </Screen>
+    );
   }
 
   // ---------- no photo yet

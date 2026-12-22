@@ -22,6 +22,7 @@ import {
 } from "@/lib/track";
 import { useLang } from "./useLang";
 import Nav from "./Nav";
+import { runPending } from "@/lib/pending";
 import { CheckCircle, PrimaryButton, Row, Section } from "./ios";
 
 const SCREENS: Record<string, string> = {
@@ -62,6 +63,20 @@ function env() {
 
 /** Starts the event system once per page load: internal flag, app_open, sessions, errors, flush on hide. */
 function useTracker(path: string) {
+  // photos taken with no signal: check them when the phone is online (now, when signal returns, every minute)
+  useEffect(() => {
+    const go = () => {
+      if (getUid()) runPending().catch(() => {});
+    };
+    go();
+    window.addEventListener("online", go);
+    const id = setInterval(go, 60_000);
+    return () => {
+      window.removeEventListener("online", go);
+      clearInterval(id);
+    };
+  }, []);
+
   // Appearance from Settings, also after it changes in another tab
   useEffect(() => {
     applyTheme();
