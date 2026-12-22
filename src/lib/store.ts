@@ -148,6 +148,11 @@ export function getTrips(): { date: string; counts: Record<string, number> }[] {
 // --- the photo just taken (kept in memory only)
 let photo: string | null = null;
 let photoUpload = false; // chosen from the photo library, not taken with the camera
+// Home's "Type the length": the check screen opens straight at the typed check (read once)
+let typeNext = false;
+export const askTypeNext = () => { typeNext = true; };
+export function takeTypeNext() { const v = typeNext; typeNext = false; return v; }
+
 export function setPhoto(file: File | null, upload = false) {
   if (photo) URL.revokeObjectURL(photo);
   photo = file ? URL.createObjectURL(file) : null;

@@ -59,7 +59,7 @@ export default function TripsPage() {
                 <Row
                   key={id}
                   inset={84}
-                  leading={<FishPhoto id={s.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+                  leading={<FishPhoto id={s.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
                   detail={
                     <span className={full && isToday ? "font-semibold text-limit" : "text-label"}>
                       {n}

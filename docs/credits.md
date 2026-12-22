@@ -28,3 +28,7 @@ The Arabic screen was recorded after a typed 40 cm hamour check on a separate te
 ## Fish photos inside the app
 
 Every fish photo in the app is a licensed photo from Wikimedia Commons. Author and licence for each are in `src/data/photo-credits.json` and are shown on the Rules & Privacy page and under each photo on `/try`.
+
+## App fish photos
+
+Each species photo in `public/fish/` is credited in `src/data/photo-credits.json` (shown in the app on each fish page). `public/fish/thumb/` holds the same photos resized to 224 px wide for the small pictures in lists; nothing else is changed.

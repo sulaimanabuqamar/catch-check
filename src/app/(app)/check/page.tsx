@@ -14,6 +14,7 @@ import {
   saveCheck,
   setFeedbackDone,
   setPhoto,
+  takeTypeNext,
   type CheckRecord,
 } from "@/lib/store";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
@@ -47,7 +48,7 @@ export default function CheckPage() {
   const { t, name } = useLang();
   const router = useRouter();
   const photo = getPhoto();
-  const [step, setStep] = useState<Step>(photo ? "estimating" : "start");
+  const [step, setStep] = useState<Step>(() => (photo ? "estimating" : takeTypeNext() ? "review" : "start"));
   const [species, setSpecies] = useState<Species | null>(null);
   const [cands, setCands] = useState<Species[]>([]); // AI's likely fish when it isn't sure
   const [length, setLength] = useState("");
@@ -393,7 +394,7 @@ export default function CheckPage() {
             <Row
               key={s.id}
               inset={84}
-              leading={<FishPhoto id={s.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+              leading={<FishPhoto id={s.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
               sub={s.minCm !== null ? `${s.minCm} ${t.cm}` : undefined}
               checked={species?.id === s.id}
               onClick={() => {
@@ -605,7 +606,7 @@ export default function CheckPage() {
         {species ? (
           <Row
             inset={84}
-            leading={<FishPhoto id={species.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+            leading={<FishPhoto id={species.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
             detail={t.change}
             chevron
             onClick={() => setStep("fish")}
@@ -618,7 +619,7 @@ export default function CheckPage() {
               <Row
                 key={c.id}
                 inset={84}
-                leading={<FishPhoto id={c.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+                leading={<FishPhoto id={c.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
                 onClick={() => pick(c, "candidate")}
               >
                 {name(c)}

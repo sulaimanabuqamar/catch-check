@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { track } from "@/lib/track";
 import { findSpecies } from "@/data/species";
-import { getChecks, getTrips, isDemo } from "@/lib/store";
+import { askTypeNext, getChecks, getTrips, isDemo } from "@/lib/store";
 import { todayUAE } from "@/lib/verdict";
 import { VERDICT_TEXT } from "@/lib/reason";
 import { tier } from "@/lib/plans";
@@ -16,6 +18,7 @@ import {
   Row,
   Screen,
   Section,
+  TextButton,
   textButtonClass,
 } from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
@@ -24,6 +27,7 @@ import PendingList from "@/components/PendingList";
 export default function Home() {
   const { t, name } = useLang();
   const { plan } = usePlan();
+  const router = useRouter();
   const [tierSheet, setTierSheet] = useState(false);
   const today = getTrips().find((tr) => tr.date === todayUAE());
   const checks = getChecks().slice(0, 6);
@@ -78,6 +82,16 @@ export default function Home() {
         >
           {t.choosePhoto}
         </CameraInput>
+        <TextButton
+          className="w-full"
+          onClick={() => {
+            track("type_length_start", { from: "home" });
+            askTypeNext();
+            router.push("/check");
+          }}
+        >
+          {t.typeLength}
+        </TextButton>
       </div>
 
       <Section

@@ -6,7 +6,7 @@ import credits from "@/data/photo-credits.json";
 const HAS: Record<string, unknown> = credits;
 
 /** Species photo from /public/fish, or a plain silhouette when we have no licensed photo. */
-export default function FishPhoto({ id, className, alt }: { id: string; className?: string; alt: string }) {
+export default function FishPhoto({ id, className, alt, thumb }: { id: string; className?: string; alt: string; /** small list picture: a 224 px copy (about 6 KB instead of up to 530 KB) */ thumb?: boolean }) {
   const [broken, setBroken] = useState(false);
   if (!HAS[id] || broken) {
     return (
@@ -19,6 +19,6 @@ export default function FishPhoto({ id, className, alt }: { id: string; classNam
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/fish/${id}.jpg`} alt={alt} loading="lazy" onError={() => setBroken(true)} className={`object-cover ${className ?? ""}`} />
+    <img src={thumb ? `/fish/thumb/${id}.jpg` : `/fish/${id}.jpg`} alt={alt} loading="lazy" onError={() => setBroken(true)} className={`object-cover ${className ?? ""}`} />
   );
 }
