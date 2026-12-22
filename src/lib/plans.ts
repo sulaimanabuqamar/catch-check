@@ -6,7 +6,7 @@ export const COST_PER_PHOTO_AED = 0.1047;
 
 // Switched on one at a time, each after the step before it was live and measured (22 Dec).
 export const PLANS_ON = true;
-export const FLEET_ON = false;
+export const FLEET_ON = true;
 export const MAX_SHARE = 0.4;
 
 export type TierId = "free" | "angler" | "fisherman" | "boat";
