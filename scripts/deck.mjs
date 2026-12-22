@@ -69,16 +69,16 @@ const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 await p.goto(pathToFileURL(path.join(root, "docs/deck/deck.html")).href + "?static", { waitUntil: "networkidle" });
 // Slide 4 shows the stage video once docs/deck/stage-demo.mp4 exists; wait for it so the PDF shows its poster.
 if (fs.existsSync(path.join(root, "docs/deck/stage-demo.mp4"))) {
-  // the PDF shows the poster: one frame of the video (set POSTER_AT in seconds to pick it; needs ffmpeg)
+  // the PDF shows the poster: the first frame of the video (POSTER_AT seconds picks another; needs ffmpeg)
   const poster = path.join(root, "docs/deck/stage-demo-poster.jpg");
   if (!fs.existsSync(poster)) {
-    const at = process.env.POSTER_AT || "1";
+    const at = process.env.POSTER_AT || "0";
     execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-ss", at, "-i", path.join(root, "docs/deck/stage-demo.mp4"), "-frames:v", "1", "-q:v", "3", poster]);
     await p.reload({ waitUntil: "networkidle" });
   }
   await p.waitForSelector("#demo.has-video", { timeout: 15000 });
   console.log("slide 4: stage video found");
-} else console.log("slide 4: no stage video yet, phone screen shown");
+} else console.log("slide 4: no stage video yet, the slide is black with the Video mark");
 await p.evaluate((pr) => {
   const s = document.getElementById("proof");
   s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("FULL", String(pr.bars[2][1])).replace("RATING", pr.rating);

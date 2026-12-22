@@ -87,16 +87,14 @@
   .scan { margin-top: 64px; }
   .dark .links a { color: #fff; }
   .dark .scan .hint { color: #8fb0ae; }
-  /* slide 4: the stage video (16:9 cut) replaces the phone once docs/deck/stage-demo.mp4 exists */
-  .demo-media { flex: 0 0 auto; display: flex; align-items: center; }
-  #demo-video { display: none; width: 960px; height: 540px; border-radius: 24px; background: #000; object-fit: contain; }
-  #demo.has-video #demo-video { display: block; }
-  #demo.has-video .demo-fallback { display: none; }
-  #demo.has-video .demo-text { flex: 0 1 600px; }
-  #demo.has-video h1 { font-size: 68px; }
   .light .fish figcaption { color: var(--ink-soft); }
+  /* slide 4: the stage video fills the slide; "Video" marks it in the PDF only */
+  .video-slide { padding: 0; background: #000; }
+  #demo-video { display: block; width: 1920px; height: 1080px; object-fit: contain; background: #000; }
+  .vmark { position: absolute; left: 56px; bottom: 44px; font-size: 26px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+  body.present .vmark { display: none; }
   /* presenting in a browser: one slide at a time, arrow keys or click; slide 4 plays its video */
-  body.present { background: #000; overflow: hidden; }
+  body.present { position: fixed; inset: 0; background: #000; overflow: hidden; }
   body.present .slide { position: absolute; left: 50%; top: 50%; transform-origin: center; display: none; }
   body.present .slide.on { display: flex; }
 </style>
@@ -148,22 +146,11 @@
   </div>
 </section>
 
-<!-- 4. Working product, shown: plays the stage video (stage-demo.mp4) when it is there; otherwise shows the phone -->
-<section class="slide dark" id="demo">
-  <div class="mark">Catch Check</div>
-  <div class="text demo-text">
-    <h1>Working product, shown: filmed on the live&nbsp;app</h1>
-    <div class="lines">
-      <p>Real runs of the live app: a market hamour and a toy fish, each beside a ruler.</p>
-      <p>Try it yourself with the toy on our table.</p>
-    </div>
-  </div>
-  <div class="demo-media">
-    <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline muted></video>
-    <div class="phones demo-fallback">
-      <div><div class="phone"><div class="scr"><img src="en-ai-reading.jpg" alt="AI reading: Hamour and its length"></div></div><div class="cap">The AI's reading</div></div>
-    </div>
-  </div>
+<!-- 4. The stage video, full screen and nothing else. It plays by itself when the slide comes up and moves on when it ends.
+     docs/deck/stage-demo.mp4 is the cut; the PDF shows its first frame (stage-demo-poster.jpg) with a small "Video" mark. -->
+<section class="slide video-slide" id="demo">
+  <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline></video>
+  <div class="vmark">Video</div>
 </section>
 
 <!-- 5. Real users and results -->
@@ -226,12 +213,13 @@
 </section>
 
 <script>
-// Shows the stage video on slide 4 once docs/deck/stage-demo.mp4 exists; the phone screen stays otherwise.
+// The stage video (slide 4) is found once docs/deck/stage-demo.mp4 loads.
 const v = document.getElementById("demo-video");
 const hasVideo = () => document.getElementById("demo").classList.add("has-video");
 v.addEventListener("loadedmetadata", hasVideo);
 if (v.readyState >= 1) hasVideo();
 // Presenting: open this file in Chrome. Right arrow / space / click = next, left arrow = back, F = full screen.
+// Slide 4 plays the video with its sound as soon as it comes up and moves to slide 5 when the video ends.
 // The PDF build opens it with ?static, which keeps every slide on the page.
 if (!location.search.includes("static")) {
   const slides = [...document.querySelectorAll(".slide")];
@@ -241,8 +229,9 @@ if (!location.search.includes("static")) {
   const show = (n) => {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle("on", k === i));
-    if (slides[i].id === "demo" && slides[i].classList.contains("has-video")) { v.currentTime = 0; v.play(); } else v.pause();
+    if (slides[i].id === "demo") { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
   };
+  v.addEventListener("ended", () => { if (slides[i].id === "demo") show(i + 1); });
   addEventListener("resize", fit);
   addEventListener("keydown", (e) => {
     if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
