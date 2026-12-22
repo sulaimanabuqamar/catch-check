@@ -234,7 +234,7 @@ export async function POST(req: Request) {
   if (origin && host && new URL(origin).host !== host) return NextResponse.json({ ok: false }, { status: 403 });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let body: { image?: unknown; width?: unknown; height?: unknown; zoom?: Zoom; raw?: any; trainId?: unknown };
+  let body: { image?: unknown; width?: unknown; height?: unknown; zoom?: Zoom; raw?: any; trainId?: unknown; upload?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -277,6 +277,7 @@ export async function POST(req: Request) {
         details: {
           ...details,
           kind: isZoom ? "batch-ruler" : "batch",
+          upload: body.upload === true,
           ms: Date.now() - t0,
           tries: 1,
           inputTokens: usage.input,

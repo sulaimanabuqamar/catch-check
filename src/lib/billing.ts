@@ -2,7 +2,7 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { type Sql, ensureSchema } from "./db";
 import type { clientIds } from "./server-events";
-import { PLANS_ON, monthUAE, photosFor, tier, type TierId } from "./plans";
+import { PLANS_ON, monthUAE, photosFor, tier, type TierId, usesFor } from "./plans";
 
 type Ids = ReturnType<typeof clientIds>;
 
@@ -122,14 +122,16 @@ export async function gate(sql: Sql | null, req: Request, ids: Ids, kind: "singl
   if (!key) return { ok: false as const, reason: "allowance" as const, plan: null };
   const plan = await planFor(sql, key);
   if (kind === "batch" && !tier(plan.tier).batch) return { ok: false as const, reason: "tier" as const, plan };
-  if (plan.left <= 0) return { ok: false as const, reason: "allowance" as const, plan };
+  if (plan.left < usesFor(kind)) return { ok: false as const, reason: "allowance" as const, plan };
   return { ok: true as const, plan };
 }
 
-/** One photo used. */
+/** One photo used: a single-fish photo counts 1, a whole-catch photo counts 2 (one row each). */
 export async function count(sql: Sql, plan: PlanState | null, ids: Ids, kind: string) {
   if (!plan) return;
-  await sql`INSERT INTO app_usage (user_key, month, kind, internal) VALUES (${plan.countKey}, ${plan.month}, ${kind}, ${ids.internal})`;
+  await sql`
+    INSERT INTO app_usage (user_key, month, kind, internal)
+    SELECT ${plan.countKey}, ${plan.month}, ${kind}, ${ids.internal} FROM generate_series(1, ${usesFor(kind)})`;
 }
 
 // --- Stripe (REST, test mode only)

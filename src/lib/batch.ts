@@ -101,7 +101,7 @@ export async function batchCheck(photoUrl: string, upload = false): Promise<Batc
       // The ruler's numbers were too small to read in the whole photo: look again at just the ruler.
       const part = pad(d.rulerBox);
       const z = toJpeg(img, part);
-      res = await post({ width: body.width, height: body.height, raw: d.raw, trainId: d.trainId, zoom: { ...z, ...part } });
+      res = await post({ width: body.width, height: body.height, raw: d.raw, trainId: d.trainId, upload, zoom: { ...z, ...part } });
       const d2 = res.ok ? await res.json() : null;
       if (d2?.ok) d = d2;
       zoomed = true;

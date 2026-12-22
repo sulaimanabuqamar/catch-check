@@ -15,12 +15,15 @@ export default function CameraInput({
   className,
   ariaLabel,
   to = "/check",
+  library = false,
 }: {
   children: React.ReactNode;
   className?: string;
   ariaLabel: string;
   /** the screen the photo goes to: the single-fish check, or /batch for a whole catch */
   to?: string;
+  /** opens the photo library instead of the camera; the check is marked as an upload */
+  library?: boolean;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -86,14 +89,14 @@ export default function CameraInput({
         try {
           sessionStorage.setItem(KEY, String(openedAt.current));
         } catch {}
-        track("camera_open", { from: ariaLabel });
+        track(library ? "library_open" : "camera_open", { from: ariaLabel });
       }}
     >
       <input
         ref={input}
         type="file"
         accept="image/*"
-        capture="environment"
+        capture={library ? undefined : "environment"}
         className="sr-only"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -105,9 +108,10 @@ export default function CameraInput({
             bytes: f.size,
             type: f.type || null,
             from: ariaLabel,
+            source: library ? "library" : "camera",
           };
           if (!end("photo_taken", details)) track("photo_taken", details);
-          setPhoto(f);
+          setPhoto(f, library);
           e.target.value = "";
           router.push(to);
         }}

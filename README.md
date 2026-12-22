@@ -36,21 +36,22 @@ An angler photographs a fish, ideally next to a ruler (or types its length). Cat
 
 ## Price and running cost
 
-Plans, counted in photos (a whole-catch photo is one photo). Payments run in Stripe **test mode** (no money moves); the code refuses live keys.
+Plans, counted in photos: a single-fish photo uses 1, a whole-catch photo uses 2. Payments run in Stripe **test mode** (no money moves); the code refuses live keys.
 
 | Plan | Price | Photos a month | Whole-catch photos |
 |---|---|---|---|
 | Free | AED 0 | 10 | No |
-| Angler | AED 4.99 a month | 19 | Yes |
-| Fisherman | AED 19.99 a month | 76 | Yes |
-| Boat | AED 49.99 a month per boat | 190 per boat, plus the owner's fleet page | Yes |
+| Angler | AED 4.99 a month | 20 | Yes |
+| Fisherman | AED 19.99 a month | 81 | Yes |
+| Boat | AED 49.99 a month per boat | 204 per boat, plus the owner's fleet page | Yes |
 
-Each allowance is set so that full use costs at most 40% of the price in AI, at the most expensive photo measured: a 10-fish whole-catch photo, AED 0.1047 (both AI looks; 22 Dec 2026, live site, prices in `src/lib/insights.ts`). The rule is in `src/lib/plans.ts`.
+Each allowance is set so that full use costs at most 40% of the price in AI, at the most expensive counted photo measured on the live pipeline: a single-fish photo that needed a second look, AED 0.0977. The most expensive whole-catch photo was AED 0.1052 and uses 2, so AED 0.0526 a counted photo (22 Dec 2026, live site, 7 single-fish and 5 whole-catch test photos, prices in `src/lib/insights.ts`). The rule is in `src/lib/plans.ts`.
 
 | Measured AI cost | |
 |---|---|
 | One fish | about AED 0.055 (all 48 successful AI readings, 14–22 Dec 2026, from the `ai_request` events: 297,606 input and 11,940 output tokens, Claude Sonnet 5.5 list price of $2 and $10 per million tokens at 3.6725 AED per USD) |
 | A whole catch, 3 to 10 fish | AED 0.080 to 0.105 a photo (5 test photos built from fish pictures, 2 runs each, 22 Dec 2026) |
+| One fish, test photos | AED 0.045 to 0.098 a photo (7 single-fish test photos, 22 Dec 2026) |
 
 Hosting is not included in these numbers.
 
@@ -65,6 +66,8 @@ Hosting is not included in these numbers.
 | Trips: fish kept per day against the daily limit, catch report draft to copy | Working — the draft is **not** EAD's official form |
 | Demo mode (sample trips; never sent or counted) | Working |
 | Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |
+| Choose a photo from the phone instead of taking one, for single and whole-catch checks (marked as uploads in the data) | Working |
+| Catch map: shared checks in 5 km squares, nothing from the last 24 hours; squares where many fish were flagged undersized say "Young fish here: consider moving on". OpenStreetMap tiles through Leaflet | Working, opt-in |
 | Beta sign-up (name, email, consent) before first use | Working |
 | Feedback after the first check: who the tester is (fishes in the UAE, sometimes, knows an angler, other), from Al Dhafra or not, rating 1–5, what went wrong, what they would add | Working |
 | `/try`: licensed fish photos full screen on a laptop, for testing without a fish (no sign-up) | Working |
@@ -128,7 +131,7 @@ Every photo is from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA
 
 ## Privacy
 
-Beta users sign up with a name and email and agree to their use being recorded. Name and email are stored only in the server database and shown only on the password-protected `/admin`; the anonymised CSVs leave them out. The app records screens, actions, fish checks, AI results and timings, errors (with the 10 actions before each) and feedback, plus device type, OS, browser, network type, app version, and country and region from the network. No IP address, exact location or phone number is stored. Each photo is sent once to Anthropic's Claude API to guess the fish and its length, and is not stored by the app. The trip log stays on the phone. Demo-mode activity is marked and never counted. Users can delete everything from Settings. Team devices are marked by opening the app once with `?t=internal` and are hidden in `/admin` by default.
+Beta users sign up with a name and email and agree to their use being recorded. Name and email are stored only in the server database and shown only on the password-protected `/admin`; the anonymised CSVs leave them out. The app records screens, actions, fish checks, AI results and timings, errors (with the 10 actions before each) and feedback, plus device type, OS, browser, network type, app version, and country and region from the network. No IP address, exact location or phone number is stored. Each photo is sent once to Anthropic's Claude API to guess the fish and its length, and is not stored by the app. The trip log stays on the phone. Demo-mode activity is marked and never counted. Users can delete everything from Settings. The catch map is off until the angler says yes (asked once after a check, changeable in Settings); then only the 5 km square they are in is sent, never the exact spot, with no name, account or device number, and the map shows nothing from the last 24 hours. Team devices are marked by opening the app once with `?t=internal` and are hidden in `/admin` by default.
 
 ## AI tools used
 

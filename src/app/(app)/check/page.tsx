@@ -8,6 +8,7 @@ import { check, type VerdictType } from "@/lib/verdict";
 import {
   feedbackDone,
   getPhoto,
+  isUpload,
   keptToday,
   markKept,
   saveCheck,
@@ -24,6 +25,8 @@ import CameraInput from "@/components/CameraInput";
 import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
 import { shareFish, useFleetMe } from "@/components/useFleetMe";
+import LocationAsk from "@/components/LocationAsk";
+import { shareToMap } from "@/lib/location";
 
 type Pt = { x: number; y: number };
 type Step =
@@ -94,7 +97,7 @@ export default function CheckPage() {
     setFailed(null);
     setSlow(false);
     const slowTimer = setTimeout(() => live && setSlow(true), 10000);
-    estimate(photo).then((r) => {
+    estimate(photo, isUpload()).then((r) => {
       clearTimeout(slowTimer);
       if (!live) return;
       const g = "fail" in r ? null : r;
@@ -184,6 +187,7 @@ export default function CheckPage() {
     ).type;
     const rec = saveCheck({ speciesId: s.id, lengthCm: cm, verdict: v });
     track("verdict", {
+      upload: isUpload(),
       speciesId: s.id,
       lengthCm: cm,
       verdict: v,
@@ -207,6 +211,8 @@ export default function CheckPage() {
       setFleetId(id);
       shareFish([{ id, kind: "single", species: s.id, lengthCm: cm, result: v }]);
     }
+    // catch map (only if location sharing is on): this fish, and whether it was too small
+    shareToMap("single", [{ species: s.id, flagged: v === "RELEASE" }]);
     setResult({ rec, v, before });
     setStep("verdict");
   }
@@ -237,6 +243,13 @@ export default function CheckPage() {
         >
           <CameraIcon />
           {t.takePhoto}
+        </CameraInput>
+        <CameraInput
+          library
+          ariaLabel={t.choosePhoto}
+          className="flex h-14 items-center justify-center rounded-2xl border-2 border-sea bg-white text-lg font-medium text-sea"
+        >
+          {t.choosePhoto}
         </CameraInput>
         <button
           onClick={() => {
@@ -425,6 +438,8 @@ export default function CheckPage() {
             </p>
           )}
         </div>
+
+        <LocationAsk onYes={() => shareToMap("single", [{ species: species.id, flagged: v === "RELEASE" }])} />
 
         {v === "KEEP" ? (
           <div className="grid grid-cols-2 gap-3">

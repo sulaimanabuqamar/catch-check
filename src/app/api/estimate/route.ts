@@ -272,7 +272,7 @@ export async function POST(req: Request) {
   if (origin && host && new URL(origin).host !== host)
     return NextResponse.json({ ok: false }, { status: 403 });
 
-  let body: { image?: unknown; width?: unknown; height?: unknown };
+  let body: { image?: unknown; width?: unknown; height?: unknown; upload?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -322,6 +322,7 @@ export async function POST(req: Request) {
           inputTokens: usage.input,
           outputTokens: usage.output,
           model: MODEL,
+          upload: body.upload === true,
           bytes: Math.round((image as string).length * 0.75),
           w,
           h,

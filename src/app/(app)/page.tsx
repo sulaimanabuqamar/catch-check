@@ -69,6 +69,13 @@ export default function Home() {
         <CameraIcon />
         {t.checkAFish}
       </CameraInput>
+      <CameraInput
+        library
+        ariaLabel={t.choosePhoto}
+        className="-mt-4 block text-center font-medium text-sea underline"
+      >
+        {t.orChoosePhoto}
+      </CameraInput>
 
       <Link
         href="/batch"
@@ -79,12 +86,19 @@ export default function Home() {
 
       {plan && (
         <p className="-mt-3 flex items-baseline justify-between gap-3">
-          <span className="font-medium">{t.plansLeft(plan.left, plan.allowance)}</span>
+          <span className="font-medium">
+            {t.plansLeft(plan.left, plan.allowance)}
+            <span className="block text-sm font-normal text-ink-soft">{t.plansUses2}</span>
+          </span>
           <Link href="/plans" className="font-medium text-sea underline">
             {t.plansSeePlans}
           </Link>
         </p>
       )}
+
+      <Link href="/map" className="-mt-3 block font-medium text-sea underline">
+        {t.mapOpen}
+      </Link>
 
       <section>
         <h2 className="mb-3 text-lg font-bold">{t.recent}</h2>

@@ -22,6 +22,7 @@ import {
 } from "@/lib/track";
 import { useLang } from "@/components/useLang";
 import { FLEET_ON, PLANS_ON } from "@/lib/plans";
+import { getLocShare, setLocShare } from "@/lib/location";
 
 function Toggle({
   on,
@@ -99,6 +100,20 @@ export default function SettingsPage() {
               setConsent(v);
             }}
             label={t.saveTrips}
+          />
+        </div>
+        <div className={row}>
+          <div>
+            <p className="font-medium">{t.locSetting}</p>
+            <p className="text-sm text-ink-soft">{t.locSettingHint}</p>
+          </div>
+          <Toggle
+            on={getLocShare() === true}
+            onChange={(v) => {
+              track("map_consent", { value: v, where: "settings" });
+              setLocShare(v);
+            }}
+            label={t.locSetting}
           />
         </div>
         <div className={row}>

@@ -1,13 +1,17 @@
-// Plans, counted in photos (a whole-catch photo is one photo, however many fish are in it).
+// Plans, counted in photos: a single-fish photo uses 1, a whole-catch photo uses 2.
 // Allowance rule (Rayan, 22 Dec): at full use, the AI cost of a plan's photos is at most 40% of its price.
-// COST_PER_PHOTO_AED is the most expensive photo we measured: a 10-fish whole-catch photo on the live
-// site, both AI looks, AED 0.1047 (22 Dec, .cand/batch/results-current.json; prices in insights.ts).
-export const COST_PER_PHOTO_AED = 0.1047;
+// COST_PER_PHOTO_AED is the most one counted photo cost on the live pipeline in the 22 Dec A/B test
+// (.cand/ab-full.json, prices in insights.ts): a single-fish photo read twice, AED 0.0977. A whole-catch
+// photo cost at most AED 0.1052 and uses 2, so AED 0.0526 a counted photo.
+export const COST_PER_PHOTO_AED = 0.0977;
 
 // Switched on one at a time, each after the step before it was live and measured (22 Dec).
 export const PLANS_ON = true;
 export const FLEET_ON = true;
 export const MAX_SHARE = 0.4;
+
+/** How many of a plan's photos one check uses: a whole-catch photo uses 2 (Rayan, 22 Dec). */
+export const usesFor = (kind: string) => (kind === "batch" ? 2 : 1);
 
 export type TierId = "free" | "angler" | "fisherman" | "boat";
 

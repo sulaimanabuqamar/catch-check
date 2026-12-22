@@ -79,6 +79,7 @@ export default function PlansPage() {
             {t.plansCurrent}: <span className="font-bold">{t.tierName[plan.tier]}</span>
           </p>
           <p className="text-lg font-bold text-sea">{t.plansLeft(plan.left, plan.allowance)}</p>
+          <p className="text-sm text-ink-soft">{t.plansUses2}</p>
           {plan.boatName && <p className="text-ink-soft">{t.plansViaBoat(plan.boatName)}</p>}
         </div>
       )}

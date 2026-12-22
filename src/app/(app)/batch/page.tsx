@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { findSpecies, type Species } from "@/data/species";
-import { getPhoto } from "@/lib/store";
+import { getPhoto, isUpload } from "@/lib/store";
 import { setScreen, track } from "@/lib/track";
 import { batchCheck, type BatchFish } from "@/lib/batch";
 import type { EstimateFail } from "@/lib/estimate";
@@ -16,6 +16,8 @@ import CameraInput from "@/components/CameraInput";
 import { CameraIcon } from "@/components/icons";
 import { usePlan } from "@/components/usePlan";
 import { shareFish, useFleetMe } from "@/components/useFleetMe";
+import LocationAsk from "@/components/LocationAsk";
+import { shareToMap } from "@/lib/location";
 import { tier } from "@/lib/plans";
 
 type Flag = "check" | "hand" | "ok";
@@ -34,6 +36,7 @@ export default function BatchPage() {
   const fleetBoat = useFleetMe(); // on a fleet boat: every fish is shared with the owner
   const [batchId, setBatchId] = useState<string | null>(null);
   const [actions, setActions] = useState<Record<number, "kept" | "released">>({});
+  const [mapped, setMapped] = useState(false); // this photo was added to the catch map
   const photo = getPhoto();
   const [step, setStep] = useState<"start" | "measuring" | "result">(photo ? "measuring" : "start");
   const [fish, setFish] = useState<BatchFish[]>([]);
@@ -49,6 +52,7 @@ export default function BatchPage() {
     setSlow(false);
     setBatchId(null);
     setActions({});
+    setMapped(false);
   }
 
   useEffect(() => setScreen(`batch:${step}`), [step]);
@@ -57,7 +61,7 @@ export default function BatchPage() {
     if (!photo || step !== "measuring") return;
     let live = true;
     const slowTimer = setTimeout(() => live && setSlow(true), 10000);
-    batchCheck(photo).then((r) => {
+    batchCheck(photo, isUpload()).then((r) => {
       clearTimeout(slowTimer);
       if (!live) return;
       if ("fail" in r) {
@@ -136,6 +140,20 @@ export default function BatchPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, failed, rows.length]);
 
+  // catch map (only if location sharing is on): every fish, and which were flagged too small
+  const mapFish = () =>
+    rows.map((r) => ({
+      species: r.s?.id ?? null,
+      flagged: Boolean(r.s?.minCm && r.f.lengthCm !== null && !r.f.unsure && r.f.lengthCm < r.s.minCm * 0.9),
+    }));
+  useEffect(() => {
+    if (step !== "result" || failed || rows.length === 0 || mapped) return;
+    shareToMap("batch", mapFish());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMapped(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, failed, rows, mapped]);
+
   // on a fleet boat: share every fish in this photo with the owner, once
   useEffect(() => {
     if (step !== "result" || failed || !fleetBoat || rows.length === 0 || batchId) return;
@@ -153,7 +171,11 @@ export default function BatchPage() {
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">{t.batchTitle}</h1>
         <p className="text-lg text-ink-soft">{t.batchHow}</p>
-        {plan && <p className="font-medium">{t.plansLeft(plan.left, plan.allowance)}</p>}
+        {plan && (
+          <p className="font-medium">
+            {t.plansLeft(plan.left, plan.allowance)} <span className="font-normal text-ink-soft">({t.plansUses2})</span>
+          </p>
+        )}
         {plan && !tier(plan.tier).batch ? (
           <div className="space-y-3">
             <p className="text-lg font-bold text-limit">{t.aiFail.tier}</p>
@@ -170,6 +192,16 @@ export default function BatchPage() {
           <CameraIcon />
           {t.batchTake}
         </CameraInput>
+        )}
+        {(!plan || tier(plan.tier).batch) && (
+          <CameraInput
+            to="/batch"
+            library
+            ariaLabel={t.batchChoose}
+            className="flex h-14 items-center justify-center rounded-2xl border-2 border-sea bg-white text-lg font-medium text-sea"
+          >
+            {t.batchChoose}
+          </CameraInput>
         )}
       </div>
     );
@@ -242,6 +274,7 @@ export default function BatchPage() {
       ) : (
         <>
           <p className="text-lg font-bold">{t.batchFound(rows.length)}</p>
+          {rows.length > 0 && <LocationAsk onYes={() => shareToMap("batch", mapFish())} />}
           {!rulerOk && rows.length > 0 && <p className="font-bold text-limit">{t.batchNoRuler}</p>}
 
           {over.length > 0 && (

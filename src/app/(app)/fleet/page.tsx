@@ -128,7 +128,7 @@ export default function FleetPage() {
       <header>
         <h1 className="text-2xl font-bold">{data.company.name}</h1>
         <p className="text-ink-soft">
-          {t.tierName.boat}, {t.plansBoatCount(data.plan.boats)}. {t.plansLeft(data.plan.left, data.plan.allowance)}
+          {t.tierName.boat}, {t.plansBoatCount(data.plan.boats)}. {t.plansLeft(data.plan.left, data.plan.allowance)} ({t.plansUses2})
         </p>
       </header>
 

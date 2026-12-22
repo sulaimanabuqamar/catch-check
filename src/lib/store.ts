@@ -133,10 +133,13 @@ export function getTrips(): { date: string; counts: Record<string, number> }[] {
 
 // --- the photo just taken (kept in memory only)
 let photo: string | null = null;
-export function setPhoto(file: File | null) {
+let photoUpload = false; // chosen from the photo library, not taken with the camera
+export function setPhoto(file: File | null, upload = false) {
   if (photo) URL.revokeObjectURL(photo);
   photo = file ? URL.createObjectURL(file) : null;
+  photoUpload = Boolean(file) && upload;
   version++;
   if (typeof window !== "undefined") window.dispatchEvent(new Event(EVT));
 }
 export const getPhoto = () => photo;
+export const isUpload = () => photoUpload;
