@@ -264,7 +264,7 @@ export function SearchField({ value, onChange, placeholder }: { value: string; o
         aria-label={placeholder}
         type="search"
         enterKeyHint="search"
-        className="min-w-0 flex-1 bg-transparent text-body text-label outline-none placeholder:text-label2"
+        className="h-full min-w-0 flex-1 bg-transparent text-body text-label outline-none placeholder:text-label2"
       />
     </label>
   );

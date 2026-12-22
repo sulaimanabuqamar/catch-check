@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { findSpecies, SPECIES, Species } from "@/data/species";
+import { searchSpecies } from "@/lib/search";
 import { check, type VerdictType } from "@/lib/verdict";
 import {
   feedbackDone,
@@ -174,12 +175,7 @@ export default function CheckPage() {
   }, [photo, step]);
 
   const list = useMemo(() => {
-    const k = q.trim().toLowerCase();
-    return k
-      ? SPECIES.filter((s) =>
-          [s.local, s.ar, s.en ?? ""].some((n) => n.toLowerCase().includes(k)),
-        )
-      : SPECIES;
+    return searchSpecies(SPECIES, q);
   }, [q]);
 
   useEffect(() => {

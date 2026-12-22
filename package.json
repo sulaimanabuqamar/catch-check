@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "proof": "node scripts/proof.mjs"
+    "proof": "node scripts/proof.mjs",
+    "test": "node --experimental-strip-types --no-warnings --import ./tests/alias.mjs --test tests/*.test.ts",
+    "stage-check": "node scripts/stage-check.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
@@ -24,6 +26,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "jsqr": "^1.4.0",
     "playwright-core": "^1.65.2",
     "tailwindcss": "4.3.3",
     "typescript": "^5"

@@ -1,0 +1,25 @@
+{
+  "_read": "Read off the sources themselves on 23 Dec 2026, 03:35–03:40 Dubai: the EAD factsheet PDF's own text (downloaded from its URL in src/data/sources.ts) and the MOCCAE poster opened in Chrome. Not copied from the app's data.",
+  "ead-factsheet-2023": {
+    "dailyLimits": {
+      "Orange spotted grouper": [2, 8], "Areolate grouper": [2, 8], "Striped grouper": [2, 8],
+      "Kingfish": [3, 12], "Spangled emperor": [3, 12], "Golden trevally": [3, 12], "White-spotted spinefoot": [3, 12],
+      "King soldier bream": [3, 12], "Goldlined seabream": [3, 12], "Talang queenfish": [3, 12], "Pink ear emperor": [3, 12],
+      "Small tooth emperor": [3, 12], "Snub nose emperor": [3, 12], "Orange spotted trevally": [3, 12], "Malabar trevally": [3, 12],
+      "Yellow spotted trevally": [3, 12], "Needlescaled queenfish": [3, 12], "Cobia": [3, 12],
+      "Two bar seabream": [4, 16], "Pickhandle barracuda": [4, 16],
+      "Longtail silver biddy": [5, 20], "Sordid sweetlips": [5, 20],
+      "Ehrenberg's snapper": [10, 40], "Black spot snapper": [10, 40]
+    },
+    "prohibited": ["Painted sweetlips", "Yellow fin hind", "Red coral", "Indo-pacific sailfish", "Yellowscale parrotfish", "Sharks", "Ray with there all kinds", "Sea turtle", "Whales and Dolphins", "Dugongs", "Coral reefs"]
+  },
+  "md-580-2015": {
+    "minimumCm": {
+      "Farsh": 36, "Hamour": 45, "Sekal": 60, "Zeraidi": 33, "Senksar": 35, "Hamra": 35,
+      "Gain": 30, "Suman": 30, "Disco": 30,
+      "Faskar": 27, "Shekhali": 28, "Sooli": 28, "Sheri": 28,
+      "Gabit": 25, "Jash Naimi": 25, "Jash Sal": 25, "Yanam": 26,
+      "Badha": 23, "Kofer": 24, "Safi": 24, "Yamah": 24
+    }
+  }
+}

@@ -71,7 +71,7 @@
   --ios-card: #ffffff; /* secondarySystemGroupedBackground */
   --ios-raised: #ffffff; /* sheets */
   --ios-label: #000000;
-  --ios-label2: rgba(60, 60, 67, 0.6);
+  --ios-label2: #6c6c70; /* opaque secondary label: 4.7:1 on the grouped background (60% grey gave 3.3:1) */
   --ios-label3: rgba(60, 60, 67, 0.3);
   --ios-sep: rgba(60, 60, 67, 0.29);
   --ios-fill: rgba(118, 118, 128, 0.12);
@@ -269,4 +269,13 @@ body {
 
 :root[data-theme="dark"] .alert-glass {
   background: rgba(44, 44, 46, 0.94);
+}
+
+/* Map zoom buttons: 44-point tap areas (Apple's minimum) instead of Leaflet's 30 */
+.leaflet-container .leaflet-control-zoom.leaflet-bar a,
+.leaflet-touch .leaflet-control-zoom.leaflet-bar a {
+  width: 44px;
+  height: 44px;
+  line-height: 44px;
+  font-size: 22px;
 }

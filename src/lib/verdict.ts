@@ -1,4 +1,4 @@
-import { Species } from "@/data/species";
+import type { Species } from "@/data/species";
 
 export type VerdictType = "KEEP" | "RELEASE" | "CLOSED" | "PROTECTED" | "LIMIT";
 

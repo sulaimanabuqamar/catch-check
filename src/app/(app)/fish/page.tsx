@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { track } from "@/lib/track";
 import { SPECIES, Species } from "@/data/species";
+import { searchSpecies } from "@/lib/search";
 import { useLang } from "@/components/useLang";
 import FishPhoto from "@/components/FishPhoto";
 import { fishStatus } from "@/lib/reason";
@@ -13,12 +14,7 @@ export default function FishPage() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Species | null>(null);
   const list = useMemo(() => {
-    const k = q.trim().toLowerCase();
-    return k
-      ? SPECIES.filter((s) =>
-          [s.local, s.ar, s.en ?? ""].some((n) => n.toLowerCase().includes(k)),
-        )
-      : SPECIES;
+    return searchSpecies(SPECIES, q);
   }, [q]);
 
   // searches, logged once the angler stops typing (with no-result searches marked)
