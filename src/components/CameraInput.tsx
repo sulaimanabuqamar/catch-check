@@ -9,15 +9,18 @@ import { track } from "@/lib/track";
 // so a page reload while the camera was open (iOS can drop the page) can still be counted.
 const KEY = "cc_camera_open";
 
-/** Wraps any content in a label that opens the phone camera and goes to the check screen. */
+/** Wraps any content in a label that opens the phone camera and goes to the check screen (or `to`). */
 export default function CameraInput({
   children,
   className,
   ariaLabel,
+  to = "/check",
 }: {
   children: React.ReactNode;
   className?: string;
   ariaLabel: string;
+  /** the screen the photo goes to: the single-fish check, or /batch for a whole catch */
+  to?: string;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -106,7 +109,7 @@ export default function CameraInput({
           if (!end("photo_taken", details)) track("photo_taken", details);
           setPhoto(f);
           e.target.value = "";
-          router.push("/check");
+          router.push(to);
         }}
       />
       {children}

@@ -1,0 +1,258 @@
+"use client";
+
+// Batch check: one photo of a whole catch with a ruler. Every fish gets a box on the photo; fish under
+// their minimum say "Check this one", fish within 10% of it say "Measure by hand", and species over the
+// daily limit in this photo are listed. The full verdict for one fish stays on the Check screen.
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { findSpecies, type Species } from "@/data/species";
+import { getPhoto } from "@/lib/store";
+import { setScreen, track } from "@/lib/track";
+import { batchCheck, type BatchFish } from "@/lib/batch";
+import type { EstimateFail } from "@/lib/estimate";
+import { todayUAE } from "@/lib/verdict";
+import { useLang } from "@/components/useLang";
+import CameraInput from "@/components/CameraInput";
+import { CameraIcon } from "@/components/icons";
+
+type Flag = "check" | "hand" | "ok";
+type Row = { n: number; f: BatchFish; s: Species | null; flag: Flag; why: string };
+
+const COLOR: Record<Flag, string> = {
+  check: "border-release",
+  hand: "border-limit",
+  ok: "border-white/80",
+};
+const TAG_BG: Record<Flag, string> = { check: "bg-release", hand: "bg-limit", ok: "bg-ink/70" };
+
+export default function BatchPage() {
+  const { t, name } = useLang();
+  const photo = getPhoto();
+  const [step, setStep] = useState<"start" | "measuring" | "result">(photo ? "measuring" : "start");
+  const [fish, setFish] = useState<BatchFish[]>([]);
+  const [rulerOk, setRulerOk] = useState(true);
+  const [failed, setFailed] = useState<EstimateFail | null>(null);
+  const [slow, setSlow] = useState(false);
+  const [boat, setBoat] = useState(false);
+  const [lastPhoto, setLastPhoto] = useState(photo);
+  if (photo !== lastPhoto) {
+    setLastPhoto(photo);
+    setStep(photo ? "measuring" : "start");
+    setFailed(null);
+    setSlow(false);
+  }
+
+  useEffect(() => setScreen(`batch:${step}`), [step]);
+
+  useEffect(() => {
+    if (!photo || step !== "measuring") return;
+    let live = true;
+    const slowTimer = setTimeout(() => live && setSlow(true), 10000);
+    batchCheck(photo).then((r) => {
+      clearTimeout(slowTimer);
+      if (!live) return;
+      if ("fail" in r) {
+        setFailed(r.fail);
+        setFish([]);
+      } else {
+        setFish(r.fish);
+        setRulerOk(r.rulerVisible && r.rulerOk);
+      }
+      setStep("result");
+    });
+    return () => {
+      live = false;
+      clearTimeout(slowTimer);
+    };
+  }, [photo, step]);
+
+  const date = todayUAE();
+  const rows: Row[] = useMemo(
+    () =>
+      fish.map((f, i) => {
+        const s = f.speciesId ? (findSpecies(f.speciesId) ?? null) : null;
+        let flag: Flag = "ok";
+        let why = "";
+        const prot = s?.protected?.find((p) => (!p.from || date >= p.from) && (!p.to || date <= p.to));
+        if (!s) {
+          flag = "hand";
+          why = t.batchUnknown;
+        } else if (prot) {
+          flag = "check";
+          why = t.reasonProtected;
+        } else if (s.minCm !== null) {
+          if (f.lengthCm === null || f.unsure) {
+            flag = "hand";
+            why = t.batchClose(s.minCm);
+          } else if (f.lengthCm < s.minCm * 0.9) {
+            flag = "check";
+            why = t.batchUnder(s.minCm);
+          } else if (f.lengthCm <= s.minCm * 1.1) {
+            flag = "hand";
+            why = t.batchClose(s.minCm);
+          } else why = t.reasonOk;
+        } else why = t.reasonNoRule;
+        return { n: i + 1, f, s, flag, why };
+      }),
+    [fish, date, t],
+  );
+
+  const over = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const r of rows) if (r.s) count.set(r.s.id, (count.get(r.s.id) ?? 0) + 1);
+    return [...count.entries()]
+      .map(([id, n]) => ({ s: findSpecies(id)!, n }))
+      .filter(({ s, n }) => {
+        const lim = boat ? s.perBoat : s.perPerson;
+        return lim !== null && n > lim;
+      });
+  }, [rows, boat]);
+
+  useEffect(() => {
+    if (step !== "result" || failed) return;
+    track("batch_flags", {
+      fish: rows.length,
+      check: rows.filter((r) => r.flag === "check").length,
+      hand: rows.filter((r) => r.flag === "hand").length,
+      overLimit: over.map((o) => o.s.id),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, failed, rows.length]);
+
+  // ---------- no photo yet
+  if (step === "start" || !photo) {
+    return (
+      <div className="space-y-6">
+        <h1 className="text-2xl font-bold">{t.batchTitle}</h1>
+        <p className="text-lg text-ink-soft">{t.batchHow}</p>
+        <CameraInput
+          to="/batch"
+          ariaLabel={t.batchTake}
+          className="flex h-16 items-center justify-center gap-3 rounded-2xl bg-sea text-lg font-medium text-white"
+        >
+          <CameraIcon />
+          {t.batchTake}
+        </CameraInput>
+      </div>
+    );
+  }
+
+  // ---------- measuring
+  if (step === "measuring") {
+    return (
+      <div className="space-y-5">
+        <div className="relative overflow-hidden rounded-3xl bg-ink">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo} alt="" className="w-full opacity-80" />
+          <div className="absolute inset-x-0 bottom-0 h-2 overflow-hidden bg-ink/40">
+            <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-sand" />
+          </div>
+        </div>
+        <p className="text-center text-xl font-bold" aria-live="polite">{t.batchMeasuring}</p>
+        {slow && <p className="text-center text-lg text-limit" aria-live="polite">{t.measuringSlow}</p>}
+      </div>
+    );
+  }
+
+  // ---------- result
+  return (
+    <div className="space-y-5">
+      <div className="relative overflow-hidden rounded-3xl bg-ink">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo} alt="" className="block w-full" />
+        {rows.map((r) => (
+          <div
+            key={r.n}
+            className={`absolute rounded-lg border-[3px] ${COLOR[r.flag]}`}
+            style={{
+              left: `${r.f.box.x0 * 100}%`,
+              top: `${r.f.box.y0 * 100}%`,
+              width: `${(r.f.box.x1 - r.f.box.x0) * 100}%`,
+              height: `${(r.f.box.y1 - r.f.box.y0) * 100}%`,
+            }}
+          >
+            <span className={`absolute -top-1 left-0 -translate-y-full whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-bold text-white ${TAG_BG[r.flag]}`}>
+              {r.n}
+              {r.flag === "check" ? ` ${t.batchCheckThis}` : r.flag === "hand" ? ` ${t.batchByHand}` : ""}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {failed ? (
+        <div role="alert" className="space-y-3">
+          <p className="text-lg font-bold text-limit">{t.aiFail[failed]}</p>
+          <button
+            onClick={() => {
+              setFailed(null);
+              setSlow(false);
+              setStep("measuring");
+            }} className="h-14 w-full rounded-2xl bg-sea text-lg font-bold text-white">
+            {t.tryAgain}
+          </button>
+        </div>
+      ) : (
+        <>
+          <p className="text-lg font-bold">{t.batchFound(rows.length)}</p>
+          {!rulerOk && rows.length > 0 && <p className="font-bold text-limit">{t.batchNoRuler}</p>}
+
+          {over.length > 0 && (
+            <div className="space-y-1">
+              {over.map(({ s, n }) => (
+                <p key={s.id} className="font-bold text-release">
+                  {t.batchOver(name(s), n, (boat ? s.perBoat : s.perPerson) ?? 0, boat)}
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className="flex gap-2 text-sm" role="group" aria-label={t.batchLimitFor}>
+            <span className="self-center text-ink-soft">{t.batchLimitFor}</span>
+            {[false, true].map((b) => (
+              <button
+                key={String(b)}
+                onClick={() => setBoat(b)}
+                className={`rounded-lg border-2 px-3 py-1 font-bold ${boat === b ? "border-sea bg-sea text-white" : "border-line text-ink"}`}
+              >
+                {b ? t.batchBoat : t.batchAngler}
+              </button>
+            ))}
+          </div>
+
+          <ul className="divide-y divide-line">
+            {rows.map((r) => (
+              <li key={r.n} className="flex items-start gap-3 py-3">
+                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${TAG_BG[r.flag]}`}>
+                  {r.n}
+                </span>
+                <div className="flex-1">
+                  <p className="font-bold">
+                    {r.s ? name(r.s) : t.batchUnknownName}
+                    {r.f.lengthCm !== null && <span className="font-normal text-ink-soft">, {r.f.lengthCm} {t.cm}</span>}
+                  </p>
+                  <p className={r.flag === "check" ? "font-bold text-release" : r.flag === "hand" ? "font-bold text-limit" : "text-ink-soft"}>
+                    {r.flag === "check" ? `${t.batchCheckThis}: ` : r.flag === "hand" ? `${t.batchByHand}: ` : ""}
+                    {r.why}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      <div className="flex flex-col gap-3">
+        <CameraInput
+          to="/batch"
+          ariaLabel={t.batchAgain}
+          className="flex h-14 items-center justify-center gap-3 rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea"
+        >
+          {t.batchAgain}
+        </CameraInput>
+        <Link href="/" className="text-center font-medium text-sea underline">
+          {t.home}
+        </Link>
+      </div>
+    </div>
+  );
+}

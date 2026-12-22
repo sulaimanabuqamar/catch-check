@@ -8,6 +8,7 @@ import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
 import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
+import Link from "next/link";
 
 export default function Home() {
   const { t, name } = useLang();
@@ -66,6 +67,13 @@ export default function Home() {
         <CameraIcon />
         {t.checkAFish}
       </CameraInput>
+
+      <Link
+        href="/batch"
+        className="-mt-3 flex h-14 items-center justify-center rounded-2xl border-2 border-sea bg-white text-lg font-bold text-sea"
+      >
+        {t.batchTitle}
+      </Link>
 
       <section>
         <h2 className="mb-3 text-lg font-bold">{t.recent}</h2>
