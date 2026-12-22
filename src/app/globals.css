@@ -219,3 +219,16 @@ body {
   height: 0.5px;
   background: var(--ios-sep);
 }
+
+/* alerts: frosted but opaque enough that the screen behind never competes with the text */
+.alert-glass {
+  background: rgba(242, 242, 247, 0.94);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+@media (prefers-color-scheme: dark) {
+  .alert-glass {
+    background: rgba(44, 44, 46, 0.94);
+  }
+}

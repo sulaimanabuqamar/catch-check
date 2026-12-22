@@ -377,7 +377,7 @@ export function Alert({ open, title, message, actions }: { open: boolean; title:
   return createPortal(
     <div className="fixed inset-0 z-[60] flex items-center justify-center px-10" role="alertdialog" aria-modal="true" aria-label={title}>
       <div className="scrim-in absolute inset-0 bg-scrim" />
-      <div className="alert-in glass relative w-full max-w-[300px] overflow-hidden rounded-[26px] text-center">
+      <div className="alert-in alert-glass relative w-full max-w-[300px] overflow-hidden rounded-[26px] text-center">
         <div className="px-5 pb-4 pt-5">
           <p className="text-body font-semibold">{title}</p>
           {message && <p className="mt-1 text-footnote text-label">{message}</p>}
