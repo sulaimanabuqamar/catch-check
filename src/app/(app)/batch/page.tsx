@@ -179,7 +179,11 @@ export default function BatchPage() {
               height: `${(r.f.box.y1 - r.f.box.y0) * 100}%`,
             }}
           >
-            <span className={`absolute -top-1 left-0 -translate-y-full whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-bold text-white ${TAG_BG[r.flag]}`}>
+            <span
+              className={`absolute left-0 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-bold text-white ${TAG_BG[r.flag]} ${
+                r.f.box.y0 < 0.07 ? "top-0" : "-top-1 -translate-y-full"
+              }`}
+            >
               {r.n}
               {r.flag === "check" ? ` ${t.batchCheckThis}` : r.flag === "hand" ? ` ${t.batchByHand}` : ""}
             </span>
@@ -236,6 +240,18 @@ export default function BatchPage() {
                 <div className="flex-1">
                   <p className="font-bold">
                     {r.s ? name(r.s) : t.batchUnknownName}
+                    {!r.s && r.f.candidates.length > 0 && (
+                      <span className="font-normal text-ink-soft">
+                        {" "}
+                        {t.batchMaybe(
+                          r.f.candidates
+                            .map((id) => findSpecies(id))
+                            .filter((c): c is Species => Boolean(c))
+                            .map((c) => name(c))
+                            .join(", "),
+                        )}
+                      </span>
+                    )}
                     {r.f.lengthCm !== null && <span className="font-normal text-ink-soft">, {r.f.lengthCm} {t.cm}</span>}
                   </p>
                   <p className={r.flag === "check" ? "font-bold text-release" : r.flag === "hand" ? "font-bold text-limit" : "text-ink-soft"}>

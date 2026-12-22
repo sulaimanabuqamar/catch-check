@@ -71,6 +71,7 @@ const en = {
   batchUnknown: "fish not recognised, check it yourself",
   batchUnknownName: "Unknown fish",
   batchIfItIs: (fish: string) => `(if it is ${fish})`,
+  batchMaybe: (fish: string) => `(maybe ${fish})`,
   batchNoRuler: "No readable ruler in the photo, so the lengths are estimates. Measure any fish near its minimum.",
   batchOver: (fish: string, n: number, lim: number, boat: boolean) =>
     `${fish}: ${n} in this photo, the limit is ${lim} a day ${boat ? "per boat" : "per angler"}`,
@@ -227,6 +228,7 @@ const ar: Dict = {
   batchUnknown: "لم نتعرّف على السمكة، افحصها بنفسك",
   batchUnknownName: "سمكة غير معروفة",
   batchIfItIs: (fish: string) => `(إن كانت ${fish})`,
+  batchMaybe: (fish: string) => `(ربما ${fish})`,
   batchNoRuler: "لا توجد مسطرة مقروءة في الصورة، فالأطوال تقديرية. قِس أي سمكة قريبة من حدها الأدنى.",
   batchOver: (fish: string, n: number, lim: number, boat: boolean) =>
     `${fish}: ${n} في هذه الصورة، والحد ${lim} في اليوم ${boat ? "لكل قارب" : "لكل صياد"}`,
