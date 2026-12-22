@@ -21,8 +21,8 @@
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo with a ruler, the AI's fish and length, KEEP and RELEASE, the question "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
 | Final demo video (50 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes); the fines for undersized fish and over-limit catches; he photographs it with no ruler, and the live app names it, estimates 40 cm and says RELEASE (minimum 45 cm), so he lets it go. Sources and licences: [docs/credits.md](docs/credits.md) |
 | Who tested it and what they said | [docs/testing.md](docs/testing.md) and [docs/testing-anonymous.csv](docs/testing-anonymous.csv), made from the beta database by `npm run proof` (no names or emails; team devices left out) |
-| Tests on testers' own phones (15–16 Dec) | 9 people signed up on their own iPhones; 3 took a photo and got an AI reading, and 2 finished a full check and rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 18 Dec). Notes from the first three, on 15 Dec: [docs/testing-notes.md](docs/testing-notes.md) |
-| Pitch deck (8 slides) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` (tester numbers read from `docs/testing-anonymous.csv`) |
+| Tests on testers' own phones (15–21 Dec) | 10 people signed up (9 on iPhone, 1 on a Mac); 3 took a photo and got an AI reading, and 2 finished a full check and rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Notes from the first three, on 15 Dec: [docs/testing-notes.md](docs/testing-notes.md) |
+| Pitch deck (8 slides, demo-day rubric order) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` (tester numbers read from `docs/testing-anonymous.csv`) |
 | What already exists and how we differ | [docs/what-exists.md](docs/what-exists.md) |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | No fish to test with? | https://catch-check.abuqamar.dev/try on a laptop: hold a ruler against the screen next to the fish and photograph it with the app. Tester guide: [docs/tester-guide.png](docs/tester-guide.png) |
@@ -40,10 +40,10 @@ Price after the beta: **AED 4.99 a month** (team decision, 18 Dec 2026). The bet
 
 | | |
 |---|---|
-| AI cost per check | AED 0.046 (`/admin` Insights, 18 Dec 2026: 3 requests, 17,040 input and 368 output tokens, Claude Sonnet 5.5 list price of $2 and $10 per million tokens at 3.6725 AED per USD, see `src/lib/insights.ts`) |
+| AI cost per check | about AED 0.055 (all 48 successful AI readings, 14–22 Dec 2026, from the `ai_request` events: 297,606 input and 11,940 output tokens, Claude Sonnet 5.5 list price of $2 and $10 per million tokens at 3.6725 AED per USD, see `src/lib/insights.ts`). Testers' own 3 readings alone: AED 0.046 each |
 | Card fees per payment | Stripe UAE: 2.9% + AED 1, about 3.045% + AED 1.05 with VAT, so about AED 1.20 on AED 4.99 |
 | Left per subscriber per month | about AED 3.79 |
-| Checks that pays for | about 82 a month (AED 3.79 ÷ AED 0.046) |
+| Checks that pays for | about 69 a month (AED 3.79 ÷ AED 0.055) |
 
 Hosting is not included in these numbers.
 

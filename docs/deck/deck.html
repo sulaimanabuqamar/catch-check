@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Catch Check: Tatweer Hackathon Edition 2, Track 1</title>
+<title>Catch Check: Tatweer Hackathon Edition 2, Track 1, demo day</title>
 <!-- Source of docs/deck.pdf. Rebuild with: node scripts/deck.mjs -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -82,122 +82,131 @@
   .solo .lines p { font-size: 44px; }
   .who { margin-top: 18px; font-size: 26px; line-height: 1.4; color: var(--ink-soft); max-width: 820px; }
   blockquote.q { margin-top: 56px; font-size: 44px; }
+  .fish figcaption { text-align: center; }
+  .solo .lines p + p { margin-top: 0; }
+  .scan { margin-top: 64px; }
+  .dark .links a { color: #fff; }
+  .dark .scan .hint { color: #8fb0ae; }
 </style>
 </head>
 <body>
 
-<!-- 1. Problem -->
+<!-- 1. The solution in one sentence -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>The solution: one photo, keep or&nbsp;release</h1>
+    <div class="lines">
+      <p>An angler photographs the fish beside a ruler. The AI names it and measures it, and the app gives Abu&nbsp;Dhabi's verdict with the rule.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div></div><div class="cap">The verdict</div></div>
+  </div>
+</section>
+
+<!-- 2. The problem: who in Al Dhafra has it -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>No quick way to check a fish against Abu&nbsp;Dhabi's rules</h1>
+    <h1>The problem: Al&nbsp;Dhafra's anglers can't check a&nbsp;catch</h1>
     <div class="lines">
-      <p>Adult stocks of hamour, shaari and farsh are down an estimated <b>90%</b>. Keeping an undersized fish costs <b>AED 1,000 to 5,000</b>.</p>
+      <p>Adult hamour, shaari and farsh are down an estimated <b>90%</b> (EAD and MOCCAE, 2019).</p>
+      <p>An undersized fish costs <b>AED 1,000 to 5,000</b> (Cabinet Resolution 120/2023).</p>
     </div>
   </div>
   <figure class="fish">
     <img src="angler.jpg" alt="An angler lifting a hamour into his boat">
+    <figcaption>Scene made with Pavo AI</figcaption>
   </figure>
 </section>
 
-<!-- 2. What it does -->
+<!-- 3. Why ours answers it -->
 <section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1 style="max-width:none">One photo: keep it or let&nbsp;it&nbsp;go</h1>
+    <h1>Why ours answers it: it measures and knows the&nbsp;rules</h1>
     <div class="lines">
-      <p>The AI names the fish and reads its length, then answers KEEP, RELEASE, PROTECTED or LIMIT REACHED with the rule, in Arabic or English.</p>
+      <p>FishVerify, Fish Rules, iDfish, FishRight, Fishbrain: none gives Abu Dhabi's rules or measures the fish from the photo.</p>
+      <p>Ras Al Khaimah's app has fishermen drag a line by hand.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-ai-reading.jpg" alt="AI reading: Hamour, 40 cm"></div></div><div class="cap">The AI's reading</div></div>
-    <div><div class="phone"><div class="scr"><img src="ar-home.jpg" alt="Arabic home screen with the hamour check"></div></div><div class="cap ar">بالعربية</div></div>
+    <div><div class="phone"><div class="scr"><img src="ar-home.jpg" alt="Arabic home screen"></div></div><div class="cap ar">بالعربية</div></div>
   </div>
 </section>
 
-<!-- 3. Nothing else does it -->
-<section class="slide dark solo">
+<!-- 4. Working product, shown -->
+<section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>The only app that measures the fish and knows Abu&nbsp;Dhabi's rules</h1>
+    <h1>Working product, shown: a judge takes the&nbsp;photo</h1>
     <div class="lines">
-      <p>We compared FishVerify, Fish Rules, iDfish, FishRight, Fishbrain and Oman Fish ID. The closest, in Ras Al Khaimah, makes fishermen drag a line by hand.</p>
+      <p>A toy fish and a ruler, photographed live on our iPhone. The verdict comes back in about <b>5 seconds</b>.</p>
+      <p>A recording of the same run is ready.</p>
     </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-ai-reading.jpg" alt="AI reading: Hamour and its length"></div></div><div class="cap">The AI's reading</div></div>
   </div>
 </section>
 
-<!-- 4. Proof -->
+<!-- 5. Real users and results -->
 <section class="slide light" id="proof">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1 class="proof-title">TESTERS testers on their own iPhones, 6 of 7 lengths within 1 cm</h1>
+    <h1>Real users and results: TESTERS&nbsp;testers, FULL&nbsp;full&nbsp;checks</h1>
     <blockquote class="q">"The app is very clear and works perfectly."</blockquote>
-    <p class="who">A tester outside the team, who rated it RATING out of 5. The one length the AI missed was flagged for the angler to check.</p>
+    <p class="who">A tester who rated it RATING out of 5. On 7 test photos, the AI read 6 lengths within 1&nbsp;cm.</p>
   </div>
   <div class="funnel">
     FUNNEL
   </div>
 </section>
 
-<!-- 5. Impact on Al Dhafra -->
+<!-- 6. Improved since 19 December -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Every fish sent back to Al&nbsp;Dhafra's waters, counted</h1>
+    <h1>Improved since 19&nbsp;December: no frozen&nbsp;screen</h1>
     <div class="lines">
-      <p>After every RELEASE the app asks "Would you have kept it?" Each yes is a fish that went back because of Catch Check.</p>
+      <p>Before: a stalled connection left "Measuring your fish" on screen past <b>60 seconds</b>.</p>
+      <p>Now: at <b>25 seconds</b> it says why, with Try again. Tested live, 22 December.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm, with the question Would you have kept it?"></div></div><div class="cap">The question after a RELEASE</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-timeout.jpg" alt="Check screen: the connection is too slow, Try again"></div></div><div class="cap">25 seconds with no answer</div></div>
   </div>
 </section>
 
-<!-- 6. How it keeps running -->
+<!-- 7. How it runs and who pays -->
 <section class="slide light solo">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>AED 4.99 a month covers about&nbsp;80&nbsp;checks</h1>
+    <h1>How it runs and who pays: anglers, AED&nbsp;4.99 a&nbsp;month</h1>
     <div class="lines">
-      <p>Each check costs about 5 fils in AI. Card fees take about AED 1.20 of each payment, and the rest pays for the checks.</p>
+      <p>One check costs about <b>AED 0.055</b> in AI, measured over 48 readings from 14 to 22 December.</p>
+      <p>After card fees, AED 4.99 covers about <b>69 checks</b> a month.</p>
     </div>
   </div>
 </section>
 
-<!-- 7. Keeping the rules current -->
+<!-- 8. Next steps in Al Dhafra -->
 <section class="slide dark">
-  <div class="mark">Catch Check</div>
+  <div class="mark">Team Celestial, Tatweer Hackathon Edition 2</div>
   <div class="text">
-    <h1>New EAD rule, one table to update</h1>
+    <h1>Next steps in Al&nbsp;Dhafra</h1>
     <div class="lines">
-      <p>The rules for all 40 species sit in one table, each linked to its source and the date we read it.</p>
+      <p>Take it to the <b>24</b> fishing organisations in Al&nbsp;Dhafra we have already listed.</p>
+      <p>Warn anglers in the Marawah and Al Yasat protected waters once EAD confirms the rules there.</p>
     </div>
-  </div>
-  <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-trips.jpg" alt="Trips: fish kept today against each daily limit"></div></div><div class="cap">Each day's catch against the daily limits</div></div>
-  </div>
-</section>
-
-<!-- 8. Team -->
-<section class="slide light">
-  <div class="mark">Tatweer Hackathon Edition 2, Track 1: Environment</div>
-  <div class="text">
-    <h1>Team Celestial</h1>
     <div class="scan">
       <img src="qr-live.svg" alt="QR code for catch-check.abuqamar.dev">
       <div>
-        <div class="links">
-          <a href="https://catch-check.abuqamar.dev">catch-check.abuqamar.dev</a>
-          <a href="https://github.com/sulaimanabuqamar/catch-check">github.com/sulaimanabuqamar/catch-check</a>
-        </div>
-        <p class="hint">Scan to open the app on your phone</p>
+        <div class="links"><a href="https://catch-check.abuqamar.dev">catch-check.abuqamar.dev</a></div>
+        <p class="hint">Scan to try it on your phone</p>
       </div>
     </div>
-    <p class="tag">Know before you keep.</p>
-  </div>
-  <div class="team">
-    <div class="person"><img src="../team/sulaiman.png" alt="Sulaiman AbuQamar"><div class="name">Sulaiman AbuQamar</div><div class="role">Team lead, built the app</div></div>
-    <div class="person"><img src="../team/luna.png" alt="Luna El Mabsout"><div class="name">Luna El Mabsout</div><div class="role">User testing and outreach</div></div>
   </div>
 </section>
 

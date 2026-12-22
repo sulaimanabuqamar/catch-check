@@ -1,5 +1,5 @@
 // Builds docs/deck.pdf (1920x1080 slides) from docs/deck/deck.html.
-// Tester numbers on the proof slide are read from docs/testing-anonymous.csv,
+// Tester numbers on slide 5 (Real users and results) are read from docs/testing-anonymous.csv,
 // which `npm run proof` writes from the beta database (devices opened with ?t=internal left out).
 // Usage: node scripts/deck.mjs [--png <folder>]   (PNG per slide, optional)
 import fs from "node:fs";
@@ -41,6 +41,8 @@ const allIphone = testers.every((t) => /iOS/.test(t.device));
 const dates = [...new Set(testers.map((t) => t.date))];
 const quote = "The app is very clear and works perfectly.";
 const quoted = testers.find((t) => t.what_went_wrong === quote);
+// Slide 7's AI cost (AED 0.055 a check over 48 readings, 14-22 Dec 2026) was measured from the ai_request
+// events' token counts with the prices in src/lib/insights.ts; it is written in docs/deck/deck.html.
 if (!quoted) throw new Error("The tester quote is not in docs/testing-anonymous.csv any more.");
 const day = (d) => d.replace(/ 2026$/, "");
 const when = dates.length > 1 ? `between ${day(dates[0])} and ${dates.at(-1)}` : `on ${dates[0]}`;
@@ -51,7 +53,7 @@ const proof = {
   who: `A tester outside the team, who rated it ${quoted.rating} out of 5`,
   bars: [
     ["Signed up", n],
-    ["Got the AI's reading", aiReading],
+    ["Took a photo, got the AI's reading", aiReading],
     ["Finished a check", fullCheck],
   ],
   date: generated,
@@ -65,7 +67,7 @@ const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 await p.goto(pathToFileURL(path.join(root, "docs/deck/deck.html")).href, { waitUntil: "networkidle" });
 await p.evaluate((pr) => {
   const s = document.getElementById("proof");
-  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("own iPhones", pr.phones).replace("SOURCE_DATE", pr.date).replace("RATING", pr.rating);
+  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("FULL", String(pr.bars[2][1])).replace("RATING", pr.rating);
   const max = pr.bars[0][1];
   s.querySelector(".funnel").innerHTML = pr.bars
     .map(([label, v]) => {

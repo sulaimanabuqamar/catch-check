@@ -1,6 +1,6 @@
 # Testing: who tested Catch Check and what they said
 
-Generated 18 Dec 2026, 11:00 (UAE time) by `npm run proof` from the beta database. Team devices are left out.
+Generated 22 Dec 2026, 15:05 (UAE time) by `npm run proof` from the beta database. Team devices are left out.
 Testers are shown as T1, T2, … in sign-up order. No names or emails appear here; a role is enough.
 The same data is in [testing-anonymous.csv](testing-anonymous.csv).
 
@@ -8,9 +8,9 @@ The same data is in [testing-anonymous.csv](testing-anonymous.csv).
 
 | | |
 |---|---|
-| Testers | 9 |
-| Fish in the UAE / fish sometimes / know an angler / other / not answered | 0 / 0 / 2 / 0 / 7 |
-| From Al Dhafra | 0 (no: 2, not answered: 7) |
+| Testers | 10 |
+| Fish in the UAE / fish sometimes / know an angler / other / not answered | 0 / 0 / 2 / 0 / 8 |
+| From Al Dhafra | 0 (no: 2, not answered: 8) |
 | Fish checked (demo mode not counted) | 2 |
 | Checks with an AI length | 2 |
 | AI length kept by the tester (not changed) | 100% |
@@ -35,6 +35,7 @@ The same data is in [testing-anonymous.csv](testing-anonymous.csv).
 | T7 | Not answered | Not answered | 15 Dec 2026 | signed up | no check |  |  |
 | T8 | Not answered | Not answered | 15 Dec 2026 | signed up | no check |  |  |
 | T9 | Not answered | Not answered | 16 Dec 2026 | signed up | no check |  |  |
+| T10 | Not answered | Not answered | 21 Dec 2026 | signed up | no check |  |  |
 
 ## What each tester wrote
 
@@ -72,5 +73,9 @@ The same data is in [testing-anonymous.csv](testing-anonymous.csv).
 - No written feedback.
 
 **T9** (not answered, Al Dhafra not answered)
+
+- No written feedback.
+
+**T10** (not answered, Al Dhafra not answered)
 
 - No written feedback.
