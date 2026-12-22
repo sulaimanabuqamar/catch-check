@@ -137,7 +137,7 @@ export default function FleetPage() {
 
   return (
     <Screen title={data.company.name} large={false} back={back}>
-      <Section footer={`${t.plansLeft(data.plan.left, data.plan.allowance)}. ${t.uses2Note}`}>
+      <Section footer={t.plansLeft(data.plan.left, data.plan.allowance)}>
         <Row detail={t.plansBoatCount(data.plan.boats)}>{t.tierName.boat}</Row>
       </Section>
 

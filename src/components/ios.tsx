@@ -204,7 +204,7 @@ export function Segmented<T extends string | number | boolean>({
             aria-checked={on}
             lang={o.lang}
             onClick={() => onChange(o.value)}
-            className={`flex-1 rounded-full text-subhead transition-colors ${on ? "bg-card font-semibold shadow-[0_3px_8px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)] dark:bg-[#636366]" : "font-medium text-label"}`}
+            className={`flex-1 rounded-full text-subhead transition-colors ${on ? "bg-seg font-semibold shadow-[0_3px_8px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]" : "font-medium text-label"}`}
           >
             {o.label}
           </button>

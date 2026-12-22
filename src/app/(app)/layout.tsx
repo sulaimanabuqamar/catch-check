@@ -32,7 +32,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={plex.variable}>
+    <html lang="en" className={plex.variable} suppressHydrationWarning>
+      <head>
+        {/* Appearance chosen in Settings, set before the first paint so the screen never flashes the other mode */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=JSON.parse(localStorage.getItem("cc.theme"));if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="font-sans antialiased">
         <AppShell>{children}</AppShell>
       </body>

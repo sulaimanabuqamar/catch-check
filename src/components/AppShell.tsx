@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getLang, setConsent, setLang } from "@/lib/store";
+import { applyTheme, getLang, setConsent, setLang } from "@/lib/store";
 import {
   APP_VERSION,
   apiCall,
@@ -62,6 +62,13 @@ function env() {
 
 /** Starts the event system once per page load: internal flag, app_open, sessions, errors, flush on hide. */
 function useTracker(path: string) {
+  // Appearance from Settings, also after it changes in another tab
+  useEffect(() => {
+    applyTheme();
+    const on = (e: StorageEvent) => e.key === "cc.theme" && applyTheme();
+    window.addEventListener("storage", on);
+    return () => window.removeEventListener("storage", on);
+  }, []);
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("t") === "internal") markInternal();

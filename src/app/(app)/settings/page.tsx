@@ -6,8 +6,7 @@ import {
   setConsent,
   setDemo,
   setLang,
-  clearData,
-} from "@/lib/store";
+  clearData, getTheme, setTheme } from "@/lib/store";
 import {
   apiCall,
   deviceId,
@@ -68,6 +67,24 @@ export default function SettingsPage() {
           options={[
             { value: "en" as const, label: "English", lang: "en" },
             { value: "ar" as const, label: "العربية", lang: "ar" },
+          ]}
+        />
+      </Section>
+
+      <Section header={t.appearance} footer={t.themeHint} plain>
+        <Segmented
+          label={t.appearance}
+          value={getTheme()}
+          onChange={(v) =>
+            flip(() => {
+              track("setting_change", { key: "appearance", value: v });
+              setTheme(v);
+            })
+          }
+          options={[
+            { value: "auto" as const, label: t.themeAuto },
+            { value: "light" as const, label: t.themeLight },
+            { value: "dark" as const, label: t.themeDark },
           ]}
         />
       </Section>

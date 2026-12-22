@@ -69,7 +69,8 @@ export default function CheckPage() {
   const [tapped, setTapped] = useState(false);
   const [trainId, setTrainId] = useState<string | null>(null); // the photo was kept for training
   const { plan } = usePlan();
-  const [sheetClosed, setSheetClosed] = useState(false); // the plans sheet was closed with "Not now"
+  const [sheetClosed, setSheetClosed] = useState(false);
+  const [unitUnclear, setUnitUnclear] = useState(false); // inches or centimetres? the AI could not tell // the plans sheet was closed with "Not now"
   const boat = useFleetMe(); // the boat this fisherman joined, if any: checks are shared with its owner
   const [fleetId, setFleetId] = useState<string | null>(null);
   const [ai, setAi] = useState<{
@@ -122,7 +123,8 @@ export default function CheckPage() {
         setPts([a, b, snout, tail]);
         setRulerCm(cm);
       }
-      setNoRuler(Boolean(g) && g!.lengthCm == null);
+      setUnitUnclear(Boolean(g?.unitUnclear));
+      setNoRuler(Boolean(g) && g!.lengthCm == null && !g!.unitUnclear);
       setAskLength(!g || g.lengthCm == null);
       setUnsure(Boolean(g?.unsure) && g!.lengthCm != null);
       setGuess(Boolean(g) && g!.lengthCm != null && !g!.ruler && !g!.points);
@@ -497,7 +499,7 @@ export default function CheckPage() {
   // ---------- review: the guess, editable
   const needsLength = species !== null && species.minCm !== null && !species.protected?.some((p) => !p.from);
   const canCheck = species !== null && (!needsLength || length.trim() !== "");
-  const lengthLabel = noRuler ? t.noRuler : askLength ? t.typeLength : guess ? t.guessLength : unsure ? t.checkLength : t.length;
+  const lengthLabel = unitUnclear ? t.unitUnclear : noRuler ? t.noRuler : askLength ? t.typeLength : guess ? t.guessLength : unsure ? t.checkLength : t.length;
   const planFail = failed === "allowance" || failed === "tier";
   return (
     <Screen title={t.checkAFish} large={false} leading={cancel}>

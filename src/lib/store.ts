@@ -70,6 +70,20 @@ export function useStore(): boolean {
 export const getLang = () => read<Lang | null>("cc.lang", null);
 export const setLang = (l: Lang) => write("cc.lang", l);
 export const getConsent = () => read<boolean | null>("cc.consent", null);
+
+// Appearance (Settings): "auto" follows the phone. The choice is put on <html> as data-theme, which the
+// colours in globals.css read; a small script in the page head does the same before the first paint.
+export type Theme = "auto" | "light" | "dark";
+export const getTheme = () => read<Theme>("cc.theme", "auto");
+export function applyTheme(t: Theme = getTheme()) {
+  if (typeof document === "undefined") return;
+  if (t === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+}
+export function setTheme(t: Theme) {
+  write("cc.theme", t === "auto" ? undefined : t);
+  applyTheme(t);
+}
 export const setConsent = (v: boolean) => write("cc.consent", v);
 export const isDemo = () => read<boolean>("cc.demo", false);
 export function setDemo(on: boolean) {

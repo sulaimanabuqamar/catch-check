@@ -62,6 +62,7 @@
   --color-switch: var(--ios-switch);
   --color-bar: var(--ios-bar);
   --color-scrim: var(--ios-scrim);
+  --color-seg: var(--ios-seg);
 }
 
 :root {
@@ -84,9 +85,36 @@
   --ios-switch: #34c759;
   --ios-bar: rgba(249, 249, 251, 0.8);
   --ios-scrim: rgba(0, 0, 0, 0.32);
+  --ios-seg: var(--ios-card);
+}
+/* Appearance (Settings): data-theme="light" or "dark" on <html> overrides the phone; no attribute follows it */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ios-bg: #000000;
+  --ios-card: #1c1c1e;
+  --ios-raised: #1c1c1e;
+  --ios-label: #ffffff;
+  --ios-label2: rgba(235, 235, 245, 0.6);
+  --ios-label3: rgba(235, 235, 245, 0.3);
+  --ios-sep: rgba(84, 84, 88, 0.65);
+  --ios-fill: rgba(118, 118, 128, 0.24);
+  --ios-fill2: rgba(120, 120, 128, 0.32);
+  --ios-accent: #4fc0c6;
+  --ios-on-accent: #00262a;
+  --ios-keep: #4cd07d;
+  --ios-release: #ff6b5b;
+  --ios-limit: #ffb340;
+  --ios-protected: #ff6b6b;
+  --ios-switch: #30d158;
+  --ios-bar: rgba(30, 30, 32, 0.76);
+  --ios-scrim: rgba(0, 0, 0, 0.5);
+  --ios-seg: #636366;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --ios-bg: #000000;
     --ios-card: #1c1c1e;
     --ios-raised: #1c1c1e;
@@ -105,6 +133,7 @@
     --ios-switch: #30d158;
     --ios-bar: rgba(30, 30, 32, 0.76);
     --ios-scrim: rgba(0, 0, 0, 0.5);
+    --ios-seg: #636366;
   }
 }
 
@@ -197,8 +226,13 @@ body {
     inset 0 0 0 0.5px rgba(255, 255, 255, 0.5),
     0 8px 28px rgba(0, 0, 0, 0.12);
 }
+:root[data-theme="dark"] .glass {
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    0 8px 28px rgba(0, 0, 0, 0.5);
+}
 @media (prefers-color-scheme: dark) {
-  .glass {
+  :root:not([data-theme="light"]) .glass {
     box-shadow:
       inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
       0 8px 28px rgba(0, 0, 0, 0.5);
@@ -228,7 +262,11 @@ body {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
 }
 @media (prefers-color-scheme: dark) {
-  .alert-glass {
+  :root:not([data-theme="light"]) .alert-glass {
     background: rgba(44, 44, 46, 0.94);
   }
+}
+
+:root[data-theme="dark"] .alert-glass {
+  background: rgba(44, 44, 46, 0.94);
 }

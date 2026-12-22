@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 .cand/
 .cand2/
+
+# the stage video (large, played from this folder when presenting; a copy is in "Catch Check stage" on the Desktop)
+docs/deck/stage-demo.mp4

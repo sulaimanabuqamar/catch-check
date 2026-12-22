@@ -11,7 +11,13 @@ import CameraInput from "@/components/CameraInput";
 import FishPhoto from "@/components/FishPhoto";
 import { CameraIcon } from "@/components/icons";
 import { usePlan } from "@/components/usePlan";
-import { primaryClass, Row, Screen, Section, textButtonClass } from "@/components/ios";
+import {
+  primaryClass,
+  Row,
+  Screen,
+  Section,
+  textButtonClass,
+} from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
 
 export default function Home() {
@@ -20,7 +26,9 @@ export default function Home() {
   const [tierSheet, setTierSheet] = useState(false);
   const today = getTrips().find((tr) => tr.date === todayUAE());
   const checks = getChecks().slice(0, 6);
-  const total = today ? Object.values(today.counts).reduce((a, b) => a + b, 0) : 0;
+  const total = today
+    ? Object.values(today.counts).reduce((a, b) => a + b, 0)
+    : 0;
   const batchLocked = plan !== null && !tier(plan.tier).batch;
 
   return (
@@ -28,7 +36,9 @@ export default function Home() {
       {isDemo() && <p className="text-footnote text-label2">{t.demoMode}</p>}
 
       <p className="mt-3 flex items-baseline gap-2.5">
-        <span className="text-[64px] font-bold leading-none tracking-tight tabular-nums">{total}</span>
+        <span className="text-[64px] font-bold leading-none tracking-tight tabular-nums">
+          {total}
+        </span>
         <span className="text-title3 text-label2">{t.keptToday}</span>
       </p>
 
@@ -60,21 +70,17 @@ export default function Home() {
           <CameraIcon size={22} />
           {t.checkAFish}
         </CameraInput>
-        <CameraInput library ariaLabel={t.choosePhoto} className={`${textButtonClass} mt-1 w-full`}>
+        <CameraInput
+          library
+          ariaLabel={t.choosePhoto}
+          className={`${textButtonClass} mt-1 w-full`}
+        >
           {t.choosePhoto}
         </CameraInput>
       </div>
 
       <Section
-        footer={
-          plan && (
-            <>
-              {t.plansLeft(plan.left, plan.allowance)}
-              <br />
-              {t.uses2Note}
-            </>
-          )
-        }
+        footer={plan ? t.plansLeft(plan.left, plan.allowance) : undefined}
       >
         {batchLocked ? (
           <Row onClick={() => setTierSheet(true)} chevron>
@@ -90,26 +96,44 @@ export default function Home() {
         </Row>
       </Section>
 
-      <Section header={t.recent} footer={checks.length === 0 ? t.noChecks : undefined}>
-        {checks.length > 0 &&
-          checks.map((c) => {
+      {checks.length > 0 && (
+        <Section header={t.recent}>
+          {checks.map((c) => {
             const s = findSpecies(c.speciesId);
             if (!s) return null;
             return (
               <Row
                 key={c.id}
                 inset={84}
-                leading={<FishPhoto id={s.id} alt="" className="h-[42px] w-[56px] rounded-[10px]" />}
+                leading={
+                  <FishPhoto
+                    id={s.id}
+                    alt=""
+                    className="h-[42px] w-[56px] rounded-[10px]"
+                  />
+                }
                 sub={c.lengthCm !== null ? `${c.lengthCm} ${t.cm}` : undefined}
-                detail={<span className={`text-subhead font-semibold ${VERDICT_TEXT[c.verdict]}`}>{t[c.verdict]}</span>}
+                detail={
+                  <span
+                    className={`text-subhead font-semibold ${VERDICT_TEXT[c.verdict]}`}
+                  >
+                    {t[c.verdict]}
+                  </span>
+                }
               >
                 {name(s)}
               </Row>
             );
           })}
-      </Section>
+        </Section>
+      )}
 
-      <PlanSheet open={tierSheet} kind="tier" plan={plan} onClose={() => setTierSheet(false)} />
+      <PlanSheet
+        open={tierSheet}
+        kind="tier"
+        plan={plan}
+        onClose={() => setTierSheet(false)}
+      />
     </Screen>
   );
 }
