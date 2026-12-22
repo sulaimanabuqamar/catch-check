@@ -87,26 +87,24 @@
   .scan { margin-top: 64px; }
   .dark .links a { color: #fff; }
   .dark .scan .hint { color: #8fb0ae; }
+  /* slide 4: the stage video (16:9 cut) replaces the phone once docs/deck/stage-demo.mp4 exists */
+  .demo-media { flex: 0 0 auto; display: flex; align-items: center; }
+  #demo-video { display: none; width: 960px; height: 540px; border-radius: 24px; background: #000; object-fit: contain; }
+  #demo.has-video #demo-video { display: block; }
+  #demo.has-video .demo-fallback { display: none; }
+  #demo.has-video .demo-text { flex: 0 1 600px; }
+  #demo.has-video h1 { font-size: 68px; }
+  .light .fish figcaption { color: var(--ink-soft); }
+  /* presenting in a browser: one slide at a time, arrow keys or click; slide 4 plays its video */
+  body.present { background: #000; overflow: hidden; }
+  body.present .slide { position: absolute; left: 50%; top: 50%; transform-origin: center; display: none; }
+  body.present .slide.on { display: flex; }
 </style>
 </head>
 <body>
 
-<!-- 1. The solution in one sentence -->
+<!-- 1. The problem: who in Al Dhafra has it -->
 <section class="slide light">
-  <div class="mark">Catch Check</div>
-  <div class="text">
-    <h1>The solution: one photo, keep or&nbsp;release</h1>
-    <div class="lines">
-      <p>An angler photographs the fish beside a ruler. The AI names it and measures it, and the app gives Abu&nbsp;Dhabi's verdict with the rule.</p>
-    </div>
-  </div>
-  <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div></div><div class="cap">The verdict</div></div>
-  </div>
-</section>
-
-<!-- 2. The problem: who in Al Dhafra has it -->
-<section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
     <h1>The problem: Al&nbsp;Dhafra's anglers can't check a&nbsp;catch</h1>
@@ -119,6 +117,20 @@
     <img src="angler.jpg" alt="An angler lifting a hamour into his boat">
     <figcaption>Scene made with Pavo AI</figcaption>
   </figure>
+</section>
+
+<!-- 2. The solution in one sentence -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>The solution: one photo, keep or&nbsp;release</h1>
+    <div class="lines">
+      <p>An angler photographs the fish beside a ruler. The AI names it and measures it, and the app gives Abu&nbsp;Dhabi's verdict with the rule.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div></div><div class="cap">The verdict</div></div>
+  </div>
 </section>
 
 <!-- 3. Why ours answers it -->
@@ -136,18 +148,21 @@
   </div>
 </section>
 
-<!-- 4. Working product, shown -->
-<section class="slide dark">
+<!-- 4. Working product, shown: plays the stage video (stage-demo.mp4) when it is there; otherwise shows the phone -->
+<section class="slide dark" id="demo">
   <div class="mark">Catch Check</div>
-  <div class="text">
-    <h1>Working product, shown: a judge takes the&nbsp;photo</h1>
+  <div class="text demo-text">
+    <h1>Working product, shown: filmed on the live&nbsp;app</h1>
     <div class="lines">
-      <p>A toy fish and a ruler, photographed live on our iPhone. The verdict comes back in about <b>5 seconds</b>.</p>
-      <p>A recording of the same run is ready.</p>
+      <p>Real runs of the live app: a market hamour and a toy fish, each beside a ruler.</p>
+      <p>Try it yourself with the toy on our table.</p>
     </div>
   </div>
-  <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-ai-reading.jpg" alt="AI reading: Hamour and its length"></div></div><div class="cap">The AI's reading</div></div>
+  <div class="demo-media">
+    <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline muted></video>
+    <div class="phones demo-fallback">
+      <div><div class="phone"><div class="scr"><img src="en-ai-reading.jpg" alt="AI reading: Hamour and its length"></div></div><div class="cap">The AI's reading</div></div>
+    </div>
   </div>
 </section>
 
@@ -210,5 +225,33 @@
   </div>
 </section>
 
+<script>
+// Shows the stage video on slide 4 once docs/deck/stage-demo.mp4 exists; the phone screen stays otherwise.
+const v = document.getElementById("demo-video");
+const hasVideo = () => document.getElementById("demo").classList.add("has-video");
+v.addEventListener("loadedmetadata", hasVideo);
+if (v.readyState >= 1) hasVideo();
+// Presenting: open this file in Chrome. Right arrow / space / click = next, left arrow = back, F = full screen.
+// The PDF build opens it with ?static, which keeps every slide on the page.
+if (!location.search.includes("static")) {
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  document.body.classList.add("present");
+  const fit = () => slides.forEach((s) => (s.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`));
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    if (slides[i].id === "demo" && slides[i].classList.contains("has-video")) { v.currentTime = 0; v.play(); } else v.pause();
+  };
+  addEventListener("resize", fit);
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+    if (e.key === "f") document.documentElement.requestFullscreen?.();
+  });
+  addEventListener("click", () => show(i + 1));
+  fit(); show(0);
+}
+</script>
 </body>
 </html>
