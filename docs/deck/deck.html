@@ -4,8 +4,10 @@
 <meta charset="utf-8">
 <title>Catch Check: Tatweer Hackathon Edition 2, Track 1, demo day</title>
 <!-- Source of docs/deck.pdf. Rebuild with: node scripts/deck.mjs -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- the font is in this folder, so the deck needs no internet in the hall -->
+<link href="fonts/plex.css" rel="stylesheet">
+<!-- slide 5's tester numbers, written by scripts/deck.mjs from docs/testing-anonymous.csv -->
+<script src="proof.js"></script>
 <style>
   :root {
     --ink: #0e3b43; --ink-soft: #4f6f73; --sea: #1f7a80; --foam: #eef4f3;
@@ -95,13 +97,15 @@
   .dark .links a { color: #fff; }
   .dark .scan .hint { color: #8fb0ae; }
   .light .fish figcaption { color: var(--ink-soft); }
-  /* slide 4: the stage video fills the slide; "Video" marks it in the PDF only */
-  .video-slide { padding: 0; background: #000; }
-  #demo-video { display: block; width: 1920px; height: 1080px; object-fit: contain; background: #000; }
-  .vmark { position: absolute; left: 56px; bottom: 44px; font-size: 26px; font-weight: 600; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-  body.present .vmark { display: none; }
+  /* slide 4: the stage video fills the slide. It fades in from the slide colour and out to it, so the
+     slide and the video element share that colour and nothing dark shows before, during or after it. */
+  .video-slide { padding: 0; background: #eef4f3; }
+  #demo-video { display: block; width: 1920px; height: 1080px; object-fit: contain; background: #eef4f3; }
+  /* slide 5 after the video: its content comes in with a short fade */
+  @keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+  .slide.enter > * { animation: enter 0.3s ease-out both; }
   /* presenting in a browser: one slide at a time, arrow keys or click; slide 4 plays its video */
-  body.present { position: fixed; inset: 0; background: #000; overflow: hidden; }
+  body.present { position: fixed; inset: 0; background: #eef4f3; overflow: hidden; }
   body.present .slide { position: absolute; left: 50%; top: 50%; transform-origin: center; display: none; }
   body.present .slide.on { display: flex; }
 </style>
@@ -154,10 +158,10 @@
 </section>
 
 <!-- 4. The stage video, full screen and nothing else. It plays by itself when the slide comes up and moves on when it ends.
-     docs/deck/stage-demo.mp4 is the cut; the PDF shows its first frame (stage-demo-poster.jpg) with a small "Video" mark. -->
+     docs/deck/stage-demo.mp4 is the cut (to change the video, swap that file and nothing else); the PDF shows its first
+     clear frame, stage-demo-poster.jpg. -->
 <section class="slide video-slide" id="demo">
   <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline></video>
-  <div class="vmark">Video</div>
 </section>
 
 <!-- 5. Real users and results -->
@@ -226,6 +230,17 @@
 </section>
 
 <script>
+// Slide 5's tester numbers come from proof.js (written by scripts/deck.mjs from the anonymised tester file),
+// so the slide shows them when presenting from this folder too, not only in the PDF.
+if (window.PROOF) {
+  const pr = window.PROOF;
+  const s = document.getElementById("proof");
+  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("FULL", String(pr.bars[2][1])).replace("RATING", pr.rating);
+  const max = pr.bars[0][1];
+  s.querySelector(".funnel").innerHTML = pr.bars
+    .map(([label, v]) => `<div class="row"><div class="top"><span>${label}</span><span class="n">${v}</span></div><div class="bar"><span class="fill" style="width:${Math.max(0, (v / max) * 100)}%"></span></div></div>`)
+    .join("");
+}
 // The stage video (slide 4) is found once docs/deck/stage-demo.mp4 loads.
 const v = document.getElementById("demo-video");
 const hasVideo = () => document.getElementById("demo").classList.add("has-video");
@@ -239,12 +254,19 @@ if (!location.search.includes("static")) {
   let i = 0;
   document.body.classList.add("present");
   const fit = () => slides.forEach((s) => (s.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`));
-  const show = (n) => {
+  // while presenting, the video shows its own first frame (the slide colour), not the poster
+  v.removeAttribute("poster");
+  const show = (n, fromVideo = false) => {
     i = Math.max(0, Math.min(slides.length - 1, n));
-    slides.forEach((s, k) => s.classList.toggle("on", k === i));
+    slides.forEach((s, k) => {
+      s.classList.toggle("on", k === i);
+      s.classList.toggle("enter", k === i && fromVideo);
+    });
+    // the area around the slide takes the slide's own colour, so a screen that is not 16:9 shows no dark bars
+    document.body.style.background = getComputedStyle(slides[i]).backgroundColor;
     if (slides[i].id === "demo") { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
   };
-  v.addEventListener("ended", () => { if (slides[i].id === "demo") show(i + 1); });
+  v.addEventListener("ended", () => { if (slides[i].id === "demo") show(i + 1, true); });
   addEventListener("resize", fit);
   addEventListener("keydown", (e) => {
     if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);

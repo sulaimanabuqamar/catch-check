@@ -1,0 +1,2 @@
+// written by scripts/deck.mjs from docs/testing-anonymous.csv
+window.PROOF = {"line":"10 people signed up on their own phones between 15 Dec and 21 Dec 2026. Three photographed a fish and got the AI's reading, and two finished a full check.","who":"A tester outside the team, who rated it 5 out of 5","bars":[["Signed up",10],["Took a photo, got the AI's reading",3],["Finished a check",2]],"date":"22 Dec 2026","phones":"own phones","rating":"5"};

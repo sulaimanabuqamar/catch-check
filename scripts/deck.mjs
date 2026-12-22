@@ -62,6 +62,8 @@ const proof = {
   rating: quoted.rating,
 };
 console.log("proof slide:", JSON.stringify(proof));
+// the same numbers for presenting straight from docs/deck/deck.html (no build step needed in the hall)
+fs.writeFileSync(path.join(root, "docs/deck/proof.js"), `// written by scripts/deck.mjs from docs/testing-anonymous.csv\nwindow.PROOF = ${JSON.stringify(proof)};\n`);
 
 const b = await chromium.launch({ channel: "chrome" });
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
@@ -78,7 +80,7 @@ if (fs.existsSync(path.join(root, "docs/deck/stage-demo.mp4"))) {
   }
   await p.waitForSelector("#demo.has-video", { timeout: 15000 });
   console.log("slide 4: stage video found");
-} else console.log("slide 4: no stage video yet, the slide is black with the Video mark");
+} else console.log("slide 4: no stage video file (docs/deck/stage-demo.mp4); the slide shows the poster if there is one");
 await p.evaluate((pr) => {
   const s = document.getElementById("proof");
   s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("FULL", String(pr.bars[2][1])).replace("RATING", pr.rating);
