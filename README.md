@@ -41,11 +41,11 @@ Plans, counted in photos: a single-fish photo uses 1, a whole-catch photo uses 2
 | Plan | Price | Photos a month | Whole-catch photos |
 |---|---|---|---|
 | Free | AED 0 | 10 | No |
-| Angler | AED 4.99 a month | 20 | Yes |
-| Fisherman | AED 19.99 a month | 81 | Yes |
-| Boat | AED 49.99 a month per boat | 204 per boat, plus the owner's fleet page | Yes |
+| Angler | AED 4.99 a month | 36 | Yes |
+| Fisherman | AED 19.99 a month | 147 | Yes |
+| Boat | AED 49.99 a month per boat | 368 per boat, plus the owner's fleet page | Yes |
 
-Each allowance is set so that full use costs at most 40% of the price in AI. One photo unit is priced at the most expensive single-fish photo measured: AED 0.0977, a photo the AI read twice (75 single-fish readings, 14–22 Dec 2026, average AED 0.054). A whole-catch photo uses 2 units; the most expensive measured was AED 0.1080 (55 whole-catch photos), so half of it, AED 0.054, is below the unit price. All from the `ai_request` events, prices in `src/lib/insights.ts`. The rule is in `src/lib/plans.ts`.
+Each allowance is set so that full use costs at most 40% of the price in AI at the average photo. One photo unit is priced at the average single-fish photo, AED 0.054 (75 single-fish readings, 14–22 Dec 2026; the most expensive was AED 0.098). A whole-catch photo uses 2 units; the average one cost AED 0.092, within 2 units. If every photo were the most expensive single-fish photo, full use would cost about 70–72% of the price. All from the `ai_request` events, prices in `src/lib/insights.ts`.
 
 | Measured AI cost | |
 |---|---|

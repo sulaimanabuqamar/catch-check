@@ -1,11 +1,11 @@
 // Plans, counted in photos: a single-fish photo uses 1, a whole-catch photo uses 2.
 // Allowance rule (Rayan, 22 Dec): at full use, the AI cost of a plan's photos is at most 40% of its price.
-// COST_PER_PHOTO_AED is the unit price (Rayan, 22 Dec 22:46): the most expensive single-fish photo
-// measured, unless half the most expensive whole-catch photo is more. All successful AI readings in
-// app_events, 14-22 Dec 2026 (.cand/single-max.mjs, prices in insights.ts): 75 single-fish photos, most
-// expensive AED 0.0977 (read twice; mean 0.0543); 55 whole-catch photos, most expensive AED 0.1080,
-// half = 0.0540. So the unit is AED 0.0977.
-export const COST_PER_PHOTO_AED = 0.0977;
+// COST_PER_PHOTO_AED is the unit price (Rayan, 22 Dec 23:00): the AVERAGE single-fish photo. All
+// successful AI readings in app_events, 14-22 Dec 2026 (.cand/avg-cost.mjs, prices in insights.ts):
+// 75 single-fish photos, average AED 0.0543 (most expensive 0.0977); 55 whole-catch photos, average
+// AED 0.0916, within 2 units (0.1085). If every photo were the most expensive single-fish photo, full use
+// would cost about 70-72% of the price.
+export const COST_PER_PHOTO_AED = 0.0543;
 
 // Switched on one at a time, each after the step before it was live and measured (22 Dec).
 export const PLANS_ON = true;
