@@ -71,17 +71,32 @@ export const getLang = () => read<Lang | null>("cc.lang", null);
 export const setLang = (l: Lang) => write("cc.lang", l);
 export const getConsent = () => read<boolean | null>("cc.consent", null);
 
-// Appearance (Settings): "auto" follows the phone. The choice is put on <html> as data-theme, which the
-// colours in globals.css read; a small script in the page head does the same before the first paint.
+// Appearance (Settings): light unless the person picks something else; "auto" follows the phone. The choice is
+// put on <html> as data-theme, which the colours in globals.css read, and in the theme-color tags, which colour
+// the bar at the top of the phone. theme-script.ts (in the page head) does the same before the first paint.
 export type Theme = "auto" | "light" | "dark";
-export const getTheme = () => read<Theme>("cc.theme", "auto");
+export const getTheme = () => read<Theme>("cc.theme", "light");
+const BAR = { light: "#f2f2f7", dark: "#000000" };
+function paintTheme(t: Theme) {
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+  const add = (color: string, media?: string) => {
+    const m = document.createElement("meta");
+    m.name = "theme-color";
+    m.content = color;
+    if (media) m.media = media;
+    document.head.appendChild(m);
+  };
+  if (t === "auto") {
+    add(BAR.light, "(prefers-color-scheme: light)");
+    add(BAR.dark, "(prefers-color-scheme: dark)");
+  } else add(t === "dark" ? BAR.dark : BAR.light);
+}
 export function applyTheme(t: Theme = getTheme()) {
-  if (typeof document === "undefined") return;
-  if (t === "auto") delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = t;
+  if (typeof document !== "undefined") paintTheme(t);
 }
 export function setTheme(t: Theme) {
-  write("cc.theme", t === "auto" ? undefined : t);
+  write("cc.theme", t);
   applyTheme(t);
 }
 export const setConsent = (v: boolean) => write("cc.consent", v);

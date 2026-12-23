@@ -66,7 +66,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --ios-bg: #f2f2f7; /* systemGroupedBackground */
   --ios-card: #ffffff; /* secondarySystemGroupedBackground */
   --ios-raised: #ffffff; /* sheets */
@@ -87,9 +87,9 @@
   --ios-scrim: rgba(0, 0, 0, 0.32);
   --ios-seg: var(--ios-card);
 }
-/* Appearance (Settings): data-theme="light" or "dark" on <html> overrides the phone; no attribute follows it */
-:root[data-theme="light"] {
-  color-scheme: light;
+/* Appearance (Settings): light unless the person picks dark or automatic; only data-theme="auto" follows the phone */
+:root[data-theme="auto"] {
+  color-scheme: light dark;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -114,7 +114,7 @@
   --ios-seg: #636366;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  :root[data-theme="auto"] {
     --ios-bg: #000000;
     --ios-card: #1c1c1e;
     --ios-raised: #1c1c1e;
@@ -232,7 +232,7 @@ body {
     0 8px 28px rgba(0, 0, 0, 0.5);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .glass {
+  :root[data-theme="auto"] .glass {
     box-shadow:
       inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
       0 8px 28px rgba(0, 0, 0, 0.5);
@@ -262,7 +262,7 @@ body {
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .alert-glass {
+  :root[data-theme="auto"] .alert-glass {
     background: rgba(44, 44, 46, 0.94);
   }
 }

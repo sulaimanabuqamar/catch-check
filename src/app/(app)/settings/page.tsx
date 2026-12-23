@@ -82,9 +82,9 @@ export default function SettingsPage() {
             })
           }
           options={[
-            { value: "auto" as const, label: t.themeAuto },
             { value: "light" as const, label: t.themeLight },
             { value: "dark" as const, label: t.themeDark },
+            { value: "auto" as const, label: t.themeAuto },
           ]}
         />
       </Section>

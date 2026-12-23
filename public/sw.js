@@ -1,10 +1,24 @@
 // Catch Check service worker: cache first, refresh in the background.
 // The rules ship inside the app bundle, so a cached app = cached rules. Fish photos are cached as they are viewed.
-const CACHE = "catch-check-v7";
+const CACHE = "catch-check-v8";
 const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules", "/batch", "/map", "/plans"];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then(async (c) => {
+        await c.addAll(SHELL);
+        // the styles and scripts those pages need, so the app opens with no signal right after an update
+        const files = new Set();
+        for (const p of SHELL) {
+          const html = await (await c.match(p)).text();
+          for (const m of html.matchAll(/\/_next\/static\/[^"'\\\s)]+/g)) files.add(m[0].replace(/&amp;/g, "&"));
+        }
+        await Promise.allSettled([...files].map((f) => c.add(f)));
+      })
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener("activate", (e) => {
