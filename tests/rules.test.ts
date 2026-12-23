@@ -112,6 +112,7 @@ test("fish search finds a fish however its name is typed", async () => {
   assert.ok(ids("pink-ear").includes("shekhali"), "pink-ear");
   assert.ok(ids("Lethrinus nebulosus").includes("shaari"), "Latin name");
   assert.ok(ids("grouper").includes("hamour"), "grouper");
+  assert.ok(ids("spanish mackerel").includes("kanaad"), "Spanish mackerel");
   assert.equal(ids("").length, SPECIES.length);
 });
 

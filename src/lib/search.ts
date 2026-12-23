@@ -13,11 +13,11 @@ export function fold(s: string) {
     .replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
-/** The fish whose local, Arabic, English or Latin name contains the search. */
+/** The fish whose local, Arabic, English, Latin or other common name contains the search. */
 export function searchSpecies(list: Species[], q: string) {
   const k = fold(q);
   if (!k) return list;
-  return list.filter((s) => [s.local, s.ar, s.en ?? "", s.latin ?? ""].some((n) => fold(n).includes(k)));
+  return list.filter((s) => [s.local, s.ar, s.en ?? "", s.latin ?? "", ...(s.aka ?? [])].some((n) => fold(n).includes(k)));
 }
 
 /** A typed number in any digits the phone's keyboard gives: Arabic-Indic (٤٠) and Persian (۴۰) digits become

@@ -32,6 +32,8 @@ export type Species = {
     to?: string; // YYYY-MM-DD inclusive; omitted = open-ended
   }[];
   exceptions?: { source: string; note: string; from?: string; to?: string }[];
+  /** Other common names anglers search by (search only, not shown). */
+  aka?: string[];
   /** Set when the species is on neither EAD list: allowed with no size or daily limit, per this source. */
   openSource?: string;
 };
@@ -46,7 +48,7 @@ export const SPECIES: Species[] = [
   { id: "hamour-mukhatat", local: "Hamour mukhatat", ar: "الهامور المخطط", en: "Striped grouper", latin: "Epinephelus latifasciatus", nameMatch: "name", minCm: null, perPerson: 2, perBoat: 8, limitSource: FS },
 
   // --- 3 per person / 12 per boat
-  { id: "kanaad", local: "Kanaad", ar: "الكنعد", en: "Kingfish", latin: "Scomberomorus commerson", nameMatch: "order", minCm: null, perPerson: 3, perBoat: 12, limitSource: FS },
+  { id: "kanaad", local: "Kanaad", ar: "الكنعد", en: "Kingfish", aka: ["Narrow-barred Spanish mackerel"], latin: "Scomberomorus commerson", nameMatch: "order", minCm: null, perPerson: 3, perBoat: 12, limitSource: FS },
   { id: "shaari", local: "Shaari (Sheri)", ar: "الشعري", en: "Spangled emperor", latin: "Lethrinus nebulosus", nameMatch: "photo", minCm: 28, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
   { id: "zeraidi", local: "Zeraidi", ar: "الزريدي", en: "Golden trevally", latin: "Gnathanodon speciosus", nameMatch: "photo", minCm: 33, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
   { id: "safi", local: "Safi", ar: "الصافي", en: "White-spotted spinefoot (rabbitfish)", latin: "Siganus canaliculatus", nameMatch: "photo", minCm: 24, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
