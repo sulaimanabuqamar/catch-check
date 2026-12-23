@@ -12,7 +12,7 @@
 
 1. **The problem.** Abu Dhabi limits how many of 24 kinds of fish an angler may keep a day, and a national chart sets minimum sizes for 21 kinds: two official documents to check on a boat. An undersized fish can cost up to AED 5,000 (Cabinet Resolution 120/2023), and adult hamour, shaari and farsh have fallen by about 90% (EAD and MOCCAE, 2019).
 2. **What it does.** Photo → the AI names the fish and reads its length → the angler confirms → the verdict, the rule and where it comes from. Typing a length always works, also with no signal. A whole catch can be checked in one photo, and a boat owner sees every boat's catch.
-3. **What we measured.** 58 of 64 length readings within 1 cm (22 Dec 2026, 5 whole-catch test photos built from published fish pictures, each run twice). 10 people signed up to test it; everyone who finished a check rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Every daily limit, minimum size and protected fish is checked against the official documents by an automatic test (`npm test`, 47 checks, sources re-read 23 Dec 2026).
+3. **What we measured.** 58 of 64 length readings within 1 cm (22 Dec 2026, 5 whole-catch test photos built from published fish pictures, each run twice). 10 people signed up to test it; everyone who finished a check rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Every daily limit, minimum size and protected fish is checked against the official documents by an automatic test (`npm test`, sources re-read 23 Dec 2026).
 4. **Who pays.** Anglers AED 4.99 a month for 36 photos; fishing companies AED 49.99 per boat. Typing a length is free. [Plans and running cost](#price-and-running-cost).
 
 | Look at | |
