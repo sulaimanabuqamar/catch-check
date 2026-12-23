@@ -114,3 +114,13 @@ test("fish search finds a fish however its name is typed", async () => {
   assert.ok(ids("grouper").includes("hamour"), "grouper");
   assert.equal(ids("").length, SPECIES.length);
 });
+
+test("a length typed in Arabic digits is read", async () => {
+  const { digits } = await import("../src/lib/search.ts");
+  assert.equal(digits("٤٠"), "40");
+  assert.equal(digits("٤٥٫٥"), "45.5");
+  assert.equal(digits("۳۸"), "38");
+  assert.equal(digits("38,5"), "38.5");
+  assert.equal(digits("40 cm"), "40");
+  assert.equal(digits("4.5.6"), "4.56");
+});

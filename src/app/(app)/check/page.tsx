@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { findSpecies, SPECIES, Species } from "@/data/species";
-import { searchSpecies } from "@/lib/search";
+import { digits, searchSpecies } from "@/lib/search";
 import { check, type VerdictType } from "@/lib/verdict";
 import {
   feedbackDone,
@@ -657,7 +657,7 @@ export default function CheckPage() {
               inputMode="decimal"
               value={length}
               onChange={(e) => {
-                setLength(e.target.value.replace(/[^0-9.]/g, ""));
+                setLength(digits(e.target.value));
                 setUnsure(false);
               }}
               placeholder="0"

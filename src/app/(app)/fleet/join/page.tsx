@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
-import { useFleetMe } from "@/components/useFleetMe";
+import { rememberBoat, useFleetMe } from "@/components/useFleetMe";
 import { CheckCircle, PrimaryButton, Row, Screen, Section } from "@/components/ios";
 
 export default function JoinPage() {
@@ -26,13 +26,17 @@ export default function JoinPage() {
     }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     track("fleet_join", { ok: Boolean(d.ok) });
-    if (d.ok) setMsg(t.joinDone(d.boat, d.company));
+    if (d.ok) {
+      setMsg(t.joinDone(d.boat, d.company));
+      rememberBoat({ name: d.boat, company: d.company });
+    }
     else setBad(true);
   }
 
   async function leave() {
     await apiCall("/api/fleet/leave", { method: "POST", headers: { "content-type": "application/json", ...idHeaders() } }).catch(() => null);
     track("fleet_leave");
+    rememberBoat(null);
     setLeft(true);
   }
 

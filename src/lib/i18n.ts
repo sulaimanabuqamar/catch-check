@@ -169,7 +169,8 @@ const en = {
   fleetCodeHow: "Each fisherman opens Catch Check, goes to Settings, Join a boat, and types the code.",
   fleetDays: "Catch by boat and day",
   fleetNone: "No shared checks yet.",
-  fleetSummary: (photos: number, fish: number) => `${photos} ${photos === 1 ? "photo" : "photos"}, ${fish} fish`,
+  // a check is a photo or a typed length
+  fleetSummary: (checks: number, fish: number) => `${checks} ${checks === 1 ? "check" : "checks"}, ${fish} fish`,
   fleetUnder: (n: number) => `${n} flagged undersized`,
   fleetOver: (n: number) => `${n} over the daily limit`,
   fleetSpecies: "Fish checked",
@@ -436,7 +437,7 @@ const ar: Dict = {
   fleetCodeHow: "يفتح كل صياد فحص الصيد، ثم الإعدادات، ثم الانضمام إلى قارب، ويكتب الرمز.",
   fleetDays: "الصيد حسب القارب واليوم",
   fleetNone: "لا توجد فحوص مشتركة بعد.",
-  fleetSummary: (photos: number, fish: number) => `${photos} صورة، ${fish} سمكة`,
+  fleetSummary: (checks: number, fish: number) => `${checks} ${checks === 1 ? "فحص" : "فحوص"}، ${fish} سمكة`,
   fleetUnder: (n: number) => `${n} عُلّمت صغيرة`,
   fleetOver: (n: number) => `${n} فوق الحد اليومي`,
   fleetSpecies: "الأسماك المفحوصة",

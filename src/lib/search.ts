@@ -19,3 +19,14 @@ export function searchSpecies(list: Species[], q: string) {
   if (!k) return list;
   return list.filter((s) => [s.local, s.ar, s.en ?? "", s.latin ?? ""].some((n) => fold(n).includes(k)));
 }
+
+/** A typed number in any digits the phone's keyboard gives: Arabic-Indic (٤٠) and Persian (۴۰) digits become
+ *  40, and the Arabic decimal mark or a comma becomes a point. Anything else is dropped. */
+export function digits(s: string) {
+  return s
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٫,]/g, ".")
+    .replace(/[^0-9.]/g, "")
+    .replace(/(\..*)\./g, "$1");
+}
