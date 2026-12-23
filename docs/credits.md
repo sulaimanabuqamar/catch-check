@@ -20,6 +20,13 @@ What is in the demo videos and where each piece comes from.
 
 The Arabic screen was recorded after a typed 40 cm hamour check on a separate test account.
 
+## Test photos on the deck's phone screens
+
+Made by the team from licensed pictures; none is a photo of a catch.
+
+- Slide 9 (a photo waiting for signal): the faskar from [Acanthopagrus bifasciatus Pakistan 1.jpg](https://commons.wikimedia.org/wiki/File:Acanthopagrus_bifasciatus_Pakistan_1.jpg) by Muhammad Moazzam Khan, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), cut out and laid on [Wood planks](https://polyhaven.com/a/wood_planks) by Amal Kumar via Poly Haven (CC0).
+- Slide 13 (how it measures): the hamour from [Epinephelus coioides Thailand.jpg](https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_Thailand.jpg) by Sahat Ratmuangkhwang, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), cut out and laid on the same planks, with a ruler drawn by the team.
+
 ## Earlier files
 
 - `docs/demo-deck-photo.jpg`: the same hamour with a 30 cm ruler ("UW 280813" by Unterwerk2, [CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:UW_280813.jpg)) at a known scale (true length 38.0 cm; the live AI read 38 cm three times on 14 Dec). Used by the earlier cut of the final video, which had Google Flow scenes.

@@ -40,7 +40,7 @@
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo, the AI's fish and length, KEEP and RELEASE, "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
 | Final demo video (50 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes) and the live app says RELEASE (minimum 45 cm). Sources and licences: [docs/credits.md](docs/credits.md) |
 | Tests on testers' own phones (15–21 Dec) | 10 people signed up (9 on iPhone, 1 on a Mac); 3 took a photo and got an AI reading, and 2 finished a full check and rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Notes: [docs/testing-notes.md](docs/testing-notes.md) |
-| Pitch deck (8 slides) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` |
+| Pitch deck (12 slides and 4 for questions) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | Run it yourself | [Run locally](#run-locally) below |
 
@@ -117,6 +117,7 @@ The left photo is *Micromesistius poutassou* by HulloThere, [CC BY 4.0](https://
 2. Claude lists every number printed on the ruler, then points at two numbered marks (far apart), a third mark between them, the fish's snout and the tip of its tail.
 3. The server does the maths: fish length in pixels ÷ pixels per centimetre between the two marks.
 4. Checks: the third mark must sit where its number says; the two marks must be among the numbers listed; a jump like *…8, 9, 20* (a hidden tens digit) is a misread; the model's own estimate must agree within 20%. If a check fails, the photo is read a second time and the better reading is kept. If it still fails, the app shows the length in amber with *"Check this length against the ruler"*. The angler can always change the number or move the points.
+5. With nothing in the photo to measure against, the length is the model's estimate. When that estimate is from the minimum up to less than 1.1 times it (hamour: 45 to 49 cm), the app gives no keep or release. It says *"Measure it"* and asks for the length (`tooClose()` in `src/lib/verdict.ts`). The same goes for whole-catch photos and photos saved with no signal.
 
 Accuracy test (2026-12-09, `scripts/test-estimate.mjs`, free-licence photos from Wikimedia Commons, live app):
 

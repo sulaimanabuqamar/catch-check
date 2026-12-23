@@ -42,9 +42,8 @@ const allIphone = testers.every((t) => /iOS/.test(t.device));
 const dates = [...new Set(testers.map((t) => t.date))];
 const quote = "The app is very clear and works perfectly.";
 const quoted = testers.find((t) => t.what_went_wrong === quote);
-// Slide 7's AI cost (AED 0.055 a check over 48 readings, 14-22 Dec 2026) was measured from the ai_request
-// events' token counts with the prices in src/lib/insights.ts; it is written in docs/deck/deck.html.
 if (!quoted) throw new Error("The tester quote is not in docs/testing-anonymous.csv any more.");
+if (n !== 10) throw new Error(`Slide 5 says "Ten testers signed up", but docs/testing-anonymous.csv has ${n}.`);
 const day = (d) => d.replace(/ 2026$/, "");
 const when = dates.length > 1 ? `between ${day(dates[0])} and ${dates.at(-1)}` : `on ${dates[0]}`;
 const num = (k) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][k] ?? String(k);
@@ -83,7 +82,7 @@ if (fs.existsSync(path.join(root, "docs/deck/stage-demo.mp4"))) {
 } else console.log("slide 4: no stage video file (docs/deck/stage-demo.mp4); the slide shows the poster if there is one");
 await p.evaluate((pr) => {
   const s = document.getElementById("proof");
-  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("FULL", String(pr.bars[2][1])).replace("RATING", pr.rating);
+  s.innerHTML = s.innerHTML.replace("RATING", pr.rating);
   const max = pr.bars[0][1];
   s.querySelector(".funnel").innerHTML = pr.bars
     .map(([label, v]) => {

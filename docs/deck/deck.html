@@ -84,6 +84,23 @@
   .tag { margin-top: 56px; font-size: 44px; font-weight: 700; }
   .tag .ar { margin-inline-start: 20px; color: var(--sea); }
 
+  /* slide 12: the code, large enough to scan from the seats */
+  .code { flex: 0 0 auto; text-align: center; }
+  .code img { width: 440px; height: 440px; display: block; margin: 0 auto 36px; background: #fff; padding: 32px; border-radius: 32px; box-sizing: content-box; }
+  .code .links { font-size: 34px; }
+  .code .hint { margin-top: 14px; font-size: 26px; color: #8fb0ae; }
+  /* slide 6: one dot per length reading */
+  .dots { flex: 0 0 620px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 22px; }
+  .dots i { aspect-ratio: 1; border-radius: 50%; background: #7fd0c4; }
+  .dots i.off { background: none; border: 5px solid #7fd0c4; }
+  /* question slides: a number and what it is */
+  .facts { flex: 0 0 auto; border-collapse: collapse; }
+  .facts td { padding: 26px 0; font-size: 30px; line-height: 1.35; vertical-align: baseline; max-width: 560px; border-top: 2px solid var(--line); }
+  .dark .facts td { border-color: #2a5a62; }
+  .facts tr:first-child td { border-top: 0; }
+  .facts .big { font-size: 52px; font-weight: 700; color: var(--sea); white-space: nowrap; padding-inline-end: 44px; }
+  .dark .facts .big { color: #fff; }
+
   /* text-only slides */
   .solo .text { flex: 0 1 1560px; max-width: 1560px; }
   .solo h1 { font-size: 118px; line-height: 1.04; max-width: 1560px; }
@@ -131,25 +148,25 @@
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>One photo: the fish, its length, keep or throw&nbsp;back</h1>
+    <h1>One photo: keep or throw&nbsp;back</h1>
     <div class="lines">
-      <p>The app also counts today's catch against the daily&nbsp;limit.</p>
+      <p>Names the fish, measures it, counts today's&nbsp;catch.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Verdict: RELEASE, minimum 45 cm"></div></div><div class="cap">The verdict</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Result: RELEASE, minimum 45 cm"></div></div><div class="cap">The answer</div></div>
     <div><div class="phone"><div class="scr"><img src="en-home-today.jpg" alt="Home: kept today, counted against the daily limit"></div></div><div class="cap">Today's catch</div></div>
   </div>
 </section>
 
-<!-- 3. Why ours answers it -->
+<!-- 3. Why ours -->
 <section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Why ours answers it: it measures and knows the&nbsp;rules</h1>
+    <h1>Abu Dhabi's rules, measured from a&nbsp;photo</h1>
     <div class="lines">
-      <p>FishVerify, Fish Rules, iDfish, FishRight, Fishbrain: none gives Abu Dhabi's rules or measures the fish from the photo.</p>
-      <p>Ras Al Khaimah's app has fishermen drag a line by hand.</p>
+      <p>Fishbrain, FishVerify and Fish Rules do&nbsp;neither.</p>
+      <p>In Arabic and English.</p>
     </div>
   </div>
   <div class="phones">
@@ -164,67 +181,167 @@
   <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline></video>
 </section>
 
-<!-- 5. Real users and results -->
+<!-- 5. Ten testers -->
 <section class="slide light" id="proof">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Real users and results: TESTERS&nbsp;testers, FULL&nbsp;full&nbsp;checks</h1>
+    <h1>Ten testers signed&nbsp;up</h1>
     <blockquote class="q">"The app is very clear and works perfectly."</blockquote>
-    <p class="who">A tester who rated it RATING out of 5. On 5 test photos built from fish pictures, the AI read 58 of 64 lengths within 1&nbsp;cm.</p>
+    <p class="who">Everyone who finished a check rated it RATING out of 5.</p>
   </div>
   <div class="funnel">
     FUNNEL
   </div>
 </section>
 
-<!-- 6. Improved since 19 December -->
+<!-- 6. Accuracy: 22 Dec 2026, live app, 5 whole-catch test photos built from fish pictures (32 fish), each read twice -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Since 19&nbsp;December: a whole catch and a catch&nbsp;map</h1>
+    <h1>58 of 64 lengths within&nbsp;1&nbsp;cm</h1>
     <div class="lines">
-      <p>One photo checks every fish: all <b>32</b> fish on 5 test photos, read within <b>1.5&nbsp;cm</b>.</p>
-      <p>A map in <b>5&nbsp;km</b> squares warns where young fish are being caught.</p>
+      <p>32 fish on 5 whole-catch test photos, read&nbsp;twice.</p>
+    </div>
+  </div>
+  <div class="dots" role="img" aria-label="64 length readings, 58 within 1 cm"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
+  <p class="source">Live app, 22 December 2026. Test photos built from fish pictures of known length.</p>
+</section>
+
+<!-- 7. A whole catch. 57%: naming alone, AED 0.040 a photo against 0.092, 22 Dec 2026 -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>A whole catch in one&nbsp;photo</h1>
+    <div class="lines">
+      <p>Every fish gets its own answer. New since 19&nbsp;December.</p>
+      <p>In testing: a free fish finder, naming <b>57%</b>&nbsp;cheaper.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-batch.jpg" alt="Whole catch: every fish boxed, one marked Check this one"></div></div><div class="cap">A whole catch</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-batch.jpg" alt="Whole catch: every fish boxed, one marked Check this one"></div></div><div class="cap">Five fish, one photo</div></div>
+  </div>
+</section>
+
+<!-- 8. The catch map -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>A map of where young fish are&nbsp;caught</h1>
+    <div class="lines">
+      <p>Shown in <b>5&nbsp;km</b> squares, never the exact&nbsp;spot.</p>
+    </div>
+  </div>
+  <div class="phones">
     <div><div class="phone"><div class="scr"><img src="en-map.jpg" alt="Catch map: one 5 km square tapped, team test data"></div></div><div class="cap">The catch map (team test data)</div></div>
   </div>
 </section>
 
-<!-- 7. Who pays. Photo allowances: at full use the AI cost is at most 40% of the price at the average
-     single-fish photo (AED 0.0543, 75 readings 14-22 Dec); a whole catch uses 2 (average AED 0.0916); src/lib/plans.ts -->
+<!-- 9. No signal -->
 <section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Who pays: anglers and fishing&nbsp;companies</h1>
+    <h1>Works with no&nbsp;signal</h1>
     <div class="lines">
-      <p>Anglers: <b>AED 4.99</b> a month for <b>36</b> photos. Fishermen: AED 19.99 for 147.</p>
-      <p>Companies: <b>AED 49.99</b> per boat for 368 photos, and the owner sees every boat's catch.</p>
+      <p>The photo waits and is checked once you're&nbsp;back.</p>
+      <p>Type the length for an answer&nbsp;offline.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-fleet.jpg" alt="Fleet page: catch by boat and day"></div></div><div class="cap">The owner's fleet page</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-queued.jpg" alt="No signal. Your photo is saved."></div></div><div class="cap">A photo waiting for signal</div></div>
   </div>
-  <p class="source">A single-fish photo uses 1 photo, a whole-catch photo 2. At full use, a plan's AI cost stays under 40% of its price (priced at the average single-fish photo, AED 0.054, 14–22 Dec 2026). Payments in Stripe test mode.</p>
 </section>
 
-<!-- 8. Next steps in Al Dhafra -->
+<!-- 10. Anglers pay (src/lib/plans.ts) -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>Anglers pay AED&nbsp;4.99 a&nbsp;month</h1>
+    <div class="lines">
+      <p><b>36</b> photos a month. Typing a length is always&nbsp;free.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-plans.jpg" alt="Plans screen: Free, Angler, Fisherman"></div></div><div class="cap">The plans</div></div>
+  </div>
+  <p class="source">Payments run in Stripe test mode.</p>
+</section>
+
+<!-- 11. Fishing companies pay (src/lib/plans.ts) -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>Fishing companies pay AED&nbsp;49.99 a&nbsp;boat</h1>
+    <div class="lines">
+      <p>The owner sees every boat's&nbsp;catch.</p>
+      <p><b>368</b> photos a month for each&nbsp;boat.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-fleet.jpg" alt="Fleet page: catch by boat and day"></div></div><div class="cap">The owner's page (team test data)</div></div>
+  </div>
+</section>
+
+<!-- 12. Next steps and the code. The last slide of the pitch: it stays until someone presses. -->
 <section class="slide dark">
   <div class="mark">Team Celestial, Tatweer Hackathon Edition 2</div>
   <div class="text">
-    <h1>Next steps in Al&nbsp;Dhafra</h1>
+    <h1>Next: Al&nbsp;Dhafra's fishing&nbsp;groups</h1>
     <div class="lines">
-      <p>Take it to the <b>24</b> fishing organisations in Al&nbsp;Dhafra we have already listed.</p>
-      <p>Train our own Gulf species model on the photos fishermen choose to share.</p>
+      <p><b>24</b> fishing organisations already&nbsp;listed.</p>
+      <p>Then our own fish model, trained on shared&nbsp;photos.</p>
     </div>
-    <div class="scan">
-      <img src="qr-live.svg" alt="QR code for catch-check.abuqamar.dev">
-      <div>
-        <div class="links"><a href="https://catch-check.abuqamar.dev">catch-check.abuqamar.dev</a></div>
-        <p class="hint">Scan to try it on your phone</p>
-      </div>
+  </div>
+  <div class="code">
+    <img src="qr-live.svg" alt="QR code for catch-check.abuqamar.dev">
+    <div class="links"><a href="https://catch-check.abuqamar.dev">catch-check.abuqamar.dev</a></div>
+    <p class="hint">Scan to try it on your phone</p>
+  </div>
+</section>
+
+<!-- 13-16. For questions only -->
+<section class="slide light">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>How it&nbsp;measures</h1>
+    <div class="lines">
+      <p>With a ruler in the photo, the AI marks the ruler and both ends of the fish, and the app works out the&nbsp;length.</p>
+      <p>With no ruler, the AI estimates. Too close to the minimum, the app says <b>Measure&nbsp;it</b>.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-points.jpg" alt="The length screen: marks on the ruler and on both ends of the fish"></div></div><div class="cap">With a ruler</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-measure-it.jpg" alt="Result: Measure it"></div></div><div class="cap">Too close to call</div></div>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>Test&nbsp;results</h1>
+    <div class="lines">
+    </div>
+  </div>
+  <table class="facts"><tr><td class="big">58 of 64</td><td>whole-catch lengths within 1&nbsp;cm, 22&nbsp;December</td></tr><tr><td class="big">0.5 cm</td><td>average error for one fish beside a flat ruler, 14 test photos, 23&nbsp;December</td></tr><tr><td class="big">11 cm</td><td>average error with nothing to measure against, so near the minimum the app says Measure&nbsp;it</td></tr><tr><td class="big">49 of 49</td><td>automatic tests of the fishing rules passed</td></tr></table>
+</section>
+
+<section class="slide light">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>What the AI&nbsp;costs</h1>
+    <div class="lines">
+      <p>A plan used in full stays under <b>40%</b> of its price in AI&nbsp;cost.</p>
+    </div>
+  </div>
+  <table class="facts"><tr><td class="big">AED 0.054</td><td>one fish, average of 75 readings, 14 to 22 December</td></tr><tr><td class="big">AED 0.092</td><td>a whole-catch photo, which uses 2 photos of the plan</td></tr><tr><td class="big">AED 0.078</td><td>the same photo with our fish finder, in testing</td></tr></table>
+</section>
+
+<section class="slide dark solo">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>Privacy</h1>
+    <div class="lines">
+      <p>The AI reads each photo once, and we don't keep it unless you turn on sharing for training in&nbsp;Settings.</p>
+      <p>The map gets a 5&nbsp;km square only if you say yes. You can delete your account in&nbsp;Settings.</p>
     </div>
   </div>
 </section>
@@ -235,7 +352,7 @@
 if (window.PROOF) {
   const pr = window.PROOF;
   const s = document.getElementById("proof");
-  s.innerHTML = s.innerHTML.replace("TESTERS", String(pr.bars[0][1])).replace("FULL", String(pr.bars[2][1])).replace("RATING", pr.rating);
+  s.innerHTML = s.innerHTML.replace("RATING", pr.rating);
   const max = pr.bars[0][1];
   s.querySelector(".funnel").innerHTML = pr.bars
     .map(([label, v]) => `<div class="row"><div class="top"><span>${label}</span><span class="n">${v}</span></div><div class="bar"><span class="fill" style="width:${Math.max(0, (v / max) * 100)}%"></span></div></div>`)
@@ -246,6 +363,7 @@ const v = document.getElementById("demo-video");
 const hasVideo = () => document.getElementById("demo").classList.add("has-video");
 v.addEventListener("loadedmetadata", hasVideo);
 if (v.readyState >= 1) hasVideo();
+// Slide 12 is the end of the pitch and stays up until someone presses; 13 to 16 are for questions.
 // Presenting: open this file in Chrome. Right arrow / space / click = next, left arrow = back, F = full screen.
 // Slide 4 plays the video with its sound as soon as it comes up and moves to slide 5 when the video ends.
 // The PDF build opens it with ?static, which keeps every slide on the page.
