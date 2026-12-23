@@ -55,8 +55,8 @@ export function Screen({
           barOn ? "border-b border-sep bg-bar backdrop-blur-xl" : "border-b border-transparent"
         } ${over ? `-mb-[calc(max(env(safe-area-inset-top)-5px,0px)+45px)] ${collapsed ? "" : "pointer-events-none opacity-0"}` : ""}`}
       >
-        <div className="grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-2">
-          {/* the side columns stay inside their grid cell, so a long back label shortens instead of running under the title */}
+        <div className="grid h-11 grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center gap-2">
+          {/* a long title moves aside, then shortens, so the back button always shows in full */}
           <div className="flex min-w-0 justify-start overflow-hidden ps-1">
             {back ? (
               <Link href={back.href} onClick={back.onClick} className="flex min-h-11 min-w-0 items-center gap-2 ps-1.5 pe-3 text-body text-label active:opacity-50">

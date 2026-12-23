@@ -98,7 +98,7 @@ Hosting is not included in these numbers.
 
 ## Screenshots
 
-Phone screenshots with demo data (English and Arabic) are in `docs/screenshots/`, taken by `scripts/screenshots.mjs` (before the 23 Dec iPhone redesign; the three at the top of this page are current).
+Phone screenshots with demo data (English and Arabic) are in `docs/screenshots/`, taken by `scripts/screenshots.mjs` (before the new look of 23 Dec; the three at the top of this page are current).
 
 | Home | Fish | Trips | Verdict |
 |---|---|---|---|
