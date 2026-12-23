@@ -25,6 +25,15 @@ function inRange(date: string, from?: string, to?: string) {
   return (!from || date >= from) && (!to || date <= to);
 }
 
+/**
+ * "Measure it": the length is only the AI's guess (nothing in the photo to measure against) and it is from
+ * the minimum up to less than 1.1 times the minimum, so a small error would turn a keep into a fine.
+ */
+export function tooClose(s: Species, guessCm: number | null): boolean {
+  // compared in whole numbers: 45 * 1.1 is 49.50000000000001 in floating point
+  return s.minCm !== null && guessCm !== null && guessCm >= s.minCm && guessCm * 10 < s.minCm * 11;
+}
+
 /** Today's date in Abu Dhabi (UTC+4), as YYYY-MM-DD. */
 export function todayUAE(now = new Date()): string {
   const t = new Date(now.getTime() + 4 * 3600 * 1000);

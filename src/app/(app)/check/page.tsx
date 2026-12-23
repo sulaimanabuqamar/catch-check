@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { findSpecies, SPECIES, Species } from "@/data/species";
 import { digits, searchSpecies } from "@/lib/search";
-import { check, type VerdictType } from "@/lib/verdict";
+import { check, tooClose, type VerdictType } from "@/lib/verdict";
 import {
   feedbackDone,
   getPhoto,
@@ -42,6 +42,7 @@ type Step =
   | "measure"
   | "fish"
   | "verdict"
+  | "tooClose"
   | "feedback"
   | "queued";
 
@@ -55,11 +56,13 @@ export default function CheckPage() {
   const [length, setLength] = useState("");
   const [noRuler, setNoRuler] = useState(false); // the AI looked and found no readable ruler
   const [guess, setGuess] = useState(false); // the AI's length is a guess with no ruler in the photo
+  const [touched, setTouched] = useState(false); // the angler typed or measured the length themselves
   const [askLength, setAskLength] = useState(false); // no length yet, for any reason
   const [unsure, setUnsure] = useState(false); // the AI's two readings disagree: angler should check
   const [failed, setFailed] = useState<EstimateFail | null>(null); // why there is no AI reading
   const [slow, setSlow] = useState(false); // still measuring after 10 s
   const [q, setQ] = useState("");
+  const [focusLength, setFocusLength] = useState(false); // open the keyboard on the length (after "Measure it")
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
   const [aspect, setAspect] = useState(1);
@@ -115,6 +118,8 @@ export default function CheckPage() {
     setLength("");
     setNoRuler(false);
     setGuess(false);
+    setTouched(false);
+    setFocusLength(false);
     setAskLength(false);
     setPts([]);
     setResult(null);
@@ -225,6 +230,12 @@ export default function CheckPage() {
       cm !== null && !Number.isNaN(cm) ? cm : null,
       before,
     ).type;
+    // the AI's own guess, just over the minimum: no answer until the fish is measured. Nothing is saved yet.
+    if (v === "KEEP" && guess && !touched && tooClose(s, cm)) {
+      track("measure_it", { speciesId: s.id, lengthCm: cm, upload: isUpload() });
+      setStep("tooClose");
+      return;
+    }
     const rec = saveCheck({ speciesId: s.id, lengthCm: cm, verdict: v });
     if (pendingId) removePending(pendingId).catch(() => {});
     track("verdict", {
@@ -261,6 +272,7 @@ export default function CheckPage() {
   const nudge = (d: number) => {
     const n = Number(length) || 0;
     setLength(String(Math.max(0, Math.round((n + d) * 2) / 2)));
+    setTouched(true);
     setUnsure(false);
   };
 
@@ -453,6 +465,7 @@ export default function CheckPage() {
             disabled={measured === null}
             onClick={() => {
               if (measured !== null) setLength(String(measured));
+              setTouched(true);
               setTapped(true);
               track("measure_tap_done", { lengthCm: measured, rulerCm });
               setNoRuler(false);
@@ -462,6 +475,46 @@ export default function CheckPage() {
             }}
           >
             {t.next}
+          </PrimaryButton>
+        </div>
+      </Screen>
+    );
+  }
+
+  // ---------- too close to the minimum to call from a guess
+  if (step === "tooClose" && species) {
+    return (
+      <Screen title={t.verdictTitle} large={false} leading={cancel}>
+        <div className="relative mt-2 overflow-hidden rounded-[22px]">
+          {photo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photo} alt={name(species)} className="aspect-[4/3] w-full object-cover" />
+          ) : (
+            <FishPhoto id={species.id} alt={name(species)} className="aspect-[4/3] w-full" />
+          )}
+          <div className="stamp absolute inset-x-0 bottom-0 bg-limit-fill px-5 pb-4 pt-3 text-white">
+            <p className="text-[clamp(2.4rem,13vw,3.4rem)] font-bold leading-none tracking-tight">{t.measureIt}</p>
+            <p className="mt-1.5 text-body">{t.tooClose}</p>
+          </div>
+        </div>
+        <Section>
+          <Row detail={t.aboutCm(Number(length))}>
+            <span className="font-semibold">{name(species)}</span>
+          </Row>
+        </Section>
+        <div className="mt-8">
+          <PrimaryButton
+            onClick={() => {
+              track("type_length_start", { measureIt: true });
+              setLength("");
+              setGuess(false);
+              setUnsure(false);
+              setAskLength(true);
+              setFocusLength(true);
+              setStep("review");
+            }}
+          >
+            {t.typeLength}
           </PrimaryButton>
         </div>
       </Screen>
@@ -661,9 +714,11 @@ export default function CheckPage() {
               value={length}
               onChange={(e) => {
                 setLength(digits(e.target.value));
+                setTouched(true);
                 setUnsure(false);
               }}
               placeholder="0"
+              autoFocus={focusLength}
               aria-label={t.length}
               className="w-28 bg-transparent text-center text-[44px] font-semibold tabular-nums leading-[52px] outline-none placeholder:text-label3"
             />

@@ -1,7 +1,8 @@
 "use client";
 
 // Batch check: one photo of a whole catch with a ruler. Every fish gets a box on the photo; fish under
-// their minimum say "Check this one", fish within 10% of it say "Measure by hand", and species over the
+// their minimum say "Check this one", fish within 10% of it say "Measure by hand" ("Measure it" when there
+// was nothing to measure against and the guess is just over the minimum), and species over the
 // daily limit in this photo are listed. The full verdict for one fish stays on the Check screen.
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -10,7 +11,8 @@ import { getPhoto, isUpload } from "@/lib/store";
 import { setScreen, track } from "@/lib/track";
 import { batchCheck, type BatchFish } from "@/lib/batch";
 import type { EstimateFail } from "@/lib/estimate";
-import { todayUAE } from "@/lib/verdict";
+import { digits } from "@/lib/search";
+import { todayUAE, tooClose } from "@/lib/verdict";
 import { useLang } from "@/components/useLang";
 import CameraInput from "@/components/CameraInput";
 import { CameraIcon } from "@/components/icons";
@@ -19,12 +21,13 @@ import { shareFish, useFleetMe } from "@/components/useFleetMe";
 import LocationAsk from "@/components/LocationAsk";
 import { shareToMap } from "@/lib/location";
 import { tier } from "@/lib/plans";
-import { borderedClass, primaryClass, Screen, Section, Segmented, textButtonClass, TextButton } from "@/components/ios";
+import { borderedClass, primaryClass, PrimaryButton, Screen, Section, Segmented, Sheet, textButtonClass, TextButton } from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
 import { useRouter } from "next/navigation";
 
 type Flag = "check" | "hand" | "ok";
-type Row = { n: number; f: BatchFish; s: Species | null; flag: Flag; why: string };
+// measure: the length is only a guess, just over the minimum ("Measure it", with a button to type it)
+type Row = { n: number; f: BatchFish; s: Species | null; flag: Flag; why: string; measure?: boolean };
 
 const COLOR: Record<Flag, string> = {
   check: "border-release-fill",
@@ -46,6 +49,10 @@ export default function BatchPage() {
   const [step, setStep] = useState<"start" | "measuring" | "result">(photo ? "measuring" : "start");
   const [fish, setFish] = useState<BatchFish[]>([]);
   const [rulerOk, setRulerOk] = useState(true);
+  const [rulerSeen, setRulerSeen] = useState(true); // there is something in the photo to measure against
+  const [typed, setTyped] = useState<Record<number, number>>({}); // lengths the angler measured, by fish number
+  const [typing, setTyping] = useState<number | null>(null); // the fish whose length is being typed
+  const [entry, setEntry] = useState("");
   const [failed, setFailed] = useState<EstimateFail | null>(null);
   const [slow, setSlow] = useState(false);
   const [boat, setBoat] = useState(false);
@@ -58,6 +65,8 @@ export default function BatchPage() {
     setBatchId(null);
     setActions({});
     setMapped(false);
+    setTyped({});
+    setTyping(null);
   }
 
   useEffect(() => setScreen(`batch:${step}`), [step]);
@@ -75,6 +84,7 @@ export default function BatchPage() {
       } else {
         setFish(r.fish);
         setRulerOk(r.rulerVisible && r.rulerOk);
+        setRulerSeen(r.rulerVisible);
       }
       setStep("result");
     });
@@ -87,11 +97,14 @@ export default function BatchPage() {
   const date = todayUAE();
   // One species' flag for a length. Protected beats everything; then under 90% of the minimum, then
   // within 10% of it (or no sure length), then fine.
-  const judge = (s: Species | null, f: BatchFish): { flag: Flag; why: string } => {
+  // A length the angler typed is judged exactly at the minimum.
+  const judge = (s: Species | null, f: BatchFish, own?: number): { flag: Flag; why: string; measure?: boolean } => {
     if (!s) return { flag: "hand", why: t.batchUnknown };
     if (s.protected?.some((p) => (!p.from || date >= p.from) && (!p.to || date <= p.to)))
       return { flag: "check", why: t.reasonProtected };
     if (s.minCm === null) return { flag: "ok", why: t.reasonNoRule };
+    if (own !== undefined) return own < s.minCm ? { flag: "check", why: t.batchUnder(s.minCm) } : { flag: "ok", why: t.reasonOk };
+    if (!rulerSeen && f.method === "estimate" && tooClose(s, f.lengthCm)) return { flag: "hand", why: t.tooClose, measure: true };
     if (f.lengthCm === null || f.unsure) return { flag: "hand", why: t.batchClose(s.minCm) };
     if (f.lengthCm < s.minCm * 0.9) return { flag: "check", why: t.batchUnder(s.minCm) };
     if (f.lengthCm <= s.minCm * 1.1) return { flag: "hand", why: t.batchClose(s.minCm) };
@@ -103,7 +116,8 @@ export default function BatchPage() {
     () =>
       fish.map((f, i) => {
         const s = f.speciesId ? (findSpecies(f.speciesId) ?? null) : null;
-        let { flag, why } = judge(s, f);
+        const own = typed[i + 1];
+        let { flag, why, measure } = judge(s, f, own);
         // Look-alike emperors and breams have different minimums. Unless the AI is sure of the species,
         // the strictest rule among its other guesses decides the flag, so a wrong name cannot make a
         // small fish look fine.
@@ -111,16 +125,17 @@ export default function BatchPage() {
           for (const id of f.candidates) {
             const c = findSpecies(id);
             if (!c) continue;
-            const j = judge(c, f);
+            const j = judge(c, f, own);
             if (RANK[j.flag] > RANK[flag]) {
               flag = j.flag;
+              measure = false;
               why = `${j.why} ${t.batchIfItIs(name(c))}`;
             }
           }
-        return { n: i + 1, f, s, flag, why };
+        return { n: i + 1, f: own === undefined ? f : { ...f, lengthCm: own, unsure: false }, s, flag, why, measure };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [fish, date, t],
+    [fish, date, t, typed, rulerSeen],
   );
 
   const over = useMemo(() => {
@@ -267,7 +282,7 @@ export default function BatchPage() {
               }`}
             >
               {r.n}
-              {r.flag === "check" ? ` ${t.batchCheckThis}` : r.flag === "hand" ? ` ${t.batchByHand}` : ""}
+              {r.flag === "check" ? ` ${t.batchCheckThis}` : r.measure ? ` ${t.measureIt}` : r.flag === "hand" ? ` ${t.batchByHand}` : ""}
             </span>
           </div>
         ))}
@@ -293,7 +308,7 @@ export default function BatchPage() {
       ) : (
         <>
           <p className="mt-5 px-1 text-title2 font-bold">{t.batchFound(rows.length)}</p>
-          {rows.length > 0 && <LocationAsk delayMs={2500} onYes={() => shareToMap("batch", mapFish())} />}
+          {rows.length > 0 && <LocationAsk ready={typing === null} delayMs={2500} onYes={() => shareToMap("batch", mapFish())} />}
           {((!rulerOk && rows.length > 0) || over.length > 0) && (
             <div className="mt-1 space-y-1 px-1">
               {!rulerOk && rows.length > 0 && <p className="text-subhead font-semibold text-limit">{t.batchNoRuler}</p>}
@@ -345,9 +360,22 @@ export default function BatchPage() {
                     )}
                   </p>
                   <p className={`mt-0.5 text-footnote ${r.flag === "check" ? "font-semibold text-release" : r.flag === "hand" ? "font-semibold text-limit" : "text-label2"}`}>
-                    {r.flag === "check" ? `${t.batchCheckThis}: ` : r.flag === "hand" ? `${t.batchByHand}: ` : ""}
+                    {r.flag === "check" ? `${t.batchCheckThis}: ` : r.measure ? `${t.measureIt}: ` : r.flag === "hand" ? `${t.batchByHand}: ` : ""}
                     {r.why}
                   </p>
+                  {r.measure && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        track("type_length_start", { measureIt: true, batch: true });
+                        setEntry("");
+                        setTyping(r.n);
+                      }}
+                      className={`${borderedClass} mt-2 text-subhead`}
+                    >
+                      {t.typeLength}
+                    </button>
+                  )}
                   {fleetBoat && batchId && r.flag !== "ok" && (
                     <div className="mt-2 flex gap-2" role="group" aria-label={t.whatDid}>
                       {(["released", "kept"] as const).map((a) => (
@@ -373,6 +401,34 @@ export default function BatchPage() {
           </Section>
         </>
       )}
+
+      <Sheet open={typing !== null} onClose={() => setTyping(null)} title={t.typeLength}>
+        <div className="flex items-baseline justify-center gap-1.5 py-4" dir="ltr">
+          <input
+            autoFocus
+            inputMode="decimal"
+            value={entry}
+            onChange={(e) => setEntry(digits(e.target.value))}
+            placeholder="0"
+            aria-label={t.length}
+            className="w-28 bg-transparent text-center text-[44px] font-semibold tabular-nums leading-[52px] outline-none placeholder:text-label3"
+          />
+          <span className="text-title3 text-label2">{t.cm}</span>
+        </div>
+        <PrimaryButton
+          disabled={!(Number(entry) > 0)}
+          onClick={() => {
+            const cm = Number(entry);
+            if (typing !== null && cm > 0) {
+              setTyped((x) => ({ ...x, [typing]: cm }));
+              track("batch_length_typed", { lengthCm: cm });
+            }
+            setTyping(null);
+          }}
+        >
+          {t.check}
+        </PrimaryButton>
+      </Sheet>
 
       <div className="mt-8">
         <CameraInput to="/batch" ariaLabel={t.batchAgain} className={primaryClass}>

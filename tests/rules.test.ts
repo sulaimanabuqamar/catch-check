@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { SPECIES } from "../src/data/species.ts";
 import { SOURCES } from "../src/data/sources.ts";
-import { check } from "../src/lib/verdict.ts";
+import { check, tooClose } from "../src/lib/verdict.ts";
 
 const SRC = JSON.parse(readFileSync(new URL("./sources-2026-12-23.json", import.meta.url), "utf8"));
 const byId = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
@@ -132,4 +132,18 @@ test("Arabic counts on the owner's page agree with the number", async () => {
   assert.equal(DICT.ar.fleetSummary(2, 2), "فحصان، سمكتان");
   assert.equal(DICT.ar.fleetSummary(3, 5), "3 فحوص، 5 سمكات");
   assert.equal(DICT.ar.fleetSummary(12, 40), "12 فحصًا، 40 سمكة");
+});
+
+test("Measure it: from the minimum up to less than 1.1 times it, for every fish with a minimum", () => {
+  const hamour = byId["hamour"];
+  assert.deepEqual([44.5, 45, 49, 49.5, 55, null].map((cm) => tooClose(hamour, cm)), [false, true, true, false, false, false]);
+  for (const s of SPECIES) {
+    if (s.minCm === null) {
+      assert.equal(tooClose(s, 30), false, s.id);
+      continue;
+    }
+    assert.equal(tooClose(s, s.minCm - 0.5), false, s.id);
+    assert.equal(tooClose(s, s.minCm), true, s.id);
+    assert.equal(tooClose(s, (s.minCm * 11) / 10), false, s.id);
+  }
 });
