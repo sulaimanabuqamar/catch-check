@@ -24,10 +24,11 @@ import { estimate, type EstimateFail, type Guess } from "@/lib/estimate";
 import { addPending, getPending, removePending } from "@/lib/pending";
 import { shortReason, VERDICT_BG } from "@/lib/reason";
 import { useLang } from "@/components/useLang";
-import CameraInput from "@/components/CameraInput";
+import PhotoButton from "@/components/PhotoButton";
+import Nav from "@/components/Nav";
 import FishPhoto from "@/components/FishPhoto";
-import { CameraIcon } from "@/components/icons";
-import { borderedClass, primaryClass, PrimaryButton, Row, Screen, SearchField, Section, Segmented, TextButton, textButtonClass } from "@/components/ios";
+import { ScanFishIcon } from "@/components/icons";
+import { barButtonClass, borderedClass, primaryClass, PrimaryButton, ResultCard, Row, Screen, SearchField, Section, Segmented, tabsRoom, TextButton, thumbClass } from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
 import { usePlan } from "@/components/usePlan";
 import { shareFish, useFleetMe } from "@/components/useFleetMe";
@@ -276,14 +277,26 @@ export default function CheckPage() {
     setUnsure(false);
   };
 
+  // Leaving clears the photo once this screen is gone, so the start step doesn't flash on the way out.
+  const leaving = useRef(false);
+  useEffect(
+    () => () => {
+      if (leaving.current) setPhoto(null);
+    },
+    [],
+  );
+  const leave = () => {
+    leaving.current = true;
+  };
+  const home = { href: "/", label: t.home, onClick: leave };
   const cancel = (
     <Link
       href="/"
       onClick={() => {
         track("check_cancel", { step });
-        setPhoto(null);
+        leave();
       }}
-      className={textButtonClass}
+      className={barButtonClass}
     >
       {t.cancel}
     </Link>
@@ -340,15 +353,12 @@ export default function CheckPage() {
     return (
       <Screen title={t.checkAFish} large={false} leading={cancel}>
         <div className="flex min-h-[62dvh] flex-col justify-center">
-          <CameraInput ariaLabel={t.takePhoto} className={primaryClass}>
-            <CameraIcon size={22} />
-            {t.takePhoto}
-          </CameraInput>
-          <CameraInput library ariaLabel={t.choosePhoto} className={`${textButtonClass} mt-2 w-full`}>
-            {t.choosePhoto}
-          </CameraInput>
+          <PhotoButton label={t.checkAFish} className={primaryClass}>
+            <ScanFishIcon size={30} />
+            {t.checkAFish}
+          </PhotoButton>
           <TextButton
-            className="w-full"
+            className="mt-px w-full"
             onClick={() => {
               track("type_length_start");
               setStep("review");
@@ -391,18 +401,19 @@ export default function CheckPage() {
         title={t.whichFish}
         large={false}
         leading={
-          <TextButton onClick={() => setStep("review")}>{t.cancel}</TextButton>
+          <button type="button" className={barButtonClass} onClick={() => setStep("review")}>
+            {t.cancel}
+          </button>
         }
       >
-        <div className="sticky top-[calc(env(safe-area-inset-top)+44px)] z-20 -mx-4 bg-bg px-4 pb-2 pt-1">
+        <div className="sticky top-[calc(max(env(safe-area-inset-top)-5px,0px)+45px)] z-20 -mx-page bg-bg px-page pb-2 pt-1">
           <SearchField value={q} onChange={setQ} placeholder={t.searchFish} />
         </div>
-        <Section>
+        <Section className="!mt-2">
           {list.map((s) => (
             <Row
               key={s.id}
-              inset={84}
-              leading={<FishPhoto id={s.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
+              leading={<FishPhoto id={s.id} alt="" thumb className={thumbClass} />}
               sub={s.minCm !== null ? `${s.minCm} ${t.cm}` : undefined}
               checked={species?.id === s.id}
               onClick={() => {
@@ -410,7 +421,7 @@ export default function CheckPage() {
                 setStep("review");
               }}
             >
-              {name(s)}
+              <span className="font-semibold">{name(s)}</span>
             </Row>
           ))}
         </Section>
@@ -426,7 +437,9 @@ export default function CheckPage() {
         title={t.measureByTap}
         large={false}
         leading={
-          <TextButton onClick={() => setStep("review")}>{t.cancel}</TextButton>
+          <button type="button" className={barButtonClass} onClick={() => setStep("review")}>
+            {t.cancel}
+          </button>
         }
       >
         <p className="mt-2 min-h-[50px] text-center text-title3 font-semibold" aria-live="polite">
@@ -484,24 +497,12 @@ export default function CheckPage() {
   // ---------- too close to the minimum to call from a guess
   if (step === "tooClose" && species) {
     return (
-      <Screen title={t.verdictTitle} large={false} leading={cancel}>
-        <div className="relative mt-2 overflow-hidden rounded-[22px]">
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={name(species)} className="aspect-[4/3] w-full object-cover" />
-          ) : (
-            <FishPhoto id={species.id} alt={name(species)} className="aspect-[4/3] w-full" />
-          )}
-          <div className="stamp absolute inset-x-0 bottom-0 bg-limit-fill px-5 pb-4 pt-3 text-white">
-            <p className="text-[clamp(2.4rem,13vw,3.4rem)] font-bold leading-none tracking-tight">{t.measureIt}</p>
-            <p className="mt-1.5 text-body">{t.tooClose}</p>
-          </div>
-        </div>
-        <Section>
-          <Row detail={t.aboutCm(Number(length))}>
-            <span className="font-semibold">{name(species)}</span>
-          </Row>
-        </Section>
+      <Screen title={t.verdictTitle} large={false} bareTitle back={home}>
+        <ResultCard photo={photo} id={species.id} alt={name(species)} fill="bg-limit-fill" word={t.measureIt} reason={t.tooClose} />
+        <p className="flex items-baseline justify-between gap-3 pt-[21px] text-[22px] leading-[28px]">
+          <span className="font-semibold">{name(species)}</span>
+          <span className="shrink-0">{t.aboutCm(Number(length))}</span>
+        </p>
         <div className="mt-8">
           <PrimaryButton
             onClick={() => {
@@ -517,6 +518,8 @@ export default function CheckPage() {
             {t.typeLength}
           </PrimaryButton>
         </div>
+        <div className={tabsRoom} />
+        <Nav onLeave={leave} />
       </Screen>
     );
   }
@@ -525,25 +528,16 @@ export default function CheckPage() {
   if (step === "verdict" && species && result) {
     const { v, rec, before } = result;
     return (
-      <Screen title={t.verdictTitle} large={false}>
-        <div className="relative mt-2 overflow-hidden rounded-[22px]">
-          {photo ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={photo} alt={name(species)} className="aspect-[4/3] w-full object-cover" />
-          ) : (
-            <FishPhoto id={species.id} alt={name(species)} className="aspect-[4/3] w-full" />
+      <Screen title={t.verdictTitle} large={false} bareTitle back={home}>
+        <ResultCard photo={photo} id={species.id} alt={name(species)} fill={VERDICT_BG[v]} word={t[v]} reason={shortReason(t, species, v, before)} />
+        <p className="flex items-baseline justify-between gap-3 pt-[21px] text-[22px] leading-[28px]">
+          <span className="font-semibold">{name(species)}</span>
+          {rec.lengthCm !== null && (
+            <span className="shrink-0">
+              {rec.lengthCm} {t.cm}
+            </span>
           )}
-          <div className={`stamp absolute inset-x-0 bottom-0 px-5 pb-4 pt-3 text-white ${VERDICT_BG[v]}`}>
-            <p className="text-[clamp(2.4rem,13vw,3.4rem)] font-bold leading-none tracking-tight">{t[v]}</p>
-            <p className="mt-1.5 text-body">{shortReason(t, species, v, before)}</p>
-          </div>
-        </div>
-
-        <Section>
-          <Row detail={rec.lengthCm !== null ? `${rec.lengthCm} ${t.cm}` : undefined}>
-            <span className="font-semibold">{name(species)}</span>
-          </Row>
-        </Section>
+        </p>
 
         {/* the map question waits until the answer has been read: after "Would you have kept it?", or 2.5 s on a KEEP */}
         <LocationAsk
@@ -552,7 +546,7 @@ export default function CheckPage() {
           onYes={() => shareToMap("single", [{ species: species.id, flagged: v === "RELEASE" }])}
         />
 
-        <div className="mt-8">
+        <div className="mt-[34px]">
           {v === "KEEP" ? (
             <>
               <PrimaryButton
@@ -579,8 +573,8 @@ export default function CheckPage() {
           ) : boat && fleetId && !answered ? (
             // on a fleet boat: the owner sees what was done with a fish that should not be kept
             <>
-              <p className="text-center text-title3 font-semibold">{t.whatDid}</p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <p className="text-center text-[18px] font-semibold">{t.whatDid}</p>
+              <div className="mt-[18px] grid grid-cols-2 gap-[12px]">
                 {(["released", "kept"] as const).map((a) => (
                   <button
                     key={a}
@@ -590,7 +584,7 @@ export default function CheckPage() {
                       shareFish([{ id: fleetId, kind: "action", action: a }]);
                       setAnswered(true);
                     }}
-                    className={`${borderedClass} h-[52px]`}
+                    className={`${borderedClass} h-[56px] text-[18px]`}
                   >
                     {a === "released" ? t.didRelease : t.didKeep}
                   </button>
@@ -601,8 +595,8 @@ export default function CheckPage() {
             <PrimaryButton onClick={finish}>{t.done}</PrimaryButton>
           ) : (
             <>
-              <p className="text-center text-title3 font-semibold">{t.wouldYou}</p>
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <p className="text-center text-[18px] font-semibold">{t.wouldYou}</p>
+              <div className="mt-[18px] grid grid-cols-2 gap-[12px]">
                 {[true, false].map((yes) => (
                   <button
                     key={String(yes)}
@@ -611,7 +605,7 @@ export default function CheckPage() {
                       track("proof_answer", { speciesId: species.id, verdict: v, wouldHaveKept: yes });
                       setAnswered(true);
                     }}
-                    className={`${borderedClass} h-[52px]`}
+                    className={`${borderedClass} h-[56px] text-[18px]`}
                   >
                     {yes ? t.yes : t.no}
                   </button>
@@ -620,6 +614,8 @@ export default function CheckPage() {
             </>
           )}
         </div>
+        <div className={tabsRoom} />
+        <Nav onLeave={leave} />
       </Screen>
     );
   }
@@ -645,7 +641,7 @@ export default function CheckPage() {
       )}
 
       {failed && (
-        <div role="alert" className="mt-4 px-4">
+        <div role="alert" className="mt-4">
           <p className="text-footnote text-limit">{planFail ? t.limitBody : t.aiFail[failed]}</p>
           {!planFail && (
             <TextButton className="-ms-2" onClick={() => setStep("estimating")}>
@@ -662,8 +658,7 @@ export default function CheckPage() {
       >
         {species ? (
           <Row
-            inset={84}
-            leading={<FishPhoto id={species.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
+            leading={<FishPhoto id={species.id} alt="" thumb className={thumbClass} />}
             detail={t.change}
             chevron
             onClick={() => setStep("fish")}
@@ -675,11 +670,10 @@ export default function CheckPage() {
             {cands.map((c) => (
               <Row
                 key={c.id}
-                inset={84}
-                leading={<FishPhoto id={c.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
+                leading={<FishPhoto id={c.id} alt="" thumb className={thumbClass} />}
                 onClick={() => pick(c, "candidate")}
               >
-                {name(c)}
+                <span className="font-semibold">{name(c)}</span>
               </Row>
             ))}
             <Row tone="accent" chevron onClick={() => setStep("fish")}>
@@ -694,21 +688,21 @@ export default function CheckPage() {
       </Section>
 
       <Section
-        header={<span className={unsure ? "font-semibold text-limit" : ""}>{lengthLabel}</span>}
+        header={<span className={unsure ? "text-limit" : ""}>{lengthLabel}</span>}
         footer={
           photo &&
           (askLength || pts.length === 4) && (
-            <button type="button" onClick={() => setStep("measure")} className="-ms-1 min-h-11 px-1 text-footnote text-accent">
+            <button type="button" onClick={() => setStep("measure")} className="min-h-11 text-subhead text-accent">
               {pts.length === 4 ? t.adjust : t.measureByTap}
             </button>
           )
         }
       >
-        <div className="ios-row relative flex items-center justify-between gap-2 px-3 py-2" dir="ltr">
-          <button type="button" onClick={() => nudge(-0.5)} aria-label="−0.5" className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
+        <div className="ios-row relative flex items-center justify-between gap-2 py-3" dir="ltr">
+          <button type="button" onClick={() => nudge(-0.5)} aria-label="−0.5" className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
             −
           </button>
-          <div className="flex items-baseline gap-1.5">
+          <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5">
             <input
               inputMode="decimal"
               value={length}
@@ -720,11 +714,12 @@ export default function CheckPage() {
               placeholder="0"
               autoFocus={focusLength}
               aria-label={t.length}
-              className="w-28 bg-transparent text-center text-[44px] font-semibold tabular-nums leading-[52px] outline-none placeholder:text-label3"
+              style={{ width: `${Math.max(1, length.length) + 0.3}ch` }}
+              className="bg-transparent text-center text-[48px] font-bold tabular-nums leading-[52px] outline-none placeholder:text-label3"
             />
             <span className="text-title3 text-label2">{t.cm}</span>
-          </div>
-          <button type="button" onClick={() => nudge(0.5)} aria-label="+0.5" className="flex h-11 w-11 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
+          </label>
+          <button type="button" onClick={() => nudge(0.5)} aria-label="+0.5" className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
             +
           </button>
         </div>
@@ -775,7 +770,7 @@ function Marks({ pts }: { pts: Pt[] }) {
       {pts.map((p, i) => (
         <span
           key={i}
-          className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-[#1a7076]"}`}
+          className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-[#1f7a80]"}`}
           style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
         />
       ))}

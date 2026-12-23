@@ -1,7 +1,8 @@
 // Catch Check service worker: cache first, refresh in the background.
 // The rules ship inside the app bundle, so a cached app = cached rules. Fish photos are cached as they are viewed.
-const CACHE = "catch-check-v9";
+const CACHE = "catch-check-v10";
 const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules", "/batch", "/map", "/plans"];
+const THUMBS = ["bisar", "dhila", "dorado", "farsh", "faskar", "gabit", "great-barracuda", "hamour-suman", "hamour", "jash-sal", "jash-zarya", "jid", "kanaad", "kawakawa", "kofer", "parrotfish", "safi", "sekal", "shaari", "shark", "shekhali", "sooli", "yanam", "yellowfin-tuna", "zeraidi"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
@@ -17,6 +18,16 @@ self.addEventListener("install", (e) => {
           for (const m of html.matchAll(/\/_next\/static\/[^"'\\\s)]+/g)) files.add(m[0].replace(/&amp;/g, "&"));
         }
         await Promise.allSettled([...files].map((f) => c.add(f)));
+        // the app's fonts are named inside the styles
+        const fonts = new Set();
+        for (const f of files) {
+          if (!/\.css(\?|$)/.test(f)) continue;
+          const css = await (await c.match(f))?.text();
+          for (const m of (css ?? "").matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) fonts.add(new URL(m[1], new URL(f, self.location.origin)).pathname);
+        }
+        await Promise.allSettled([...fonts].map((f) => c.add(f)));
+        // the small fish pictures in the lists
+        await Promise.allSettled(THUMBS.map((id) => c.add(`/fish/thumb/${id}.jpg`)));
       })
       .then(() => self.skipWaiting()),
   );

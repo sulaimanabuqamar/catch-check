@@ -75,9 +75,9 @@ export default function PlansPage() {
   const pickTier = TIERS.find((x) => x.id === pick) ?? null;
   return (
     <Screen title={t.plansTitle} large={false} back={{ href: "/settings", label: t.settings }}>
-      {note === "done" && <p className="mt-3 px-4 text-footnote font-semibold text-keep">{t.plansDone}</p>}
+      {note === "done" && <p className="mt-3 text-footnote font-semibold text-keep">{t.plansDone}</p>}
       {note === null && new URLSearchParams(typeof window === "undefined" ? "" : window.location.search).has("session") && (
-        <p className="mt-3 px-4 text-footnote text-label2">{t.plansConfirming}</p>
+        <p className="mt-3 text-footnote text-label2">{t.plansConfirming}</p>
       )}
 
       {plan && (
@@ -97,7 +97,7 @@ export default function PlansPage() {
               checked={mine}
               onClick={can ? () => setPick(x.id) : undefined}
               ariaLabel={t.tierName[x.id]}
-              sub={`${x.perBoat ? t.plansPhotosBoat(x.photos) : t.plansPhotos(x.photos)}. ${x.batch ? t.plansBatch : t.plansSingle}${x.perBoat ? `. ${t.plansFleet}` : ""}.`}
+              sub={`${x.perBoat ? t.plansPhotosBoat(x.photos) : t.plansPhotos(x.photos)}. ${x.batch ? t.plansBatch : t.plansSingle}${x.perBoat ? t.plansFleet : ""}.`}
               detail={
                 <span className="block leading-tight">
                   <span className="block text-label">AED {x.priceAed.toFixed(2)}</span>
@@ -123,12 +123,12 @@ export default function PlansPage() {
       <Sheet open={pickTier !== null} onClose={() => setPick(null)} title={pickTier ? t.tierName[pickTier.id] : ""} grouped>
         {pickTier && (
           <>
-            <div className="px-2 pt-2 text-center">
+            <div className="pt-2 text-center">
               <p className="text-title1 font-bold">AED {pickTier.priceAed.toFixed(2)}</p>
               <p className="text-subhead text-label2">{pickTier.perBoat ? t.plansPerBoat : t.plansMonth}</p>
               <p className="mx-auto mt-3 max-w-[22rem] text-body">
                 {pickTier.perBoat ? t.plansPhotosBoat(pickTier.photos) : t.plansPhotos(pickTier.photos)}. {pickTier.batch ? t.plansBatch : t.plansSingle}
-                {pickTier.perBoat ? `. ${t.plansFleet}` : ""}.
+                {pickTier.perBoat ? t.plansFleet : ""}.
               </p>
             </div>
             {pickTier.perBoat && (
@@ -159,7 +159,7 @@ export default function PlansPage() {
                 {t.notNow}
               </TextButton>
             </div>
-            <p className="px-4 pt-2 text-center text-footnote text-label2">{t.plansTest}</p>
+            <p className="pt-2 text-center text-footnote text-label2">{t.plansTest}</p>
           </>
         )}
       </Sheet>

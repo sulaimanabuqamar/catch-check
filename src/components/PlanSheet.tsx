@@ -25,7 +25,7 @@ export default function PlanSheet({
     kind === "tier" ? t.tierTitle : plan && plan.tier !== "free" ? t.limitPaid(plan.allowance) : t.limitFree(plan?.allowance ?? 10);
   return (
     <Sheet open={open} onClose={onClose} title={title} bare>
-      <div className="px-2 pb-2 pt-3 text-center">
+      <div className="pb-2 pt-3 text-center">
         <h2 className="text-title2 font-bold">{title}</h2>
         <p className="mx-auto mt-2 max-w-[22rem] text-body text-label2">{kind === "tier" ? t.tierBody : t.limitBody}</p>
       </div>

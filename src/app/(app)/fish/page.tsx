@@ -30,7 +30,7 @@ export default function FishPage() {
 
   return (
     <Screen title={t.fish}>
-      <div className="mb-1 mt-1">
+      <div className="mb-1">
         <SearchField value={q} onChange={setQ} placeholder={t.searchFish} />
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-5">
@@ -46,7 +46,7 @@ export default function FishPage() {
                 }}
                 className="block w-full text-start active:opacity-70"
               >
-                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full rounded-[16px]" />
+                <FishPhoto id={s.id} alt={name(s)} className="aspect-[4/3] w-full rounded-[14px]" />
                 <p className="mt-2 text-subhead font-semibold leading-tight">{name(s)}</p>
                 <p className="mt-0.5 text-footnote text-label2">
                   {st === "protected" ? (
@@ -74,7 +74,7 @@ export default function FishPage() {
     return (
       <>
         <FishPhoto id={s.id} alt={name(s)} className="aspect-[16/10] w-full rounded-[22px]" />
-        <div className="px-1 pt-4">
+        <div className="pt-4">
           <h2 className="text-title2 font-bold">{name(s)}</h2>
           {sub(s) && <p className="text-subhead text-label2">{sub(s)}</p>}
         </div>

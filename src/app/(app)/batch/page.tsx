@@ -14,14 +14,15 @@ import type { EstimateFail } from "@/lib/estimate";
 import { digits } from "@/lib/search";
 import { todayUAE, tooClose } from "@/lib/verdict";
 import { useLang } from "@/components/useLang";
-import CameraInput from "@/components/CameraInput";
-import { CameraIcon } from "@/components/icons";
+import PhotoButton from "@/components/PhotoButton";
+import Nav from "@/components/Nav";
+import { ScanFishIcon } from "@/components/icons";
 import { usePlan } from "@/components/usePlan";
 import { shareFish, useFleetMe } from "@/components/useFleetMe";
 import LocationAsk from "@/components/LocationAsk";
 import { shareToMap } from "@/lib/location";
 import { tier } from "@/lib/plans";
-import { borderedClass, primaryClass, PrimaryButton, Screen, Section, Segmented, Sheet, textButtonClass, TextButton } from "@/components/ios";
+import { barButtonClass, borderedClass, primaryClass, PrimaryButton, Screen, Section, Segmented, Sheet, tabsRoom, TextButton } from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
 import { useRouter } from "next/navigation";
 
@@ -186,7 +187,7 @@ export default function BatchPage() {
   }, [step, failed, fleetBoat, rows, batchId]);
 
   const home = (
-    <Link href="/" className={textButtonClass}>
+    <Link href="/" className={barButtonClass}>
       {t.cancel}
     </Link>
   );
@@ -196,7 +197,7 @@ export default function BatchPage() {
   if (step === "start" || !photo) {
     return (
       <Screen title={t.batchTitle} large={false} leading={home}>
-        <p className="mt-3 px-1 text-body text-label2">{t.batchHow}</p>
+        <p className="mt-3 text-body text-label2">{t.batchHow}</p>
         <div className="mt-8">
           {locked ? (
             <PlanSheet
@@ -209,19 +210,14 @@ export default function BatchPage() {
               }}
             />
           ) : (
-            <>
-              <CameraInput to="/batch" ariaLabel={t.batchTake} className={primaryClass}>
-                <CameraIcon size={22} />
-                {t.batchTake}
-              </CameraInput>
-              <CameraInput to="/batch" library ariaLabel={t.batchChoose} className={`${textButtonClass} mt-1 w-full`}>
-                {t.batchChoose}
-              </CameraInput>
-            </>
+            <PhotoButton to="/batch" label={t.batchTake} className={primaryClass}>
+              <ScanFishIcon size={30} />
+              {t.batchTake}
+            </PhotoButton>
           )}
         </div>
         {plan && (
-          <p className="mt-4 px-4 text-center text-footnote text-label2">
+          <p className="mt-4 text-center text-footnote text-label2">
             {t.plansLeft(plan.left, plan.allowance)}
             <br />
             {t.uses2Note}
@@ -260,7 +256,7 @@ export default function BatchPage() {
     <Screen
       title={t.batchTitle}
       large={false}
-      leading={home}
+      back={{ href: "/", label: t.home }}
     >
       <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -289,7 +285,7 @@ export default function BatchPage() {
       </div>
 
       {failed ? (
-        <div role="alert" className="mt-4 px-4">
+        <div role="alert" className="mt-4">
           <p className="text-footnote text-limit">{planFail ? t.limitBody : t.aiFail[failed]}</p>
           {!planFail && (
             <TextButton
@@ -307,10 +303,10 @@ export default function BatchPage() {
         </div>
       ) : (
         <>
-          <p className="mt-5 px-1 text-title2 font-bold">{t.batchFound(rows.length)}</p>
+          <p className="mt-5 text-title2 font-bold">{t.batchFound(rows.length)}</p>
           {rows.length > 0 && <LocationAsk ready={typing === null} delayMs={2500} onYes={() => shareToMap("batch", mapFish())} />}
           {((!rulerOk && rows.length > 0) || over.length > 0) && (
-            <div className="mt-1 space-y-1 px-1">
+            <div className="mt-1 space-y-1">
               {!rulerOk && rows.length > 0 && <p className="text-subhead font-semibold text-limit">{t.batchNoRuler}</p>}
               {over.map(({ s, n }) => (
                 <p key={s.id} className="text-subhead font-semibold text-release">
@@ -320,7 +316,7 @@ export default function BatchPage() {
             </div>
           )}
 
-          <Section header={t.batchLimitFor} plain>
+          <Section header={t.batchLimitFor}>
             <Segmented
               label={t.batchLimitFor}
               value={boat}
@@ -334,7 +330,7 @@ export default function BatchPage() {
 
           <Section>
             {rows.map((r) => (
-              <div key={r.n} className="ios-row relative flex items-start gap-3 px-4 py-[11px]" style={{ "--sep": "56px" } as React.CSSProperties}>
+              <div key={r.n} className="ios-row relative flex items-start gap-3 py-[13px]">
                 <span className={`mt-px flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-footnote font-semibold text-white ${TAG_BG[r.flag]}`}>
                   {r.n}
                 </span>
@@ -403,7 +399,7 @@ export default function BatchPage() {
       )}
 
       <Sheet open={typing !== null} onClose={() => setTyping(null)} title={t.typeLength}>
-        <div className="flex items-baseline justify-center gap-1.5 py-4" dir="ltr">
+        <label className="flex items-baseline justify-center gap-1.5 py-4" dir="ltr">
           <input
             autoFocus
             inputMode="decimal"
@@ -411,10 +407,11 @@ export default function BatchPage() {
             onChange={(e) => setEntry(digits(e.target.value))}
             placeholder="0"
             aria-label={t.length}
-            className="w-28 bg-transparent text-center text-[44px] font-semibold tabular-nums leading-[52px] outline-none placeholder:text-label3"
+            style={{ width: `${Math.max(1, entry.length) + 0.3}ch` }}
+            className="bg-transparent text-center text-[48px] font-bold tabular-nums leading-[52px] outline-none placeholder:text-label3"
           />
           <span className="text-title3 text-label2">{t.cm}</span>
-        </div>
+        </label>
         <PrimaryButton
           disabled={!(Number(entry) > 0)}
           onClick={() => {
@@ -431,14 +428,13 @@ export default function BatchPage() {
       </Sheet>
 
       <div className="mt-8">
-        <CameraInput to="/batch" ariaLabel={t.batchAgain} className={primaryClass}>
-          <CameraIcon size={22} />
+        <PhotoButton to="/batch" label={t.batchAgain} className={primaryClass}>
+          <ScanFishIcon size={30} />
           {t.batchAgain}
-        </CameraInput>
-        <Link href="/" className={`${textButtonClass} mt-1 w-full`}>
-          {t.home}
-        </Link>
+        </PhotoButton>
       </div>
+      <div className={tabsRoom} />
+      <Nav />
     </Screen>
   );
 }

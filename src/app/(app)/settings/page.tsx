@@ -56,7 +56,7 @@ export default function SettingsPage() {
 
   return (
     <Screen title={t.settings}>
-      <Section header={t.language} plain>
+      <Section header={t.language}>
         <Segmented
           label={t.language}
           value={lang}
@@ -71,7 +71,7 @@ export default function SettingsPage() {
         />
       </Section>
 
-      <Section header={t.appearance} footer={t.themeHint} plain>
+      <Section header={t.appearance} footer={t.themeHint}>
         <Segmented
           label={t.appearance}
           value={getTheme()}

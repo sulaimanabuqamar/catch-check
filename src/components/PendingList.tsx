@@ -4,14 +4,14 @@
 import { useEffect, useMemo } from "react";
 import { useLang } from "./useLang";
 import { usePending } from "./usePending";
-import { Row, Section } from "./ios";
+import { Row, Section, thumbClass } from "./ios";
 import type { Pending } from "@/lib/pending";
 
 function Thumb({ blob }: { blob: Blob }) {
   const url = useMemo(() => URL.createObjectURL(blob), [blob]);
   useEffect(() => () => URL.revokeObjectURL(url), [url]);
   // eslint-disable-next-line @next/next/no-img-element
-  return url ? <img src={url} alt="" className="h-[42px] w-[56px] rounded-[10px] object-cover" /> : <span className="block h-[42px] w-[56px] rounded-[10px] bg-fill" />;
+  return url ? <img src={url} alt="" className={`${thumbClass} object-cover`} /> : <span className={`block ${thumbClass} bg-fill`} />;
 }
 
 export default function PendingList() {
@@ -27,7 +27,6 @@ export default function PendingList() {
         return (
           <Row
             key={p.id}
-            inset={84}
             leading={<Thumb blob={p.photo} />}
             href={open ? `/check?pending=${p.id}` : undefined}
             chevron={open}

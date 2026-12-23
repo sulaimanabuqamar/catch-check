@@ -64,7 +64,7 @@ export default function FeedbackForm({
         <p className="py-16 text-center text-title2 font-bold">{t.thanks}</p>
       </Screen>
     );
-  const area = "block min-h-24 w-full resize-none bg-transparent px-4 py-[11px] text-body outline-none placeholder:text-label3";
+  const area = "block min-h-24 w-full resize-none rounded-none border-b border-line2 bg-transparent py-2 text-body outline-none";
   return (
     <Screen
       title={report ? t.reportProblem : t.howWasIt}
@@ -92,7 +92,7 @@ export default function FeedbackForm({
               </Row>
             ))}
           </Section>
-          <Section header={t.fromDhafra} plain>
+          <Section header={t.fromDhafra}>
             <Segmented
               label={t.fromDhafra}
               value={dhafra}
@@ -107,7 +107,6 @@ export default function FeedbackForm({
       )}
       <Section
         header={t.rateIt}
-        plain
         footer={
           <span className="flex justify-between" dir="ltr">
             <span>{t.rateLow}</span>

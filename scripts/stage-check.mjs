@@ -1,5 +1,5 @@
 // Stage check before the pitch: one command, PASS/FAIL per line with its time, under 3 minutes.
-// Home, sign-up, one real photo check (the live AI), the answer, the QR code's address, the deck's video file.
+// Home, sign-up, the "Check a fish" menu with one real photo check (the live AI), the answer, the QR code's address, the deck's video file.
 // Uses a team test account (marked internal, test email). usage: npm run stage-check  (BASE=… to test another address)
 import fs from "node:fs";
 import path from "node:path";
@@ -37,17 +37,21 @@ try {
 
   await line("Sign-up works", async () => {
     await page.getByRole("button", { name: "English" }).click();
-    await page.getByLabel("Your name").fill("Stage Check");
-    await page.getByLabel("Your email").fill("stagecheck@example.com");
+    await page.getByLabel("Name").fill("Stage Check");
+    await page.getByLabel("Email").fill("stagecheck@example.com");
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Start" }).click();
     await page.getByText("Check a fish").first().waitFor({ timeout: 20000 });
     return "team test account, Home shown";
   });
 
-  const photoOk = await line("One real photo check (live AI reads the photo)", async () => {
+  const photoOk = await line("The menu, then one real photo check (live AI reads the photo)", async () => {
+    await page.getByRole("button", { name: "Check a fish" }).click();
+    const menu = page.getByRole("dialog");
+    await menu.getByText("Take a photo", { exact: true }).waitFor({ timeout: 5000 });
+    await menu.getByText("Cancel", { exact: true }).waitFor({ timeout: 5000 });
     const chooser = page.waitForEvent("filechooser");
-    await page.locator('label[aria-label="Choose a photo"]').first().click();
+    await menu.getByText("Choose from your photos", { exact: true }).click();
     await (await chooser).setFiles("docs/demo-deck-photo.jpg");
     const go = page.locator("main button", { hasText: /^Check$/ });
     await go.waitFor({ timeout: 60000 });

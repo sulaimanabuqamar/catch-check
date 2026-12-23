@@ -47,7 +47,7 @@ export default function MapPage() {
       for (const z of zones) {
         const b = zoneBounds(z.iy, z.ix);
         all.push(...b);
-        const color = young(z) ? "#c8402f" : "#1a7076";
+        const color = young(z) ? "#c8402f" : "#1f7a80";
         L.rectangle(b, { color, weight: 2, fillOpacity: 0.35, dashArray: z.test ? "6 6" : undefined })
           .addTo(map!)
           .on("click", () => {
@@ -56,7 +56,7 @@ export default function MapPage() {
           });
       }
       if (all.length) map.fitBounds(all, { padding: [24, 24], maxZoom: 11 });
-    });
+    }).catch(() => {}); // no signal: the map itself needs the internet
     return () => {
       gone = true;
       map?.remove();
@@ -65,13 +65,13 @@ export default function MapPage() {
 
   return (
     <Screen title={t.mapTitle} large={false} back={{ href: "/", label: t.home }}>
-      <p className="mt-2 px-1 text-subhead text-label2">{t.mapHint}</p>
+      <p className="mt-2 text-subhead text-label2">{t.mapHint}</p>
       <div ref={box} className="relative z-0 mt-3 h-[60dvh] w-full overflow-hidden rounded-[22px] bg-fill" />
-      {zones && zones.length === 0 && <p className="mt-3 px-4 text-footnote text-label2">{t.mapEmpty}</p>}
+      {zones && zones.length === 0 && <p className="mt-3 text-footnote text-label2">{t.mapEmpty}</p>}
       <Sheet open={open !== null} onClose={() => setOpen(null)} title={t.mapTitle} done={t.done} grouped>
         {open && (
           <>
-            {young(open) && <p className="px-4 pb-1 pt-2 text-body font-semibold text-release">{t.mapYoung}</p>}
+            {young(open) && <p className="pb-1 pt-2 text-body font-semibold text-release">{t.mapYoung}</p>}
             <Section footer={open.test ? <span className="text-limit">{t.mapTest}</span> : undefined}>
               <Row detail={t.mapFish(open.fish)}>{t.mapChecks(open.checks)}</Row>
               <Row sub={open.top.map((x) => `${findSpecies(x.id) ? name(findSpecies(x.id)!) : x.id} ${x.n}`).join(", ")}>{t.mapMain}</Row>

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { findSpecies } from "@/data/species";
 import { apiCall, deviceId, getUid, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
-import { PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
+import { Field, PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
 
 type Boat = { id: string; name: string; code: string; members: number };
 type Day = {
@@ -105,17 +105,9 @@ export default function FleetPage() {
   if (!data.company)
     return (
       <Screen title={t.fleetTitle} large={false} back={back}>
-        <Section header={t.fleetCreate}>
-          <div className="ios-row relative flex min-h-11 items-center px-4">
-            <input
-              value={company}
-              onChange={(e) => setCompany(e.target.value)}
-              aria-label={t.fleetCreate}
-              placeholder={t.fleetCreate}
-              className="h-11 w-full bg-transparent text-body outline-none placeholder:text-label3"
-            />
-          </div>
-        </Section>
+        <div className="pt-4">
+          <Field label={t.fleetCreate} value={company} onChange={(e) => setCompany(e.target.value)} />
+        </div>
         <div className="mt-8">
           <PrimaryButton
             disabled={busy || company.trim().length < 2}
@@ -149,7 +141,7 @@ export default function FleetPage() {
             trailing={
               <span className="text-end">
                 <span className="block text-caption text-label2">{t.fleetCode}</span>
-                <span className="block font-mono text-body font-semibold tracking-[0.18em]" dir="ltr">
+                <span className="block text-body font-semibold tracking-[0.18em]" dir="ltr">
                   {b.code}
                 </span>
               </span>
@@ -159,7 +151,7 @@ export default function FleetPage() {
           </Row>
         ))}
         {free > 0 && (
-          <div className="ios-row relative flex min-h-11 items-center gap-2 pe-2 ps-4">
+          <div className="ios-row relative flex min-h-[50px] items-center gap-2">
             <input
               value={boat}
               onChange={(e) => setBoat(e.target.value)}
@@ -180,7 +172,7 @@ export default function FleetPage() {
           </div>
         )}
       </Section>
-      {free > 0 && <p className="px-4 pt-[7px] text-footnote text-label2">{t.fleetBoatsLeft(free)}</p>}
+      {free > 0 && <p className="pt-2 text-footnote text-label2">{t.fleetBoatsLeft(free)}</p>}
 
       <Section header={t.fleetDays} footer={days.length === 0 ? t.fleetNone : undefined}>
         {days.map((d) => {
@@ -239,7 +231,7 @@ export default function FleetPage() {
               </Section>
             )}
             {(day.byHand > 0 || day.limits.length > 0 || day.limitVerdicts > 0) && (
-              <div className="space-y-1 px-4 pt-4 text-footnote">
+              <div className="space-y-1 pt-4 text-footnote">
                 {day.byHand > 0 && <p className="text-limit">{t.fleetByHand(day.byHand)}</p>}
                 {day.limits.map((l) => (
                   <p key={l.species} className="font-semibold text-limit">

@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { Screen, Section } from "@/components/ios";
 import { SPECIES, PROHIBITED_OTHER } from "@/data/species";
 import { SOURCES, RULES_LAST_CHECKED } from "@/data/sources";
 import credits from "@/data/photo-credits.json";
 import { useLang } from "@/components/useLang";
+import { getUid } from "@/lib/track";
 import { fishStatus } from "@/lib/reason";
 
 type Credit = {
@@ -40,6 +42,7 @@ const TEXT = {
     sources: "Sources",
     privacy: "Privacy",
     privacyText: [
+      "When you tick “I agree to how Catch Check uses my data”, you agree that Catch Check records your name, email, how you use the app (screens, checks, answers) and any errors, to run this beta and to follow up with you on how the app works for you. Each photo is checked once by AI and not stored, unless you turn on photo sharing for training in Settings. Your country and region come from your network; your exact location and IP address are not stored. The rest of this section says it in full.",
       "To use the beta you sign up with your name and email. We keep them on our server (Neon, a database service) and only the Catch Check team can see them, behind a password. They are never shown in the app or shared.",
       "We record how the app is used, to run and improve the beta: screens opened and time on each, buttons and tabs used, fish checks (fish, length, verdict, your yes/no answers), fish searches, AI results and timings, errors with the steps just before them, and your feedback (including whether you fish and whether you are from Al Dhafra).",
       "We also record your device type, operating system, browser, network type (for example 4G), screen size, app language, app version and how fast the app loads. While the app is open it sends a short “still here” signal every 30 seconds. Your country and region come from your network connection. Your exact location and your IP address are not stored.",
@@ -47,6 +50,7 @@ const TEXT = {
       "Each photo is sent once to Anthropic's Claude AI to guess the fish and its length.",
       "Photos for our own Gulf fish model: if you turn on “Share my photos for training” in Settings, every photo you check is kept on our server with what the AI read and what you confirmed (fish, length, result), as labelled examples to train our own Gulf species model. Only the Catch Check team can see them; they are never shown in the app or shared, and Delete my account removes them. With it off (the default), your photos are not stored.",
       "Catch map: if you turn on “Share an approximate location for the catch map” (asked once after a check, off by default, changeable in Settings), the phone works out which 5 km square you are in and sends only that square, the fish checked and how many were flagged undersized. Your exact position never leaves the phone, and no name, account or device number is stored with it. The map shows squares only, never spots, and nothing from the last 24 hours. Checks from the team's test phones are labelled as tests.",
+      "Fishing boats: if you join a boat with its owner's code and tick the box, your checks (fish, length, result and what you did with the fish) are shared with the owner of that boat's company. They never see your name or email. Leave the boat in Settings, Join a boat, to stop sharing.",
       "Trips and checks are also saved on this phone. Demo mode activity is marked as demo and never counted in our results.",
       "To remove everything we hold about you, tap Delete my account in Settings. To ask a question, tap Report a problem in Settings.",
     ],
@@ -78,6 +82,7 @@ const TEXT = {
     sources: "المصادر",
     privacy: "الخصوصية",
     privacyText: [
+      "عندما تضع علامة على «أوافق على طريقة استخدام فحص الصيد لبياناتي»، فأنت توافق على أن يسجّل فحص الصيد اسمك وبريدك الإلكتروني وطريقة استخدامك للتطبيق (الشاشات والفحوص والإجابات) وأي أخطاء، لتشغيل هذه النسخة التجريبية ولنتابع معك كيف يعمل التطبيق. تُفحص كل صورة مرة واحدة بالذكاء الاصطناعي ولا تُحفظ، إلا إذا فعّلت مشاركة الصور للتدريب في الإعدادات. يُعرف بلدك ومنطقتك من الشبكة، ولا يُحفظ موقعك الدقيق ولا عنوان IP. وبقية هذا القسم تشرح ذلك بالتفصيل.",
       "للاستخدام التجريبي تسجّل باسمك وبريدك الإلكتروني. نحفظهما على خادمنا (Neon، خدمة قواعد بيانات) ولا يراهما إلا فريق فحص الصيد بكلمة مرور. لا يظهران في التطبيق ولا يُشاركان.",
       "نسجّل طريقة استخدام التطبيق لتشغيل النسخة التجريبية وتحسينها: الشاشات المفتوحة والوقت في كل منها، والأزرار والتبويبات المستخدمة، وفحوص الأسماك (النوع والطول والنتيجة وإجاباتك بنعم أو لا)، وعمليات البحث، ونتائج الذكاء الاصطناعي وأوقاتها، والأخطاء مع الخطوات التي سبقتها، وملاحظاتك (ومنها هل تصطاد وهل أنت من منطقة الظفرة).",
       "نسجّل أيضاً نوع الجهاز ونظام التشغيل والمتصفح ونوع الشبكة (مثل 4G) وحجم الشاشة ولغة التطبيق وإصداره وسرعة تحميله. وأثناء فتح التطبيق يرسل إشارة قصيرة كل 30 ثانية تفيد بأنك ما زلت فيه. يُعرف بلدك ومنطقتك من اتصال الشبكة. لا نحفظ موقعك الدقيق ولا عنوان IP.",
@@ -85,6 +90,7 @@ const TEXT = {
       "تُرسل كل صورة مرة واحدة إلى الذكاء الاصطناعي Claude من Anthropic لتخمين نوع السمكة وطولها.",
       "صور لنموذجنا الخاص لأسماك الخليج: إذا فعّلت «شارك صوري للتدريب» في الإعدادات، تُحفظ كل صورة تفحصها على خادمنا مع ما قرأه الذكاء الاصطناعي وما أكدته أنت (النوع والطول والنتيجة)، كأمثلة موسومة لتدريب نموذجنا الخاص لأنواع أسماك الخليج. لا يراها إلا فريق فحص الصيد، ولا تظهر في التطبيق ولا تُشارك، ويحذفها خيار حذف حسابي. وعندما يكون الخيار مغلقاً (الافتراضي) لا تُحفظ صورك.",
       "خريطة الصيد: إذا فعّلت «شارك موقعاً تقريبياً لخريطة الصيد» (يُسأل مرة واحدة بعد فحص، مغلق افتراضياً، ويمكن تغييره في الإعدادات)، يحدد الهاتف المربع (5 كم) الذي أنت فيه ويرسل هذا المربع فقط مع الأسماك المفحوصة وعدد ما عُلّم صغيراً. موقعك الدقيق لا يغادر الهاتف، ولا يُحفظ معه اسم ولا حساب ولا رقم جهاز. تعرض الخريطة مربعات فقط، لا أماكن، ولا شيء من آخر 24 ساعة. فحوص هواتف الفريق التجريبية معلّمة بأنها اختبار.",
+      "قوارب الصيد: إذا انضممت إلى قارب برمز مالكه ووضعت العلامة، تُشارك فحوصك (نوع السمكة وطولها والنتيجة وما فعلته بها) مع مالك شركة القارب. لا يرى اسمك ولا بريدك. لإيقاف المشاركة غادر القارب من الإعدادات، الانضمام إلى قارب.",
       "تُحفظ الرحلات والفحوص أيضاً على هذا الهاتف. يُعلَّم نشاط وضع العرض بأنه تجريبي ولا يُحتسب في نتائجنا.",
       "لحذف كل ما نحفظه عنك اضغط حذف حسابي في الإعدادات. ولأي سؤال اضغط الإبلاغ عن مشكلة في الإعدادات.",
     ],
@@ -96,42 +102,45 @@ const TEXT = {
 };
 
 export default function RulesPage() {
-  const { lang, name } = useLang();
+  const { t, lang, name } = useLang();
   const x = TEXT[lang];
+  // from the Privacy link on the sign-up screen: this page is drawn by script, so the browser can't jump by itself
+  useEffect(() => {
+    if (window.location.hash === "#privacy") document.getElementById("privacy")?.scrollIntoView();
+  }, []);
   const missing = SPECIES.filter((s) => !CREDITS[s.id]);
 
-  const card = "rounded-[22px] bg-card px-4 py-3";
   return (
-    <Screen title={x.title} large={false} back={{ href: "/settings", label: x.back }}>
-      <p className="mt-3 px-4 text-footnote text-label2">
+    <Screen title={x.title} large={false} back={getUid() ? { href: "/settings", label: x.back } : { href: "/", label: t.back }}>
+      <p className="mt-3 text-footnote text-label2">
         {x.legal} {x.checked}
       </p>
 
-      <Section header={x.privacy} plain>
-        <div className={`${card} space-y-3 text-subhead`}>
+      <Section header={<span id="privacy" className="scroll-mt-[calc(env(safe-area-inset-top)+60px)]">{x.privacy}</span>}>
+        <div className="space-y-3 text-subhead">
           {x.privacyText.map((p) => (
             <p key={p}>{p}</p>
           ))}
         </div>
       </Section>
 
-      <Section header={x.rules} footer={x.latin} plain>
-        <p className="px-4 pb-2 text-footnote text-label2">{x.dash}</p>
-        <div className="overflow-x-auto rounded-[22px] bg-card">
+      <Section header={x.rules} footer={x.latin}>
+        <p className="pb-2 text-footnote text-label2">{x.dash}</p>
+        <div className="overflow-x-auto">
           <table className="w-full text-start text-footnote">
             <thead>
-              <tr className="border-b-[0.5px] border-sep text-label2">
-                <th className="px-4 py-2.5 text-start font-semibold">{x.fish}</th>
+              <tr className="border-b border-sep text-label2">
+                <th className="py-2.5 pe-2 text-start font-semibold">{x.fish}</th>
                 <th className="px-2 py-2.5 text-start font-semibold">{x.min}</th>
-                <th className="py-2.5 pe-4 ps-2 text-start font-semibold">{x.day}</th>
+                <th className="py-2.5 ps-2 text-start font-semibold">{x.day}</th>
               </tr>
             </thead>
-            <tbody className="divide-y-[0.5px] divide-sep">
+            <tbody className="divide-y divide-sep">
               {SPECIES.map((s) => {
                 const st = fishStatus(s);
                 return (
                   <tr key={s.id} className="align-top">
-                    <td className="px-4 py-2.5">
+                    <td className="py-2.5 pe-2">
                       <span className="block text-subhead font-semibold">{name(s)}</span>
                       {lang === "en" && s.en && <span className="block text-label2">{s.en}</span>}
                       {s.latin && (
@@ -142,7 +151,7 @@ export default function RulesPage() {
                       {(s.nameMatch === "order" || s.nameMatch === "none") && <span className="block text-limit">{x.unverified}</span>}
                     </td>
                     <td className="px-2 py-2.5 text-subhead">{st === "protected" ? <b className="text-protected">—</b> : (s.minCm ?? "—")}</td>
-                    <td className="py-2.5 pe-4 ps-2 text-subhead">{s.perPerson ? `${s.perPerson} / ${s.perBoat}` : "—"}</td>
+                    <td className="py-2.5 ps-2 text-subhead">{s.perPerson ? `${s.perPerson} / ${s.perBoat}` : "—"}</td>
                   </tr>
                 );
               })}
@@ -151,23 +160,23 @@ export default function RulesPage() {
         </div>
       </Section>
 
-      <Section header={x.never} plain>
-        <p dir="ltr" className={`${card} text-subhead ${lang === "ar" ? "text-end" : ""}`}>
+      <Section header={x.never}>
+        <p dir="ltr" className={`text-subhead ${lang === "ar" ? "text-end" : ""}`}>
           Painted sweetlips (Farsh), {PROHIBITED_OTHER.join(", ")}.
         </p>
       </Section>
 
-      <Section header={x.seasons} plain>
-        <p className={`${card} text-subhead`}>{x.seasonsText}</p>
+      <Section header={x.seasons}>
+        <p className="text-subhead">{x.seasonsText}</p>
       </Section>
 
-      <Section header={x.zones} plain>
-        <p className={`${card} text-subhead`}>{x.zonesText}</p>
+      <Section header={x.zones}>
+        <p className="text-subhead">{x.zonesText}</p>
       </Section>
 
       <Section header={x.sources}>
         {Object.values(SOURCES).map((s) => (
-          <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="ios-row relative block px-4 py-[11px] active:bg-fill2">
+          <a key={s.id} href={s.url} target="_blank" rel="noopener noreferrer" dir="ltr" className="ios-row relative block py-[13px] active:opacity-60">
             <span className="block text-subhead text-accent">{s.title}</span>
             <span className="block text-footnote text-label2">
               {s.publisher}, {s.published}. Checked {s.opened}.
@@ -176,8 +185,8 @@ export default function RulesPage() {
         ))}
       </Section>
 
-      <Section header={x.photos} footer={missing.length > 0 ? `${x.noPhoto} ${missing.map((s) => name(s)).join(", ")}` : undefined} plain>
-        <ul className={`${card} space-y-2 text-footnote`} dir="ltr">
+      <Section header={x.photos} footer={missing.length > 0 ? `${x.noPhoto} ${missing.map((s) => name(s)).join(", ")}` : undefined}>
+        <ul className="space-y-2 text-footnote" dir="ltr">
           {Object.entries(CREDITS).map(([id, c]) => (
             <li key={id}>
               <b>{id}</b>:{" "}

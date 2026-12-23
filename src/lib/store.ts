@@ -76,7 +76,7 @@ export const getConsent = () => read<boolean | null>("cc.consent", null);
 // the bar at the top of the phone. theme-script.ts (in the page head) does the same before the first paint.
 export type Theme = "auto" | "light" | "dark";
 export const getTheme = () => read<Theme>("cc.theme", "light");
-const BAR = { light: "#f2f2f7", dark: "#000000" };
+const BAR = { light: "#eef4f3", dark: "#07252b" };
 function paintTheme(t: Theme) {
   document.documentElement.dataset.theme = t;
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());

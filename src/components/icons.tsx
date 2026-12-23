@@ -1,11 +1,11 @@
-// Line icons drawn to sit beside SF Pro text (about the weight of SF Symbols "regular").
+// Line icons drawn to sit beside IBM Plex Sans.
 const base = {
   width: 26,
   height: 26,
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.7,
+  strokeWidth: 1.9,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
   "aria-hidden": true,
@@ -15,35 +15,33 @@ const sized = ({ size, className }: P) => ({ ...base, ...(size ? { width: size, 
 
 export const HomeIcon = (p: P = {}) => (
   <svg {...sized(p)}>
-    <path d="M3.5 10.5 12 3.8l8.5 6.7" />
-    <path d="M5.8 9v10.7h12.4V9" />
-    <path d="M10 19.7v-5.4h4v5.4" />
+    <path d="M4 10.2 12 3.4l8 6.8v8.6a1.6 1.6 0 0 1-1.6 1.6h-3.5v-4.8a1 1 0 0 0-1-1h-3.8a1 1 0 0 0-1 1v4.8H5.6A1.6 1.6 0 0 1 4 18.8Z" />
   </svg>
 );
 export const FishIcon = (p: P = {}) => (
   <svg {...sized(p)}>
-    <path d="M2.5 12c3-4.6 8.8-5.8 12.8-2.8L20.5 6v12l-5.2-3.2c-4 3-9.8 1.8-12.8-2.8Z" />
-    <circle cx="8" cy="11.2" r="0.9" fill="currentColor" stroke="none" />
+    <path d="M2.6 12c2.6-4.3 8.6-5.4 12.6-1.9L21 6.7v10.6l-5.8-3.4C11.2 17.4 5.2 16.3 2.6 12Z" />
+    <circle cx="7.6" cy="11.3" r="1.15" fill="currentColor" stroke="none" />
   </svg>
 );
 export const TripsIcon = (p: P = {}) => (
   <svg {...sized(p)}>
-    <path d="M3.5 16.5h17l-2.6 3.7H6.1Z" />
-    <path d="M12 3.5v13" />
-    <path d="M12 3.5l6.5 10.5H12" />
-    <path d="M12 7.5 7 14h5" />
+    <path d="M3 16h18l-2 4H5Z" />
+    <path d="M12 3v13" />
+    <path d="M12 4l6 9h-6" />
   </svg>
 );
 export const SettingsIcon = (p: P = {}) => (
   <svg {...sized(p)}>
-    <path d="M18.80 10.35 L21.10 10.61 L21.10 13.39 L18.80 13.65 L17.98 15.65 L19.41 17.45 L17.45 19.41 L15.65 17.98 L13.65 18.80 L13.39 21.10 L10.61 21.10 L10.35 18.80 L8.35 17.98 L6.55 19.41 L4.59 17.45 L6.02 15.65 L5.20 13.65 L2.90 13.39 L2.90 10.61 L5.20 10.35 L6.02 8.35 L4.59 6.55 L6.55 4.59 L8.35 6.02 L10.35 5.20 L10.61 2.90 L13.39 2.90 L13.65 5.20 L15.65 6.02 L17.45 4.59 L19.41 6.55 L17.98 8.35Z" />
     <circle cx="12" cy="12" r="3" />
+    <path d="M12 3v2.9M12 18.1V21M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M3 12h2.9M18.1 12H21M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
   </svg>
 );
-export const CameraIcon = (p: P = {}) => (
+/** Check a fish: a fish inside a scan frame. */
+export const ScanFishIcon = (p: P = {}) => (
   <svg {...sized(p)}>
-    <path d="M3 8.6A1.6 1.6 0 0 1 4.6 7h2.3l1.7-2.5h6.8L17.1 7h2.3A1.6 1.6 0 0 1 21 8.6v9.2a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 17.8Z" />
-    <circle cx="12" cy="13" r="3.6" />
+    <path d="M2.5 7.5V5a2.5 2.5 0 012.5-2.5h2.5M16.5 2.5H19A2.5 2.5 0 0121.5 5v2.5M21.5 16.5V19a2.5 2.5 0 01-2.5 2.5h-2.5M7.5 21.5H5A2.5 2.5 0 012.5 19v-2.5" />
+    <path d="M5.5 12c2-3.3 6.5-4.2 9.5-1l3.5-2.3v6.6L15 13c-3 3.2-7.5 2.3-9.5-1z" fill="currentColor" strokeWidth="1.2" />
   </svg>
 );
 export const PhotoIcon = (p: P = {}) => (
@@ -73,7 +71,7 @@ export const Chevron = ({ className }: { className?: string }) => (
   </svg>
 );
 export const BackChevron = () => (
-  <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="rtl:-scale-x-100">
+  <svg width="9" height="16" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="rtl:-scale-x-100">
     <path d="M10 2 2 10l8 8" />
   </svg>
 );

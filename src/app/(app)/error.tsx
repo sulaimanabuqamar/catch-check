@@ -18,7 +18,7 @@ export default function ScreenError({
     reportError("render", error, { digest: error.digest ?? null });
   }, [error]);
   return (
-    <div className="flex min-h-[70dvh] flex-col justify-center px-4 pt-[env(safe-area-inset-top)] text-center">
+    <div className="flex min-h-[70dvh] flex-col justify-center pt-[env(safe-area-inset-top)] text-center">
       <p className="text-title2 font-bold">{t.crashTitle}</p>
       <p className="mt-2 text-body text-label2">{t.crashBody}</p>
       <div className="mt-8">

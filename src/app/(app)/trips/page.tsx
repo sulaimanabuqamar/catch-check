@@ -8,7 +8,7 @@ import { formatDate } from "@/lib/i18n";
 import { todayUAE } from "@/lib/verdict";
 import { useLang } from "@/components/useLang";
 import FishPhoto from "@/components/FishPhoto";
-import { Row, Screen, Section } from "@/components/ios";
+import { Row, Screen, Section, thumbClass } from "@/components/ios";
 
 export default function TripsPage() {
   const { t, lang, name } = useLang();
@@ -35,7 +35,7 @@ export default function TripsPage() {
 
   return (
     <Screen title={t.tripsTitle}>
-      {trips.length === 0 && <p className="mt-2 text-body text-label2">{t.noTrips}</p>}
+      {trips.length === 0 && <p className="text-body text-label2">{t.noTrips}</p>}
       {trips.map(({ date, counts }) => {
         const total = Object.values(counts).reduce((a, b) => a + b, 0);
         const isToday = date === today;
@@ -44,8 +44,8 @@ export default function TripsPage() {
             key={date}
             header={
               <span className="flex items-baseline justify-between gap-3">
-                <span className="text-subhead font-semibold text-label">{isToday ? t.today : formatDate(date, lang)}</span>
-                <span>{t.fishKept(total)}</span>
+                <span>{isToday ? t.today : formatDate(date, lang)}</span>
+                <span className="font-normal text-label2">{t.fishKept(total)}</span>
               </span>
             }
             footer={copied === date ? t.reportNote : undefined}
@@ -58,8 +58,7 @@ export default function TripsPage() {
               return (
                 <Row
                   key={id}
-                  inset={84}
-                  leading={<FishPhoto id={s.id} alt="" thumb className="h-[42px] w-[56px] rounded-[10px]" />}
+                  leading={<FishPhoto id={s.id} alt="" thumb className={thumbClass} />}
                   detail={
                     <span className={full && isToday ? "font-semibold text-limit" : "text-label"}>
                       {n}
@@ -67,7 +66,7 @@ export default function TripsPage() {
                     </span>
                   }
                 >
-                  {name(s)}
+                  <span className="font-semibold">{name(s)}</span>
                 </Row>
               );
             })}

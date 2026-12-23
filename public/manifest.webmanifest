@@ -3,7 +3,7 @@
   "short_name": "Catch Check",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f2f7",
-  "theme_color": "#f2f2f7",
+  "background_color": "#eef4f3",
+  "theme_color": "#eef4f3",
   "icons": [{ "src": "/favicon.ico", "sizes": "any", "type": "image/x-icon" }]
 }

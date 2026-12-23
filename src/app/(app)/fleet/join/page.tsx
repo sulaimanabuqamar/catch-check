@@ -2,6 +2,7 @@
 
 // A fisherman joins their boat with the owner's invite code, and agrees to share their checks.
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
 import { rememberBoat, useFleetMe } from "@/components/useFleetMe";
@@ -51,11 +52,11 @@ export default function JoinPage() {
         </Section>
       )}
       {msg ? (
-        <p className="mt-6 px-4 text-body font-semibold text-keep">{msg}</p>
+        <p className="mt-6 text-body font-semibold text-keep">{msg}</p>
       ) : (
         <>
           <Section header={t.fleetCode} footer={t.joinHint}>
-            <div className="ios-row relative flex min-h-11 items-center px-4">
+            <div className="border-b border-line2">
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}
@@ -63,15 +64,20 @@ export default function JoinPage() {
                 dir="ltr"
                 autoCapitalize="characters"
                 autoComplete="off"
-                className="h-14 w-full bg-transparent text-center font-mono text-title2 font-semibold tracking-[0.4em] outline-none"
+                className="h-14 w-full bg-transparent text-center text-title2 font-semibold tracking-[0.4em] outline-none"
               />
             </div>
           </Section>
           <Section footer={bad ? <span className="text-release">{t.joinBad}</span> : undefined}>
-            <label className="ios-row relative flex items-start gap-1 py-1 pe-4 ps-1">
-              <CheckCircle checked={agree} onChange={setAgree} />
-              <span className="py-[11px] text-subhead">{t.joinConsent}</span>
-            </label>
+            <div className="flex items-start gap-3.5 text-[16px] leading-[22px]">
+              <CheckCircle checked={agree} onChange={setAgree} label={t.joinConsent} />
+              <p>
+                <span onClick={() => setAgree(!agree)}>{t.joinConsent}</span>{" "}
+                <Link href="/settings/rules#privacy" className="-m-3 inline-block p-3 underline decoration-1 underline-offset-4">
+                  {t.privacy}
+                </Link>
+              </p>
+            </div>
           </Section>
           <div className="mt-8">
             <PrimaryButton disabled={code.length !== 6 || !agree} onClick={join}>

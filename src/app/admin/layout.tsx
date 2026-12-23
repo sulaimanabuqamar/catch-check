@@ -1,13 +1,6 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic } from "next/font/google";
 import "../globals.css";
-
-const plex = IBM_Plex_Sans_Arabic({
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-plex",
-  display: "swap",
-});
+import { fontVars } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Admin — Catch Check",
@@ -19,7 +12,7 @@ export default function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={plex.variable}>
+    <html lang="en" className={fontVars}>
       <body className="bg-white font-sans antialiased">{children}</body>
     </html>
   );

@@ -23,7 +23,7 @@ import {
 import { useLang } from "./useLang";
 import Nav from "./Nav";
 import { runPending } from "@/lib/pending";
-import { CheckCircle, PrimaryButton, Row, Section } from "./ios";
+import { CheckCircle, Field, PrimaryButton, Row, Section } from "./ios";
 
 const SCREENS: Record<string, string> = {
   "/": "home",
@@ -161,7 +161,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const tabs = Boolean(getUid()) && !path.startsWith("/check") && !path.startsWith("/batch");
   return (
     <div className="mx-auto min-h-dvh max-w-md">
-      <main className={`px-4 ${tabs ? "pb-[calc(env(safe-area-inset-bottom)+116px)]" : "pb-[calc(env(safe-area-inset-bottom)+28px)]"}`}>{children}</main>
+      <main className={`px-page ${tabs ? "pb-[calc(env(safe-area-inset-bottom)+116px)]" : "pb-[calc(env(safe-area-inset-bottom)+28px)]"}`}>{children}</main>
       {tabs && <Nav />}
     </div>
   );
@@ -170,9 +170,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 function PickLanguage() {
   useEffect(() => setScreen("language"), []);
   return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 pb-16 pt-[env(safe-area-inset-top)]">
-      <h1 className="px-4 text-large font-bold">Catch Check</h1>
-      <p className="px-4 pt-1 text-title3 text-label2" lang="ar">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-page pb-16 pt-[env(safe-area-inset-top)]">
+      <h1 className="text-large font-bold">Catch Check</h1>
+      <p className="pt-1 text-title3 text-label2" lang="ar">
         فحص الصيد
       </p>
       <Section>
@@ -187,13 +187,19 @@ function PickLanguage() {
   );
 }
 
+// what was typed, kept while the Privacy page is open
+let draft = { name: "", email: "", agree: false };
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function SignUp() {
   const { t, lang } = useLang();
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [agree, setAgree] = useState(false);
+  const [name, setName] = useState(draft.name);
+  const [email, setEmail] = useState(draft.email);
+  const [agree, setAgree] = useState(draft.agree);
+  useEffect(() => {
+    draft = { name, email, agree };
+  }, [name, email, agree]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => setScreen("signup"), []);
@@ -226,7 +232,8 @@ function SignUp() {
           name: name.trim(),
           email: email.trim(),
           consent: true,
-          consentText: t.signupConsent,
+          // the sentence, and which version of the Privacy page it points to
+          consentText: `${t.signupConsent} (${t.privacy}, 2026-12-23)`,
           lang,
           deviceId: deviceId(),
           sessionId: sessionId(),
@@ -266,54 +273,39 @@ function SignUp() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto flex min-h-dvh max-w-md flex-col px-4 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[calc(env(safe-area-inset-top)+56px)]" noValidate>
-      <h1 className="px-4 text-large font-bold">{t.signupTitle}</h1>
-      <p className="px-4 pt-2 text-body text-label2">{t.signupLead}</p>
-      <Section>
-        <div className="ios-row relative flex min-h-11 items-center px-4">
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            autoComplete="name"
-            maxLength={80}
-            aria-label={t.yourName}
-            placeholder={t.yourName}
-            className="h-11 w-full bg-transparent text-body outline-none placeholder:text-label3"
-          />
-        </div>
-        <div className="ios-row relative flex min-h-11 items-center px-4">
-          <input
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            autoCapitalize="none"
-            dir="ltr"
-            maxLength={254}
-            aria-label={t.yourEmail}
-            placeholder={t.yourEmail}
-            className="h-11 w-full bg-transparent text-body outline-none placeholder:text-label3 rtl:text-end"
-          />
-        </div>
-      </Section>
-      <Section>
-        <label className="ios-row relative flex items-start gap-1 py-1 pe-4 ps-1">
-          <CheckCircle checked={agree} onChange={setAgree} />
-          <span className="py-[11px] text-subhead text-label">
-            {t.signupConsent}{" "}
-            <Link href="/settings/rules" className="text-accent">
-              {t.rulesPrivacy}
-            </Link>
-          </span>
-        </label>
-      </Section>
+    <form onSubmit={submit} className="mx-auto min-h-dvh max-w-md px-page pb-[calc(env(safe-area-inset-bottom)+24px)] pt-[max(calc(env(safe-area-inset-top)+20px),48px)]" noValidate>
+      <h1 className="max-w-[16rem] text-balance text-[32px] font-bold leading-[36px]">{t.signupTitle}</h1>
+      <div className="space-y-[3px] pt-[26px]">
+        <Field label={t.yourName} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} />
+        <Field
+          label={t.yourEmail}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          type="email"
+          inputMode="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          dir="ltr"
+          maxLength={254}
+          className="rtl:text-end"
+        />
+      </div>
+      <div className="flex items-start gap-[14px] pt-[24px] text-[16px] leading-[22px]">
+        <CheckCircle checked={agree} onChange={setAgree} label={t.signupConsent} />
+        <p>
+          <span onClick={() => setAgree(!agree)}>{t.signupConsent}</span>{" "}
+          {/* the padding makes the link easier to tap without moving the text */}
+          <Link href="/settings/rules#privacy" className="-m-3 inline-block p-3 underline decoration-1 underline-offset-4">
+            {t.privacy}
+          </Link>
+        </p>
+      </div>
       {err && (
-        <p role="alert" className="px-4 pt-3 text-footnote text-release">
+        <p role="alert" className="pt-4 text-footnote text-release">
           {err}
         </p>
       )}
-      <div className="mt-auto pt-10">
+      <div className="pt-[27px]">
         <PrimaryButton type="submit" disabled={busy}>
           {busy ? t.signingUp : t.start}
         </PrimaryButton>
