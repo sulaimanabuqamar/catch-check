@@ -89,10 +89,11 @@
   .code img { width: 440px; height: 440px; display: block; margin: 0 auto 36px; background: #fff; padding: 32px; border-radius: 32px; box-sizing: content-box; }
   .code .links { font-size: 34px; }
   .code .hint { margin-top: 14px; font-size: 26px; color: #8fb0ae; }
-  /* slide 6: one dot per length reading */
-  .dots { flex: 0 0 620px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 22px; }
-  .dots i { aspect-ratio: 1; border-radius: 50%; background: #7fd0c4; }
-  .dots i.off { background: none; border: 5px solid #7fd0c4; }
+  /* slide 6: a screenshot taken on the phone itself: it has its own clock, so the frame adds no strip */
+  .big6 { margin-top: 44px; font-size: 230px; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  .phone.own { width: 372px; }
+  .phone.own .scr { padding-bottom: 0; }
+  .phone.own .scr::before { display: none; }
   /* question slides: a number and what it is */
   .facts { flex: 0 0 auto; border-collapse: collapse; }
   .facts td { padding: 26px 0; font-size: 30px; line-height: 1.35; vertical-align: baseline; max-width: 560px; border-top: 2px solid var(--line); }
@@ -194,17 +195,20 @@
   </div>
 </section>
 
-<!-- 6. Accuracy: 22 Dec 2026, live app, 5 whole-catch test photos built from fish pictures (32 fish), each read twice -->
+<!-- 6. The iPhone app's own size test, 23 and 24 Dec 2026, iPhone 18 Pro, against Rayan's tape: 55 photos of 4 toy fish,
+     44 measured (average miss 0.40 cm, worst 1.24), 11 refused with a line saying what to do. Counted from the photos kept by the app. -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>58 of 64 lengths within&nbsp;1&nbsp;cm</h1>
+    <h1>The iPhone app measures the&nbsp;fish</h1>
+    <p class="big6">0.4&nbsp;cm</p>
     <div class="lines">
-      <p>32 fish on 5 whole-catch test photos, read&nbsp;twice.</p>
+      <p>average miss, 44 measured photos of 4&nbsp;toy&nbsp;fish</p>
     </div>
   </div>
-  <div class="dots" role="img" aria-label="64 length readings, 58 within 1 cm"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i><i class="off"></i></div>
-  <p class="source">Live app, 22 December 2026. Test photos built from fish pictures of known length.</p>
+  <div class="phones">
+    <div><div class="phone own"><div class="scr"><img src="ios-measure.jpg" alt="The iPhone app: a toy fish with a dot on its nose and its tail tip, measured by this iPhone, 30.5 cm"></div></div><div class="cap">A toy fish, on an iPhone 18 Pro</div></div>
+  </div>
 </section>
 
 <!-- 7. A whole catch. 57%: naming alone, AED 0.040 a photo against 0.092, 22 Dec 2026 -->
@@ -304,13 +308,13 @@
   <div class="text">
     <h1>How it&nbsp;measures</h1>
     <div class="lines">
-      <p>With a ruler in the photo, the AI marks the ruler and both ends of the fish, and the app works out the&nbsp;length.</p>
-      <p>With no ruler, the AI estimates. Too close to the minimum, the app says <b>Measure&nbsp;it</b>.</p>
+      <p><b>iPhone Pro, 12 to 18:</b> the app measures with the phone's depth&nbsp;sensor.</p>
+      <p><b>Every other phone:</b> the AI measures against a ruler in the photo, or&nbsp;estimates.</p>
     </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-points.jpg" alt="The length screen: marks on the ruler and on both ends of the fish"></div></div><div class="cap">With a ruler</div></div>
-    <div><div class="phone"><div class="scr"><img src="en-measure-it.jpg" alt="Result: Measure it"></div></div><div class="cap">Too close to call</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-points.jpg" alt="The length screen: marks on the ruler and on both ends of the fish"></div></div><div class="cap">Any phone, with a ruler</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-measure-it.jpg" alt="Result: Measure it"></div></div><div class="cap">An estimate too close to call</div></div>
   </div>
 </section>
 
@@ -321,7 +325,7 @@
     <div class="lines">
     </div>
   </div>
-  <table class="facts"><tr><td class="big">58 of 64</td><td>whole-catch lengths within 1&nbsp;cm, 22&nbsp;December</td></tr><tr><td class="big">0.5 cm</td><td>average error for one fish beside a flat ruler, 14 test photos, 23&nbsp;December</td></tr><tr><td class="big">11 cm</td><td>average error with nothing to measure against, so near the minimum the app says Measure&nbsp;it</td></tr><tr><td class="big">49 of 49</td><td>automatic tests of the fishing rules passed</td></tr></table>
+  <table class="facts"><tr><td class="big">0.4 cm</td><td>iPhone app: average miss on 44 photos of 4&nbsp;toy fish. Worst miss: 1.2&nbsp;cm</td></tr><tr><td class="big">58 of 64</td><td>whole-catch lengths within 1&nbsp;cm, 22&nbsp;December</td></tr><tr><td class="big">0.5 cm</td><td>average error for one fish beside a flat ruler, 14 test photos, 23&nbsp;December</td></tr><tr><td class="big">11 cm</td><td>average error with nothing to measure against, so near the minimum the app says Measure&nbsp;it</td></tr><tr><td class="big">49 of 49</td><td>automatic tests of the fishing rules passed</td></tr></table>
 </section>
 
 <section class="slide light">
