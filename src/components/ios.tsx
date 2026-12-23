@@ -15,6 +15,7 @@ export function Screen({
   title,
   large = true,
   bareTitle = false,
+  bareBar = false,
   back,
   leading,
   trailing,
@@ -25,6 +26,8 @@ export function Screen({
   large?: boolean;
   /** the title is for screen readers only (the result, where the answer is the title) */
   bareTitle?: boolean;
+  /** no small title on scroll, only the strip behind the phone's status bar (Home) */
+  bareBar?: boolean;
   back?: { href: string; label: string; onClick?: () => void };
   leading?: React.ReactNode;
   trailing?: React.ReactNode;
@@ -50,6 +53,8 @@ export function Screen({
   const over = large && !back && !leading && !trailing;
   return (
     <>
+      {bareBar && <div className="sticky top-0 z-30 -mx-page -mb-[env(safe-area-inset-top)] h-[env(safe-area-inset-top)] bg-bar backdrop-blur-xl" aria-hidden />}
+      {!bareBar && (
       <header
         className={`sticky top-0 z-30 -mx-page px-2 pt-[max(calc(env(safe-area-inset-top)-5px),0px)] transition-[background-color,border-color,opacity] duration-200 ${
           barOn ? "border-b border-sep bg-bar backdrop-blur-xl" : "border-b border-transparent"
@@ -76,6 +81,7 @@ export function Screen({
           <div className="flex min-w-0 justify-end">{trailing}</div>
         </div>
       </header>
+      )}
       {large ? (
         <h1 ref={ref} className={`pb-4 text-[32px] leading-[37px] font-bold ${over ? "pt-[max(calc(env(safe-area-inset-top)+7px),14px)]" : "pt-1"}`}>
           {title}
@@ -95,14 +101,17 @@ export function Section({
   footer,
   children,
   className = "",
+  field = false,
 }: {
   header?: React.ReactNode;
   footer?: React.ReactNode;
   children?: React.ReactNode;
   className?: string;
+  /** the section is one place to type: its heading turns teal while typing */
+  field?: boolean;
 }) {
   return (
-    <section className={`mt-7 [h1+&]:mt-2 ${className}`}>
+    <section className={`${field ? "type-section " : ""}mt-7 [h1+&]:mt-2 ${className}`}>
       {header && <h2 className="pb-1.5 text-[18px] leading-[22px] font-semibold text-label">{header}</h2>}
       {children !== undefined && children !== null && <div>{children}</div>}
       {footer && <div className="pt-2 text-footnote text-label2">{footer}</div>}
@@ -113,8 +122,8 @@ export function Section({
 /** Text typed under a small label, with a line below it. */
 export function Field({ label, className = "", ...input }: { label: string; className?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="block border-b border-line2 pt-[13px]">
-      <span className="block text-[14.2px] leading-[18px] text-label2">{label}</span>
+    <label className="type-line group block pt-[13px]">
+      <span className="block text-[14.2px] leading-[18px] text-label2 group-focus-within:text-accent">{label}</span>
       <input
         aria-label={label}
         {...input}
@@ -208,7 +217,7 @@ export function Segmented<T extends string | number | boolean>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex h-[50px] w-full rounded-full bg-fill p-[3px]">
+    <div role="radiogroup" aria-label={label} className="flex h-[44px] w-full rounded-full bg-fill p-[4px]">
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -219,7 +228,7 @@ export function Segmented<T extends string | number | boolean>({
             aria-checked={on}
             lang={o.lang}
             onClick={() => onChange(o.value)}
-            className={`flex-1 rounded-full text-subhead transition-colors ${on ? "bg-seg font-semibold text-label shadow-[0_2px_8px_var(--ios-shadow)]" : "text-label"}`}
+            className={`flex-1 rounded-full text-[16px] font-semibold transition-colors ${on ? "bg-seg text-label shadow-[0_1px_4px_var(--ios-shadow)]" : "text-label2"}`}
           >
             {o.label}
           </button>
@@ -274,7 +283,7 @@ export function TextButton({ children, onClick, className = "", disabled }: { ch
 
 export function SearchField({ value, onChange, placeholder }: { value: string; onChange: (v: string) => void; placeholder: string }) {
   return (
-    <label className="flex h-11 items-center gap-2 rounded-full bg-fill px-3.5 text-label2">
+    <label className="flex h-11 items-center gap-2 rounded-full bg-fill px-3.5 text-label2 focus-within:text-accent">
       <SearchIcon />
       <input
         value={value}

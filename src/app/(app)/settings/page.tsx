@@ -22,12 +22,14 @@ import { useLang } from "@/components/useLang";
 import { FLEET_ON, PLANS_ON } from "@/lib/plans";
 import { getLocShare, setLocShare } from "@/lib/location";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Alert, Row, Screen, Section, Segmented, Toggle } from "@/components/ios";
 import { usePlan } from "@/components/usePlan";
 
 export default function SettingsPage() {
   const { t, lang } = useLang();
   const { plan } = usePlan();
+  const router = useRouter();
   const [ask, setAsk] = useState<"clear" | "delete" | "failed" | null>(null);
   // re-render after a switch changes a stored value
   const [, bump] = useState(0);
@@ -48,6 +50,7 @@ export default function SettingsPage() {
       if (!r.ok) throw new Error(`delete account ${r.status}`);
       clearData();
       setUid(null);
+      router.replace("/"); // the next sign-up starts from Home, not from Settings
     } catch (e) {
       reportError("api", e, { endpoint: "/api/account" });
       setAsk("failed");

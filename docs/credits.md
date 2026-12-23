@@ -39,3 +39,9 @@ Every fish photo in the app is a licensed photo from Wikimedia Commons. Author a
 ## App fish photos
 
 Each species photo in `public/fish/` is credited in `src/data/photo-credits.json` (shown in the app on each fish page). `public/fish/thumb/` holds the same photos resized to 224 px wide for the small pictures in lists; nothing else is changed.
+
+## Map
+
+- Map pictures: © OpenStreetMap contributors (Open Database License), from tile.openstreetmap.org. Credited on the map.
+- Which 5 km areas touch the sea (`src/data/sea-areas.ts`): made from the OpenStreetMap coastline, © OpenStreetMap contributors (Open Database License).
+- The map is drawn with Leaflet 1.9 (BSD 2-Clause License), © Volodymyr Agafonkin and CloudMade.

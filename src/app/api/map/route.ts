@@ -1,10 +1,12 @@
-// Catch map. POST: one check's square (never a position), its fish and how many were flagged undersized,
+// Catch map. POST: one check's 5 km area (never a position), its fish and how many were flagged undersized,
 // sent only by phones that turned on location sharing. No user, device or account is stored with it.
-// GET: every square, from checks older than 24 hours. Team test checks are returned marked as tests.
+// Only areas that touch the sea or the coast are saved or shown.
+// GET: every area, from checks older than 24 hours. Team test checks are returned marked as tests.
 import { NextResponse } from "next/server";
 import { db, ensureSchema, sameOrigin } from "@/lib/db";
 import { clientIds } from "@/lib/server-events";
 import { SPECIES } from "@/data/species";
+import { touchesSea } from "@/lib/zones";
 
 const IDS = new Set(SPECIES.map((s) => s.id));
 let ready: Promise<unknown> | null = null;
@@ -42,9 +44,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false }, { status: 400 });
   }
   const iy = Number(b.iy), ix = Number(b.ix);
-  // about 5 km squares anywhere on Earth: |iy| ≤ 2000, |ix| ≤ 4000
-  if (!Number.isInteger(iy) || !Number.isInteger(ix) || Math.abs(iy) > 2000 || Math.abs(ix) > 4000 || !Array.isArray(b.fish) || b.fish.length === 0 || b.fish.length > 12)
+  if (!Number.isInteger(iy) || !Number.isInteger(ix) || !Array.isArray(b.fish) || b.fish.length === 0 || b.fish.length > 12)
     return NextResponse.json({ ok: false }, { status: 400 });
+  if (!touchesSea(iy, ix)) return NextResponse.json({ ok: false, reason: "inland" }, { status: 422 });
   const species: Record<string, number> = {};
   let flagged = 0;
   for (const f of b.fish as { species?: unknown; flagged?: unknown }[]) {
@@ -72,7 +74,7 @@ export async function GET() {
              jsonb_agg(species) AS species
       FROM map_checks WHERE ts < now() - interval '24 hours'
       GROUP BY iy, ix, internal`) as { iy: number; ix: number; internal: boolean; checks: number; fish: number; flagged: number; species: Record<string, number>[] }[];
-    const zones = rows.map((r) => {
+    const zones = rows.filter((r) => touchesSea(r.iy, r.ix)).map((r) => {
       const sp: Record<string, number> = {};
       for (const s of r.species) for (const [k, n] of Object.entries(s)) sp[k] = (sp[k] ?? 0) + n;
       const top = Object.entries(sp).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => ({ id, n }));

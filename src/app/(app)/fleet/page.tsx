@@ -151,7 +151,7 @@ export default function FleetPage() {
           </Row>
         ))}
         {free > 0 && (
-          <div className="ios-row relative flex min-h-[50px] items-center gap-2">
+          <div className="type-line relative flex min-h-[50px] items-center gap-2">
             <input
               value={boat}
               onChange={(e) => setBoat(e.target.value)}

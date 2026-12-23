@@ -64,7 +64,7 @@ export default function FeedbackForm({
         <p className="py-16 text-center text-title2 font-bold">{t.thanks}</p>
       </Screen>
     );
-  const area = "block min-h-24 w-full resize-none rounded-none border-b border-line2 bg-transparent py-2 text-body outline-none";
+  const area = "block min-h-24 w-full type-line resize-none bg-transparent py-2 text-body outline-none";
   return (
     <Screen
       title={report ? t.reportProblem : t.howWasIt}
@@ -118,10 +118,10 @@ export default function FeedbackForm({
           <Segmented label={t.rateIt} value={rating} onChange={setRating} options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n) }))} />
         </div>
       </Section>
-      <Section header={t.whatWrong}>
+      <Section header={t.whatWrong} field>
         <textarea value={wrong} onChange={(e) => setWrong(e.target.value)} maxLength={1000} aria-label={t.whatWrong} className={area} />
       </Section>
-      <Section header={t.whatAdd}>
+      <Section header={t.whatAdd} field>
         <textarea value={add} onChange={(e) => setAdd(e.target.value)} maxLength={1000} aria-label={t.whatAdd} className={area} />
       </Section>
       <div className="mt-8">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { applyTheme, getLang, setConsent, setLang } from "@/lib/store";
 import {
   APP_VERSION,
@@ -140,6 +140,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useTracker(path);
 
   useEffect(() => {
+    if (path === "/") homeFirst = false;
+  }, [path]);
+
+  useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
@@ -156,6 +160,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   if (!getLang()) return <PickLanguage />;
   // the rules & privacy page can be read before signing up
   if (!getUid() && path !== "/settings/rules") return <SignUp />;
+  // just signed up at another address: nothing of that screen shows while Home opens
+  if (homeFirst && path !== "/") return <div className="min-h-dvh" />;
 
   // task screens (a check in progress) hide the tab bar, as a pushed task view does on iOS
   const tabs = Boolean(getUid()) && !path.startsWith("/check") && !path.startsWith("/batch");
@@ -187,12 +193,17 @@ function PickLanguage() {
   );
 }
 
+// Sign-up is drawn over whatever address is open (Settings, after "Delete my account"). After it, Home always opens.
+let homeFirst = false;
+
 // what was typed, kept while the Privacy page is open
 let draft = { name: "", email: "", agree: false };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function SignUp() {
+  const router = useRouter();
+  const path = usePathname();
   const { t, lang } = useLang();
   const [name, setName] = useState(draft.name);
   const [email, setEmail] = useState(draft.email);
@@ -263,7 +274,13 @@ function SignUp() {
         return;
       }
       setConsent(true); // trips are saved on this phone
+      draft = { name: "", email: "", agree: false };
+      if (path !== "/") {
+        homeFirst = true;
+        router.replace("/");
+      }
       setUid(d.uid);
+      window.scrollTo(0, 0);
     } catch (e2) {
       setErr(t.signupFailed);
       reportError("api", e2, { endpoint: "/api/signup" });

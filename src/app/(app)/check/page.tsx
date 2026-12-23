@@ -688,6 +688,7 @@ export default function CheckPage() {
       </Section>
 
       <Section
+        field
         header={<span className={unsure ? "text-limit" : ""}>{lengthLabel}</span>}
         footer={
           photo &&
@@ -698,7 +699,7 @@ export default function CheckPage() {
           )
         }
       >
-        <div className="ios-row relative flex items-center justify-between gap-2 py-3" dir="ltr">
+        <div className="type-line relative flex items-center justify-between gap-2 py-3" dir="ltr">
           <button type="button" onClick={() => nudge(-0.5)} aria-label="−0.5" className="flex h-12 w-12 items-center justify-center rounded-full bg-fill text-title2 text-accent active:opacity-60">
             −
           </button>

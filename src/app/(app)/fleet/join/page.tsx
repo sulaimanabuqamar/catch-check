@@ -55,8 +55,8 @@ export default function JoinPage() {
         <p className="mt-6 text-body font-semibold text-keep">{msg}</p>
       ) : (
         <>
-          <Section header={t.fleetCode} footer={t.joinHint}>
-            <div className="border-b border-line2">
+          <Section header={t.fleetCode} footer={t.joinHint} field>
+            <div className="type-line">
               <input
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 6))}

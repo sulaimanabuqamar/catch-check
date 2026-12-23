@@ -1,6 +1,6 @@
 "use client";
 
-// Batch check: one photo of a whole catch with a ruler. Every fish gets a box on the photo; fish under
+// Batch check: one photo of a whole catch with a ruler, taken from Home (Whole catch). Every fish gets a box on the photo; fish under
 // their minimum say "Check this one", fish within 10% of it say "Measure by hand" ("Measure it" when there
 // was nothing to measure against and the guess is just over the minimum), and species over the
 // daily limit in this photo are listed. The full verdict for one fish stays on the Check screen.
@@ -21,7 +21,6 @@ import { usePlan } from "@/components/usePlan";
 import { shareFish, useFleetMe } from "@/components/useFleetMe";
 import LocationAsk from "@/components/LocationAsk";
 import { shareToMap } from "@/lib/location";
-import { tier } from "@/lib/plans";
 import { barButtonClass, borderedClass, primaryClass, PrimaryButton, Screen, Section, Segmented, Sheet, tabsRoom, TextButton } from "@/components/ios";
 import PlanSheet from "@/components/PlanSheet";
 import { useRouter } from "next/navigation";
@@ -71,6 +70,9 @@ export default function BatchPage() {
   }
 
   useEffect(() => setScreen(`batch:${step}`), [step]);
+  useEffect(() => {
+    if (!photo) router.replace("/");
+  }, [photo, router]);
 
   useEffect(() => {
     if (!photo || step !== "measuring") return;
@@ -191,41 +193,9 @@ export default function BatchPage() {
       {t.cancel}
     </Link>
   );
-  const locked = plan !== null && !tier(plan.tier).batch;
 
-  // ---------- no photo yet
-  if (step === "start" || !photo) {
-    return (
-      <Screen title={t.batchTitle} large={false} leading={home}>
-        <p className="mt-3 text-body text-label2">{t.batchHow}</p>
-        <div className="mt-8">
-          {locked ? (
-            <PlanSheet
-              open={!sheetClosed}
-              kind="tier"
-              plan={plan}
-              onClose={() => {
-                setSheetClosed(true);
-                router.push("/");
-              }}
-            />
-          ) : (
-            <PhotoButton to="/batch" label={t.batchTake} className={primaryClass}>
-              <ScanFishIcon size={30} />
-              {t.batchTake}
-            </PhotoButton>
-          )}
-        </div>
-        {plan && (
-          <p className="mt-4 text-center text-footnote text-label2">
-            {t.plansLeft(plan.left, plan.allowance)}
-            <br />
-            {t.uses2Note}
-          </p>
-        )}
-      </Screen>
-    );
-  }
+  // no photo (an old link, or the page was reloaded): a whole catch starts on Home
+  if (step === "start" || !photo) return <div className="min-h-dvh" />;
 
   // ---------- measuring
   if (step === "measuring") {
@@ -399,7 +369,7 @@ export default function BatchPage() {
       )}
 
       <Sheet open={typing !== null} onClose={() => setTyping(null)} title={t.typeLength}>
-        <label className="flex items-baseline justify-center gap-1.5 py-4" dir="ltr">
+        <label className="type-line mb-5 flex items-baseline justify-center gap-1.5 py-3" dir="ltr">
           <input
             autoFocus
             inputMode="decimal"

@@ -45,6 +45,16 @@ try {
     return "team test account, Home shown";
   });
 
+  await line("Whole catch on the switch, and the map on Home", async () => {
+    await page.getByRole("radio", { name: "Whole catch" }).click();
+    await page.getByRole("button", { name: "Check the catch" }).waitFor({ timeout: 5000 });
+    await page.getByRole("radio", { name: "One fish" }).click();
+    await page.locator("#map").scrollIntoViewIfNeeded();
+    await page.locator("#map path.leaflet-interactive").first().waitFor({ timeout: 20000 });
+    await page.locator("#map img.leaflet-tile-loaded").first().waitFor({ timeout: 20000 });
+    return `${await page.locator("#map path.leaflet-interactive").count()} circles on the map`;
+  });
+
   const photoOk = await line("The menu, then one real photo check (live AI reads the photo)", async () => {
     await page.getByRole("button", { name: "Check a fish" }).click();
     const menu = page.getByRole("dialog");

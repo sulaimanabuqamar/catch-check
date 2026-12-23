@@ -1,8 +1,8 @@
 // Location for the catch map: off until the person says yes (asked once, after a check; Settings can
-// change it). Only a ~5 km square number leaves the phone, never the position itself.
+// change it). Only the number of a 5 km area leaves the phone, never the position itself.
 import { apiCall, idHeaders, track } from "./track";
 import { isDemo, notify } from "./store";
-import { zoneOf } from "./zones";
+import { touchesSea, zoneOf } from "./zones";
 
 export function getLocShare(): boolean | null {
   try {
@@ -19,12 +19,16 @@ export function setLocShare(on: boolean) {
   notify();
 }
 
-/** Adds this check to the catch map, if location sharing is on. Never blocks or fails loudly. */
+/** Adds this check to the catch map, if location sharing is on and the phone is at sea or on the coast. Never blocks or fails loudly. */
 export function shareToMap(kind: "single" | "batch", fish: { species: string | null; flagged: boolean }[]) {
   if (getLocShare() !== true || isDemo() || !fish.length || typeof navigator === "undefined" || !navigator.geolocation) return;
   navigator.geolocation.getCurrentPosition(
     (p) => {
       const z = zoneOf(p.coords.latitude, p.coords.longitude);
+      if (!touchesSea(z.iy, z.ix)) {
+        track("map_share_skip", { why: "inland" });
+        return;
+      }
       apiCall("/api/map", {
         method: "POST",
         headers: { "content-type": "application/json", ...idHeaders() },

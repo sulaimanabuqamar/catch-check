@@ -168,6 +168,15 @@ body {
   outline: 3px solid var(--ios-accent);
   outline-offset: 2px;
 }
+/* where you type: no box. The line under the field and its label turn teal instead */
+input:not([type="checkbox"]):focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+input,
+textarea {
+  caret-color: var(--ios-accent);
+}
 
 @media (prefers-reduced-motion: reduce) {
   * {
@@ -243,6 +252,20 @@ body {
 .ios-row {
   border-bottom: 1px solid var(--ios-sep);
 }
+/* the line under a place to type */
+.type-line {
+  border-bottom: 1px solid var(--ios-line);
+  border-radius: 0;
+}
+.type-line:focus-within,
+textarea.type-line:focus {
+  border-bottom-color: var(--ios-accent);
+  box-shadow: 0 1px 0 var(--ios-accent);
+}
+/* a section that is one field: its heading is the label */
+.type-section:has(input:focus, textarea:focus) > h2 {
+  color: var(--ios-accent);
+}
 
 /* a browser's autofill colour (yellow in Safari) blends into the page */
 input:-webkit-autofill,
@@ -250,7 +273,7 @@ input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:autofill {
   -webkit-text-fill-color: var(--ios-label);
-  caret-color: var(--ios-label);
+  caret-color: var(--ios-accent);
   -webkit-box-shadow: 0 0 0 1000px var(--ios-bg) inset;
   box-shadow: 0 0 0 1000px var(--ios-bg) inset;
   background-color: var(--ios-bg) !important;
@@ -260,11 +283,7 @@ input:autofill {
 .leaflet-container {
   font-family: inherit;
 }
-/* Map zoom buttons: 44-point tap areas (Apple's minimum) instead of Leaflet's 30 */
-.leaflet-container .leaflet-control-zoom.leaflet-bar a,
-.leaflet-touch .leaflet-control-zoom.leaflet-bar a {
-  width: 44px;
-  height: 44px;
-  line-height: 44px;
-  font-size: 22px;
+.leaflet-container path:focus-visible {
+  outline: none;
+  stroke-width: 4;
 }
