@@ -194,7 +194,7 @@ export function Segmented<T extends string | number | boolean>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex h-11 w-full rounded-full bg-fill p-[3px]">
+    <div role="radiogroup" aria-label={label} className="flex h-[50px] w-full rounded-full bg-fill p-[3px]">
       {options.map((o) => {
         const on = o.value === value;
         return (
