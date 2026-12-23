@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { findSpecies } from "@/data/species";
 import { apiCall, deviceId, getUid, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
-import { Field, PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
+import { Field, PillButton, PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
 
 type Boat = { id: string; name: string; code: string; members: number };
 type Day = {
@@ -180,11 +180,6 @@ export default function FleetPage() {
           return (
             <Row
               key={`${d.day}${d.boatId}`}
-              chevron
-              onClick={() => {
-                setOpenDay(`${d.day}${d.boatId}`);
-                track("fleet_day_open");
-              }}
               sub={
                 <>
                   {t.fleetSummary(d.photos, d.fish)}
@@ -192,7 +187,22 @@ export default function FleetPage() {
                   {d.limits.length > 0 && <span className="block font-semibold text-limit">{t.fleetOver(d.limits.length)}</span>}
                 </>
               }
-              detail={dayLabel(d.day)}
+              detail={
+                <span className="block">
+                  <span className="block">{dayLabel(d.day)}</span>
+                  <span className="mt-1.5 block">
+                    <PillButton
+                      label={`${t.details}: ${d.boat}, ${dayLabel(d.day)}`}
+                      onClick={() => {
+                        setOpenDay(`${d.day}${d.boatId}`);
+                        track("fleet_day_open");
+                      }}
+                    >
+                      {t.details}
+                    </PillButton>
+                  </span>
+                </span>
+              }
             >
               <span className="font-semibold">{d.boat}</span>
             </Row>

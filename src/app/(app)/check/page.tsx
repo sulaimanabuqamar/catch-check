@@ -66,6 +66,8 @@ export default function CheckPage() {
   const [focusLength, setFocusLength] = useState(false); // open the keyboard on the length (after "Measure it")
   const [pts, setPts] = useState<Pt[]>([]);
   const [rulerCm, setRulerCm] = useState(10);
+  const [scale, setScale] = useState<[number, number] | null>(null); // the numbers on the tape at the AI's two scale dots
+  const [toy, setToy] = useState(false); // the AI says it is a toy or model fish
   const [aspect, setAspect] = useState(1);
   const [result, setResult] = useState<{
     rec: CheckRecord;
@@ -90,7 +92,10 @@ export default function CheckPage() {
     lengthCm: number | null;
   } | null>(null);
 
-  useEffect(() => setScreen(`check:${step}`), [step]);
+  useEffect(() => {
+    setScreen(`check:${step}`);
+    window.scrollTo(0, 0); // each step starts at its top, so the answer's photo is never cut by the bar
+  }, [step]);
 
   // /check?pending=<id>: a photo that waited for signal and has been checked since
   useEffect(() => {
@@ -123,6 +128,8 @@ export default function CheckPage() {
     setFocusLength(false);
     setAskLength(false);
     setPts([]);
+    setScale(null);
+    setToy(false);
     setResult(null);
     setAnswered(false);
   }
@@ -163,10 +170,12 @@ export default function CheckPage() {
       );
       if (g?.lengthCm != null) setLength(String(g.lengthCm));
       if (g?.points) {
-        const { a, b, snout, tail, rulerCm: cm } = g.points;
+        const { a, b, snout, tail, rulerCm: cm, aCm, bCm } = g.points;
         setPts([a, b, snout, tail]);
         setRulerCm(cm);
+        setScale(aCm !== undefined && bCm !== undefined ? [aCm, bCm] : null);
       }
+      setToy(Boolean(g?.toy));
       setUnitUnclear(Boolean(g?.unitUnclear));
       setNoRuler(Boolean(g) && g!.lengthCm == null && !g!.unitUnclear);
       setAskLength(!g || g.lengthCm == null);
@@ -251,6 +260,7 @@ export default function CheckPage() {
       lengthEdited: ai?.lengthCm != null && cm !== ai.lengthCm,
       speciesChanged: ai?.speciesId != null && s.id !== ai.speciesId,
       measuredByTap: tapped,
+      toy,
     });
     // a photo shared for training gets what the angler confirmed as its label
     if (trainId)
@@ -264,8 +274,8 @@ export default function CheckPage() {
       setFleetId(id);
       shareFish([{ id, kind: "single", species: s.id, lengthCm: cm, result: v }]);
     }
-    // catch map (only if location sharing is on): this fish, and whether it was too small
-    shareToMap("single", [{ species: s.id, flagged: v === "RELEASE" }]);
+    // catch map (only if location sharing is on): this fish, and whether it was too small. Never a toy.
+    if (!toy) shareToMap("single", [{ species: s.id, flagged: v === "RELEASE" }]);
     setResult({ rec, v, before });
     setStep("verdict");
   }
@@ -377,7 +387,7 @@ export default function CheckPage() {
       <Screen title={t.checkAFish} large={false} leading={cancel}>
         <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo} alt="" className="aspect-[4/3] w-full object-cover opacity-85" />
+          <img src={photo} alt="" className="max-h-[50dvh] w-full object-contain opacity-85" />
           <div className="absolute inset-x-0 bottom-0 h-1.5 overflow-hidden bg-black/30">
             <div className="h-full w-1/3 animate-[scan_1.2s_ease-in-out_infinite] bg-white/90" />
           </div>
@@ -458,7 +468,7 @@ export default function CheckPage() {
               setPts([...pts, { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }]);
             }}
           />
-          <Marks pts={pts} />
+          <Marks pts={pts} scale={scale ?? [0, rulerCm]} />
         </div>
         {pts.length === 1 && (
           <div className="mt-4">
@@ -471,7 +481,12 @@ export default function CheckPage() {
           </div>
         )}
         <div className="mt-6 flex items-center gap-3">
-          <TextButton onClick={() => setPts(pts.slice(0, -1))} disabled={!pts.length} className="px-4">
+          <TextButton
+            onClick={() => {
+              if (pts.length <= 2) setScale(null); // the person now marks 0 and the chosen number
+              setPts(pts.slice(0, -1));
+            }}
+            disabled={!pts.length} className="px-4">
             {t.undo}
           </TextButton>
           <PrimaryButton
@@ -541,7 +556,7 @@ export default function CheckPage() {
 
         {/* the map question waits until the answer has been read: after "Would you have kept it?", or 2.5 s on a KEEP */}
         <LocationAsk
-          ready={v === "KEEP" || answered}
+          ready={!toy && (v === "KEEP" || answered)}
           delayMs={v === "KEEP" ? 2500 : 0}
           onYes={() => shareToMap("single", [{ species: species.id, flagged: v === "RELEASE" }])}
         />
@@ -602,7 +617,7 @@ export default function CheckPage() {
                     key={String(yes)}
                     type="button"
                     onClick={() => {
-                      track("proof_answer", { speciesId: species.id, verdict: v, wouldHaveKept: yes });
+                      track("proof_answer", { speciesId: species.id, verdict: v, wouldHaveKept: yes, toy });
                       setAnswered(true);
                     }}
                     className={`${borderedClass} h-[56px] text-[18px]`}
@@ -628,15 +643,18 @@ export default function CheckPage() {
   return (
     <Screen title={t.checkAFish} large={false} leading={cancel}>
       {photo && (
-        <div className="relative mt-2 overflow-hidden rounded-[22px] bg-black">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={photo}
-            alt=""
-            className="w-full"
-            onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
-          />
-          {pts.length === 4 && <Marks pts={pts} />}
+        <div className="mt-2 flex justify-center">
+          {/* the whole photo, never so tall that the question under it is off the screen */}
+          <div className="relative overflow-hidden rounded-[22px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo}
+              alt=""
+              className="block max-h-[44dvh] w-auto max-w-full"
+              onLoad={(e) => setAspect(e.currentTarget.naturalHeight / e.currentTarget.naturalWidth || 1)}
+            />
+            {pts.length === 4 && <Marks pts={pts} scale={scale ?? [0, rulerCm]} />}
+          </div>
         </div>
       )}
 
@@ -653,8 +671,8 @@ export default function CheckPage() {
       {planFail && <PlanSheet open={!sheetClosed} kind={failed} plan={plan} onClose={() => setSheetClosed(true)} />}
 
       <Section
-        header={species || cands.length === 0 ? t.sectionFish : t.oneOfThese}
-        footer={ai && !ai.speciesId && cands.length === 0 && !species ? t.noFishFound : undefined}
+        header={species ? t.sectionFish : toy ? t.toyAsk : cands.length === 0 ? t.sectionFish : t.oneOfThese}
+        footer={ai && !ai.speciesId && cands.length === 0 && !species && !toy ? t.noFishFound : undefined}
       >
         {species ? (
           <Row
@@ -735,8 +753,18 @@ export default function CheckPage() {
   );
 }
 
-/** Ruler marks (sand) and nose/tail (sea) with the lines between them, drawn over the photo. */
-function Marks({ pts }: { pts: Pt[] }) {
+/**
+ * Ruler marks (sand) and nose/tail (sea) with the lines between them, drawn over the photo. Each ruler mark shows its
+ * number on the tape, so it is clear that the tape is only a scale and does not have to start at the nose.
+ */
+function Marks({ pts, scale }: { pts: Pt[]; scale: [number, number] }) {
+  // the numbers sit on the side of the tape away from the fish, unless that is off the photo
+  const upDown = pts.length > 1 && Math.abs(pts[1].x - pts[0].x) > Math.abs(pts[1].y - pts[0].y);
+  const fish = pts.length > 3 ? { x: (pts[2].x + pts[3].x) / 2, y: (pts[2].y + pts[3].y) / 2 } : { x: 0.5, y: 0.5 };
+  const place = (p: Pt) => {
+    if (upDown) return (p.y < fish.y ? p.y > 0.2 : p.y > 0.8) ? "translate(-50%, calc(-100% - 13px))" : "translate(-50%, 13px)";
+    return (p.x < fish.x ? p.x > 0.28 : p.x > 0.72) ? "translate(calc(-100% - 13px), -50%)" : "translate(13px, -50%)";
+  };
   return (
     <>
       <svg
@@ -774,6 +802,16 @@ function Marks({ pts }: { pts: Pt[] }) {
           className={`pointer-events-none absolute h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white ${i < 2 ? "bg-sand" : "bg-[#1f7a80]"}`}
           style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
         />
+      ))}
+      {pts.slice(0, 2).map((p, i) => (
+        <span
+          key={`n${i}`}
+          dir="ltr"
+          className="pointer-events-none absolute rounded-[7px] bg-ink px-[7px] py-px text-[15px] font-bold leading-[21px] tabular-nums text-white"
+          style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%`, transform: place(p) }}
+        >
+          {scale[i]}
+        </span>
       ))}
     </>
   );

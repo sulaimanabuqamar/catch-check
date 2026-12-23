@@ -269,6 +269,14 @@ export const borderedClass = "flex min-h-11 items-center justify-center rounded-
 /** Text button in the bar (Cancel), in the text colour like the back button. */
 export const barButtonClass = "inline-flex min-h-11 items-center justify-center px-2 text-body text-label active:opacity-50";
 /** Small fish picture at the start of a row. */
+/** A small pill at the end of a row for something that opens on the same page (an arrow is only for a new page). */
+export function PillButton({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label: string }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="-my-1.5 inline-flex min-h-11 items-center active:opacity-60">
+      <span className="rounded-full bg-fill px-[14px] py-[6px] text-[15px] font-semibold leading-[20px] text-accent">{children}</span>
+    </button>
+  );
+}
 export const thumbClass = "h-[52px] w-[76px] rounded-[12px]";
 /** Plain tinted text button. */
 export const textButtonClass = "inline-flex min-h-11 items-center justify-center px-2 text-body text-accent active:opacity-50 disabled:opacity-35";
@@ -310,13 +318,13 @@ export function CheckCircle({ checked, onChange, label }: { checked: boolean; on
   );
 }
 
-/** The answer: the photo with its coloured block below it, so the fish is never covered. */
+/** The answer: the whole photo (a tall one is made smaller, never cut) with its coloured block below it. */
 export function ResultCard({ photo, id, alt, fill, word, reason }: { photo: string | null; id: string; alt: string; fill: string; word: string; reason: string }) {
   return (
     <div className="mt-[8px] overflow-hidden rounded-[22px]">
       {photo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo} alt={alt} className="aspect-[349/230] w-full object-cover" />
+        <img src={photo} alt={alt} className="max-h-[clamp(170px,calc(100dvh-485px),300px)] w-full bg-ink object-contain" />
       ) : (
         <FishPhoto id={id} alt={alt} className="aspect-[349/230] w-full" />
       )}

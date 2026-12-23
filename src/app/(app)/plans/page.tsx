@@ -7,7 +7,7 @@ import { TIERS, type TierId } from "@/lib/plans";
 import { apiCall, idHeaders, setScreen, track } from "@/lib/track";
 import { useLang } from "@/components/useLang";
 import { usePlan } from "@/components/usePlan";
-import { Alert, PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
+import { Alert, PillButton, PrimaryButton, Row, Screen, Section, Sheet, TextButton } from "@/components/ios";
 
 export default function PlansPage() {
   const { t } = useLang();
@@ -95,16 +95,20 @@ export default function PlansPage() {
             <Row
               key={x.id}
               checked={mine}
-              onClick={can ? () => setPick(x.id) : undefined}
-              ariaLabel={t.tierName[x.id]}
               sub={`${x.perBoat ? t.plansPhotosBoat(x.photos) : t.plansPhotos(x.photos)}. ${x.batch ? t.plansBatch : t.plansSingle}${x.perBoat ? t.plansFleet : ""}.`}
               detail={
                 <span className="block leading-tight">
                   <span className="block text-label">AED {x.priceAed.toFixed(2)}</span>
                   {x.priceAed > 0 && <span className="block text-footnote">{x.perBoat ? t.plansPerBoat : t.plansMonth}</span>}
+                  {can && (
+                    <span className="mt-2 block">
+                      <PillButton label={`${t.plansChoose} ${t.tierName[x.id]}`} onClick={() => setPick(x.id)}>
+                        {t.plansChoose}
+                      </PillButton>
+                    </span>
+                  )}
                 </span>
               }
-              chevron={can}
             >
               <span className="font-semibold">{t.tierName[x.id]}</span>
             </Row>

@@ -1,7 +1,8 @@
 // Guesses the species and total length of a fish from one photo.
 // With a ruler or scale in the photo, Claude points at two marks and at the snout and tail tip and
 // this code does the measurement maths. With no scale, Claude estimates the length from the fish
-// and anything of known size around it, and the app tells the angler it is a guess. The photo is sent once to Anthropic's Claude API and is not stored.
+// and anything of known size around it, and the app tells the angler it is a guess. A toy or model fish is
+// never named: the app offers the 3 fish it looks most like and the person picks. The photo is sent once to Anthropic's Claude API and is not stored.
 import { NextResponse, after } from "next/server";
 import { db } from "@/lib/db";
 import { clientIds, logEvent } from "@/lib/server-events";
@@ -88,6 +89,36 @@ If there is no ruler or scale with readable marks, set rulerVisible false and ma
 
 4. lengthCm: your own estimate of the fish's total length in cm. With a scale, read it from the scale. With no scale, estimate it from the species' usual body proportions and anything of known size in the photo (a hand, a foot, a shoe, deck boards, a cool box, a rod, a phone); give your best single number. Null only if no fish is visible.`;
 
+// Asked only when the first reading cannot name the fish, so the reading of a fish it knows is untouched.
+const TOY_SCHEMA = {
+  type: "object",
+  properties: {
+    toy: { type: "boolean" },
+    closest1: { type: "string", enum: IDS },
+    closest2: { type: "string", enum: IDS },
+    closest3: { type: "string", enum: IDS },
+    scale: { type: "string" },
+    lengthCm: { type: "number" },
+  },
+  required: ["toy", "closest1", "closest2", "closest3", "scale", "lengthCm"],
+  additionalProperties: false,
+};
+const toyPrompt = (w: number, h: number) => `A photo (${w}×${h} pixels) of a fish, or of a toy or model of a fish.
+
+1. toy: true only if the object itself is plainly an artificial fish: a plastic, rubber, wooden, plush or ceramic toy or model, or a decoration. A real fish is never a toy, however it looks: dead, stiff, wet, faded, glossy, cut out, on ice, under water or badly lit. If you are not sure, false.
+
+If toy is true, answer the rest for the toy. If it is false, the rest is not used: give any ids, "" and 0.
+
+2. closest1, closest2, closest3: three different ids from this list, the fish the toy looks most like, the best match first. Compare body shape, fins, tail, colours and markings. None has to be a perfect match.
+${LIST}
+
+3. scale: one short sentence: what in the photo shows how big the toy is (a hand, a phone, a table edge, a tile, a shoe, the texture of a carpet or wood), or "nothing".
+
+4. lengthCm: how long the toy itself is in cm, from the tip of the snout to the tip of the tail, as an object lying there. Never the usual size of the living fish. Toy and model fish are made to be held in the hands: most are 15 to 35 cm long, whatever fish they copy. Stay in that range unless the photo clearly shows a smaller or larger one. Judge it from the scale you found and from how much of the photo it fills when a person takes a photo from standing or leaning height. Give your best single number.`;
+
+// the number people can read at a mark: as printed, or its cm value when the label is not a plain number ("10 cm")
+const printed = (m: { label: string; cm: number }) => (/^\d+(\.\d+)?$/.test(m.label.trim()) ? Number(m.label) : m.cm);
+
 const clamp = (v: number, max: number) => Math.min(Math.max(v, 0), max);
 
 // One reading of the photo by the model.
@@ -99,6 +130,7 @@ async function ask(
   h: number,
   ms: number,
   stop?: AbortSignal,
+  what: { schema: object; text: string } = { schema: SCHEMA, text: prompt(w, h) },
 ) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -113,7 +145,7 @@ async function ask(
       max_tokens: 2000,
       output_config: {
         effort: "medium",
-        format: { type: "json_schema", schema: SCHEMA },
+        format: { type: "json_schema", schema: what.schema },
       },
       messages: [
         {
@@ -123,7 +155,7 @@ async function ask(
               type: "image",
               source: { type: "base64", media_type: "image/jpeg", data: image },
             },
-            { type: "text", text: prompt(w, h) },
+            { type: "text", text: what.text },
           ],
         },
       ],
@@ -241,6 +273,7 @@ function measure(out: any, w: number, h: number) {
   ].slice(0, 3);
 
   return {
+    toy: false,
     unsure,
     speciesId,
     candidates,
@@ -254,7 +287,8 @@ function measure(out: any, w: number, h: number) {
     ruleOk,
     labels: [out.mark1?.label, out.markMid?.label, out.mark2?.label],
     rulerNumbers: out.rulerNumbers,
-    points: method === "points" ? { a, b, snout, tail, rulerCm } : null,
+    // aCm and bCm: the numbers printed on the tape at the two scale dots, shown beside them
+    points: method === "points" ? { a, b, snout, tail, rulerCm, aCm: printed(out.mark1), bCm: printed(out.mark2) } : null,
   };
 }
 
@@ -332,23 +366,32 @@ export async function POST(req: Request) {
   };
 
   try {
-    // Read the photo; if the length is missing or doubtful, read it once more and keep the better reading.
+    // Read the photo; if the length is missing (with or without a ruler) or doubtful, read it once more and keep the better reading.
     tries = 1;
     let r = measure(await ask(usage, key, image, w, h, 15_000, stop.signal), w, h);
-    const left = 27_000 - (Date.now() - t0);
-    if (
-      (r.lengthCm === null && r.rulerVisible) ||
-      (r.lengthCm !== null && r.unsure)
-    ) {
-      if (left > 6_000) {
-        try {
-          tries = 2;
-          const r2 = measure(await ask(usage, key, image, w, h, left, stop.signal), w, h);
-          const score = (x: typeof r) =>
-            x.lengthCm === null ? 0 : x.unsure ? 1 : 2;
-          if (score(r2) > score(r)) r = r2;
-        } catch {}
-      }
+    // the phone stops waiting at 25 s, so nothing here may run past that
+    const left = () => 23_500 - (Date.now() - t0);
+    // No name: is it a toy or model? Then the 3 fish it looks most like are offered (the person picks, the app never
+    // does), and the length is the toy's own size, measured when there is a tape in the photo.
+    if ((r.speciesId === null || r.speciesConfidence === "low") && left() > 5_000) {
+      try {
+        tries++;
+        const x = await ask(usage, key, image, w, h, left(), stop.signal, { schema: TOY_SCHEMA, text: toyPrompt(w, h) });
+        if (x.toy === true) {
+          const near = [...new Set<string>([x.closest1, x.closest2, x.closest3, ...r.candidates])].filter((id) => IDS.includes(id)).slice(0, 3);
+          r = { ...r, toy: true, speciesId: null, candidates: near };
+          if (r.method !== "points" && typeof x.lengthCm === "number" && x.lengthCm > 3 && x.lengthCm < 400)
+            r = { ...r, lengthCm: Math.round(x.lengthCm * 2) / 2, method: "estimate", guess: !r.rulerVisible, unsure: x.lengthCm < 8 };
+        }
+      } catch {}
+    }
+    if (!r.toy && (r.lengthCm === null || r.unsure) && left() > 5_000) {
+      try {
+        tries++;
+        const r2 = measure(await ask(usage, key, image, w, h, left(), stop.signal), w, h);
+        const score = (x: typeof r) => (x.lengthCm === null ? 0 : x.unsure ? 1 : 2);
+        if (score(r2) > score(r)) r = r2;
+      } catch {}
     }
     const no = await denied();
     if (no) return no;
@@ -356,7 +399,7 @@ export async function POST(req: Request) {
     const sqlC = db();
     if (sqlC) after(() => count(sqlC, g.plan, ids, "single").catch(() => {}));
     // shared for training (Settings): keep the photo the AI saw with what it read
-    const trainId = wantsTraining(req) ? crypto.randomUUID() : null;
+    const trainId = wantsTraining(req) && !r.toy ? crypto.randomUUID() : null;
     const sqlT = db();
     if (trainId && sqlT)
       after(() =>
@@ -377,6 +420,7 @@ export async function POST(req: Request) {
       lengthCm: r.lengthCm,
       unsure: r.unsure,
       ruler: r.rulerVisible,
+      toy: r.toy,
     });
     return NextResponse.json({ ok: true, ...r, trainId });
   } catch (e) {

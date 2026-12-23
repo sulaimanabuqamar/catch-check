@@ -13,7 +13,9 @@ export type Guess = {
   lengthCm: number | null;
   unsure: boolean;
   ruler: boolean;
-  points: { a: Pt; b: Pt; snout: Pt; tail: Pt; rulerCm: number } | null;
+  points: { a: Pt; b: Pt; snout: Pt; tail: Pt; rulerCm: number; /** the numbers on the tape at a and b */ aCm?: number; bCm?: number } | null;
+  /** a toy or model fish: no name, the 3 closest fish are the candidates and the person picks */
+  toy?: boolean;
   /** the tape has inches and centimetres and the AI could not tell which edge it read: ask for the length */
   unitUnclear?: boolean;
   /** set when the photo was kept for training (the person turned photo sharing on) */
@@ -138,6 +140,7 @@ export async function estimate(
       unsure: Boolean(d.unsure),
       ruler: d.rulerVisible,
       unitUnclear: d.unitUnclear === true,
+      toy: d.toy === true,
     });
     return {
       speciesId: d.speciesId,
@@ -147,6 +150,7 @@ export async function estimate(
       unsure: Boolean(d.unsure),
       ruler: d.rulerVisible,
       points: d.points,
+      toy: d.toy === true,
       unitUnclear: d.unitUnclear === true,
       trainId: typeof d.trainId === "string" ? d.trainId : null,
     };

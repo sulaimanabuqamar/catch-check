@@ -1,6 +1,6 @@
 // Catch Check service worker: cache first, refresh in the background.
 // The rules ship inside the app bundle, so a cached app = cached rules. Fish photos are cached as they are viewed.
-const CACHE = "catch-check-v11";
+const CACHE = "catch-check-v12";
 const SHELL = ["/", "/fish", "/check", "/trips", "/settings", "/settings/rules", "/batch", "/map", "/plans"];
 const THUMBS = ["bisar", "dhila", "dorado", "farsh", "faskar", "gabit", "great-barracuda", "hamour-suman", "hamour", "jash-sal", "jash-zarya", "jid", "kanaad", "kawakawa", "kofer", "parrotfish", "safi", "sekal", "shaari", "shark", "shekhali", "sooli", "yanam", "yellowfin-tuna", "zeraidi"];
 
