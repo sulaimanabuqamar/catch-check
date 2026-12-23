@@ -125,3 +125,11 @@ test("a length typed in Arabic digits is read", async () => {
   assert.equal(digits("40 cm"), "40");
   assert.equal(digits("4.5.6"), "4.56");
 });
+
+test("Arabic counts on the owner's page agree with the number", async () => {
+  const { DICT } = await import("../src/lib/i18n.ts");
+  assert.equal(DICT.ar.fleetSummary(1, 1), "فحص واحد، سمكة واحدة");
+  assert.equal(DICT.ar.fleetSummary(2, 2), "فحصان، سمكتان");
+  assert.equal(DICT.ar.fleetSummary(3, 5), "3 فحوص، 5 سمكات");
+  assert.equal(DICT.ar.fleetSummary(12, 40), "12 فحصًا، 40 سمكة");
+});

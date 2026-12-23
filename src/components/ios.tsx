@@ -50,10 +50,11 @@ export function Screen({
         }`}
       >
         <div className="grid h-11 grid-cols-[1fr_auto_1fr] items-center gap-2">
-          <div className="flex min-w-0 justify-self-start">
+          {/* the side columns stay inside their grid cell, so a long back label shortens instead of running under the title */}
+          <div className="flex min-w-0 justify-start overflow-hidden">
             {back ? (
-              <Link href={back.href} className="flex min-h-11 items-center gap-1.5 px-2 text-body text-accent active:opacity-50">
-                <BackChevron />
+              <Link href={back.href} className="flex min-h-11 min-w-0 items-center gap-1.5 px-2 text-body text-accent active:opacity-50">
+                <span className="shrink-0"><BackChevron /></span>
                 <span className="truncate">{back.label}</span>
               </Link>
             ) : (
@@ -61,12 +62,12 @@ export function Screen({
             )}
           </div>
           <p
-            className={`max-w-[60vw] truncate text-body font-semibold transition-opacity duration-150 ${large && !collapsed ? "opacity-0" : "opacity-100"}`}
+            className={`max-w-[56vw] truncate text-body font-semibold transition-opacity duration-150 ${large && !collapsed ? "opacity-0" : "opacity-100"}`}
             aria-hidden={large}
           >
             {title}
           </p>
-          <div className="flex justify-self-end">{trailing}</div>
+          <div className="flex min-w-0 justify-end">{trailing}</div>
         </div>
       </header>
       {large ? (

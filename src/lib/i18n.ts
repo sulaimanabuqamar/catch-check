@@ -1,3 +1,9 @@
+function arCount(n: number, one: string, two: string, few: string, many: string) {
+  if (n === 1) return one;
+  if (n === 2) return two;
+  return `${n} ${n % 100 >= 3 && n % 100 <= 10 ? few : many}`;
+}
+
 export type Lang = "en" | "ar";
 
 const en = {
@@ -439,7 +445,8 @@ const ar: Dict = {
   fleetCodeHow: "يفتح كل صياد فحص الصيد، ثم الإعدادات، ثم الانضمام إلى قارب، ويكتب الرمز.",
   fleetDays: "الصيد حسب القارب واليوم",
   fleetNone: "لا توجد فحوص مشتركة بعد.",
-  fleetSummary: (checks: number, fish: number) => `${checks} ${checks === 1 ? "فحص" : "فحوص"}، ${fish} سمكة`,
+  // Arabic number agreement: 1 فحص واحد، 2 فحصان، 3–10 فحوص، 11+ فحصًا (and the same for سمكة)
+  fleetSummary: (checks: number, fish: number) => `${arCount(checks, "فحص واحد", "فحصان", "فحوص", "فحصًا")}، ${arCount(fish, "سمكة واحدة", "سمكتان", "سمكات", "سمكة")}`,
   fleetUnder: (n: number) => `${n} عُلّمت صغيرة`,
   fleetOver: (n: number) => `${n} فوق الحد اليومي`,
   fleetSpecies: "الأسماك المفحوصة",
