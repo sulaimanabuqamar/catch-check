@@ -603,7 +603,10 @@ export default function CheckPage() {
       )}
       {planFail && <PlanSheet open={!sheetClosed} kind={failed} plan={plan} onClose={() => setSheetClosed(true)} />}
 
-      <Section header={species || cands.length === 0 ? t.sectionFish : t.oneOfThese}>
+      <Section
+        header={species || cands.length === 0 ? t.sectionFish : t.oneOfThese}
+        footer={ai && !ai.speciesId && cands.length === 0 && !species ? t.noFishFound : undefined}
+      >
         {species ? (
           <Row
             inset={84}
