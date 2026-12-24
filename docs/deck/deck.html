@@ -92,6 +92,13 @@
   .stars { display: flex; gap: 18px; margin-bottom: 56px; }
   .stars svg { width: 92px; height: 92px; fill: #f2b94b; }
   .count { margin-top: 40px; font-size: 28px; line-height: 1.4; color: #8fb0ae; }
+  /* slide 9: the one photo, if there is one */
+  .market { flex: none; width: 520px; margin: 0; }
+  .market img { display: block; width: 520px; height: 740px; object-fit: cover; border-radius: 28px; }
+  .market figcaption { margin-top: 18px; font-size: 22px; text-align: center; color: #4a6b6a; }
+  .solo:has(.market) { justify-content: space-between; }
+  .solo:has(.market) .text { flex: 0 1 1180px; }
+  .solo:has(.market) h1 { font-size: 104px; }
   /* slides 8 and 17: prices */
   .facts.pay { margin-top: 52px; }
   .facts.pay td { font-size: 34px; padding: 30px 0; max-width: 520px; }
@@ -175,8 +182,8 @@
   <div class="text">
     <h1>Knows Abu Dhabi's rules, measures the&nbsp;fish</h1>
     <div class="lines">
+      <p>No app we found does&nbsp;both.</p>
       <p>Fishbrain, FishVerify and Fish Rules do&nbsp;neither.</p>
-      <p>In Arabic and English.</p>
     </div>
   </div>
   <div class="phones">
@@ -252,16 +259,20 @@
   <p class="source">Payments run in Stripe test mode.</p>
 </section>
 
-<!-- 9. Next -->
+<!-- 9. Next. The space on the right is kept for one photo from the fish market. To add it: save it as fish-market.jpg here
+     (upright, at least 520 x 740) and take the two comment marks off the figure below. Without it the slide stays as it is. -->
 <section class="slide light solo">
   <div class="mark">Catch Check</div>
   <div class="text">
     <h1>Next: Al&nbsp;Dhafra's fishing&nbsp;groups</h1>
     <div class="lines">
-      <p><b>24</b> fishing organisations already&nbsp;listed.</p>
+      <p><b>18</b> fishing and boat organisations on our&nbsp;list.</p>
       <p>Then our own fish model, trained on shared&nbsp;photos.</p>
     </div>
   </div>
+  <!--
+  <figure class="market"><img src="fish-market.jpg" alt="The fish market"><figcaption>PLACE, December 2026</figcaption></figure>
+  -->
 </section>
 
 <!-- 10. The code. The last slide of the pitch: it stays until someone presses. -->
