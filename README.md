@@ -12,7 +12,7 @@
 
 1. **The problem.** Abu Dhabi limits how many of 24 kinds of fish an angler may keep a day, and a national chart sets minimum sizes for 21 kinds: two official documents to check on a boat. An undersized fish can cost up to AED 5,000 (Cabinet Resolution 120/2023). Rules like these work: Abu Dhabi's Sustainable Fisheries Index went from 8% in 2018 to 100% at the end of 2025 (Abu Dhabi Media Office and WAM, August 2026).
 2. **What it does.** Photo → the AI names the fish and reads its length → the angler confirms → the verdict, the rule and where it comes from. Typing a length always works, also with no signal. A whole catch can be checked in one photo, and a boat owner sees every boat's catch.
-3. **What we measured.** 58 of 64 length readings within 1 cm (22 Dec 2026, 5 whole-catch test photos built from published fish pictures, each run twice). 10 people signed up to test it; everyone who finished a check rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Every daily limit, minimum size and protected fish is checked against the official documents by an automatic test (`npm test`, sources re-read 23 Dec 2026).
+3. **What we measured.** Our iPhone app, with the depth sensor, was 0.2 cm off on average on 5 fresh fish at a store, one measured photo each, worst 0.5 cm (24 Dec 2026), and 0.4 cm off on 44 photos of 4 toy fish, worst 1.2 cm. On the website, 58 of 64 length readings within 1 cm (22 Dec 2026, 5 whole-catch test photos built from published fish pictures, each run twice). 10 people signed up to test it; everyone who finished a check rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Every daily limit, minimum size and protected fish is checked against the official documents by an automatic test (`npm test`, sources re-read 23 Dec 2026).
 4. **Who pays.** Anglers AED 4.99 a month for 36 photos; fishing companies AED 49.99 per boat. Typing a length is free. [Plans and running cost](#price-and-running-cost).
 
 | Look at | |
@@ -40,7 +40,7 @@
 | Demo video (1 min 36 s, no sound) | [docs/demo.mp4](docs/demo.mp4): sign-up, photo, the AI's fish and length, KEEP and RELEASE, "Would you have kept it?", trip log against the daily limit, catch report, Arabic, `/try` |
 | Final demo video (50 s, with voice-over) | [docs/demo-final.mp4](docs/demo-final.mp4): an angler in Al Dhafra catches a hamour (AI-generated scenes) and the live app says RELEASE (minimum 45 cm). Sources and licences: [docs/credits.md](docs/credits.md) |
 | Tests on testers' own phones (15–21 Dec) | 10 people signed up (9 on iPhone, 1 on a Mac); 3 took a photo and got an AI reading, and 2 finished a full check and rated it 5 out of 5 ([docs/testing.md](docs/testing.md), 22 Dec). Notes: [docs/testing-notes.md](docs/testing-notes.md) |
-| Pitch deck (12 slides and 4 for questions) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` |
+| Pitch deck (10 slides and 7 for questions) | [docs/deck.pdf](docs/deck.pdf), built from [docs/deck/deck.html](docs/deck/deck.html) with `node scripts/deck.mjs` |
 | AI tools used | [docs/ai-tools.md](docs/ai-tools.md) |
 | Run it yourself | [Run locally](#run-locally) below |
 

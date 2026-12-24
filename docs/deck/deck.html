@@ -113,6 +113,7 @@
   .facts { flex: 0 0 auto; border-collapse: collapse; }
   .facts td { padding: 26px 0; font-size: 30px; line-height: 1.35; vertical-align: baseline; max-width: 560px; border-top: 2px solid var(--line); }
   .dark .facts td { border-color: #2a5a62; }
+  .facts.results td { padding-block: 21px; max-width: 640px; }
   .facts tr:first-child td { border-top: 0; }
   .facts .big { font-size: 52px; font-weight: 700; color: var(--sea); white-space: nowrap; padding-inline-end: 44px; }
   .dark .facts .big { color: #fff; }
@@ -198,16 +199,17 @@
   <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline></video>
 </section>
 
-<!-- 5. The iPhone app's own size test, 23 and 24 Dec 2026, iPhone 18 Pro, against Rayan's tape: 55 photos of 4 toy fish,
-     44 measured (average miss 0.40 cm, worst 1.24), 11 refused with a line saying what to do. Counted from the photos kept by the app.
-     The numbers come from numbers.js. -->
+<!-- 5. The iPhone app on 5 fresh fish at a store counter, 24 Dec 2026, iPhone 18 Pro, one measured photo each, against Rayan's
+     measurements: sea bream 30/30, mullet 43/43.5, amberjack 36.5/36.5, Safi 27/27, goatfish 29/29.5. Average miss 0.2 cm, worst 0.5.
+     Toys, 23 and 24 Dec (question slide "Test results"): 55 photos of 4 toy fish, 44 measured (average miss 0.40 cm, worst 1.24),
+     11 refused with a line saying what to do. The numbers come from numbers.js. -->
 <section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
     <h1>The iPhone app measures the&nbsp;fish</h1>
-    <p class="big6"><span data-n="miss">0.4 cm</span></p>
+    <p class="big6"><span data-n="fresh">0.2 cm</span></p>
     <div class="lines">
-      <p>average miss, <span data-n="photos">44</span> measured photos of <span data-n="toys">4</span>&nbsp;toy&nbsp;fish</p>
+      <p>average miss on <span data-n="freshFish">5</span>&nbsp;fresh&nbsp;fish from a&nbsp;store</p>
     </div>
   </div>
   <div class="phones">
@@ -312,7 +314,7 @@
     <div class="lines">
     </div>
   </div>
-  <table class="facts"><tr><td class="big"><span data-n="miss">0.4 cm</span></td><td>iPhone app: average miss on <span data-n="photos">44</span> photos of <span data-n="toys">4</span>&nbsp;toy fish. Worst miss: <span data-n="worst">1.2 cm</span></td></tr><tr><td class="big">58 of 64</td><td>whole-catch lengths within 1&nbsp;cm, 22&nbsp;December</td></tr><tr><td class="big">0.5 cm</td><td>average error for one fish beside a flat ruler, 14 test photos, 23&nbsp;December</td></tr><tr><td class="big">11 cm</td><td>average error with nothing to measure against, so near the minimum the app says Measure&nbsp;it</td></tr><tr><td class="big">49 of 49</td><td>automatic tests of the fishing rules passed</td></tr></table>
+  <table class="facts results"><tr><td class="big"><span data-n="fresh">0.2 cm</span></td><td>iPhone app: average miss on <span data-n="freshFish">5</span> fresh fish, one photo each. Worst miss: <span data-n="freshWorst">0.5 cm</span></td></tr><tr><td class="big"><span data-n="miss">0.4 cm</span></td><td>iPhone app: average miss on <span data-n="photos">44</span> photos of <span data-n="toys">4</span>&nbsp;toy fish. Worst miss: <span data-n="worst">1.2 cm</span></td></tr><tr><td class="big">58 of 64</td><td>whole-catch lengths within 1&nbsp;cm, 22&nbsp;December</td></tr><tr><td class="big">0.5 cm</td><td>average error for one fish beside a flat ruler, 14 test photos, 23&nbsp;December</td></tr><tr><td class="big">11 cm</td><td>average error with nothing to measure against, so near the minimum the app says Measure&nbsp;it</td></tr><tr><td class="big">49 of 49</td><td>automatic tests of the fishing rules passed</td></tr></table>
 </section>
 
 <section class="slide light">
