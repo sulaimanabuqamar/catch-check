@@ -1,7 +1,9 @@
 // The owner's catch report: per boat and per day, from the checks fishermen agreed to share.
 import { type Sql } from "./db";
 import { companyOf } from "./fleet";
-import { findSpecies } from "@/data/species";
+
+// EAD's daily limits (Decision 4/2023) are for recreational fishing, so they are not part of a fishing
+// company's report. Minimum sizes (Decree 580/2015) apply to every boat.
 
 export type Row = {
   id: string;
@@ -40,6 +42,7 @@ export async function rowsFor(sql: Sql, ownerKey: string, days = 30) {
     num.set(`${m.boat_id}|${m.user_key}`, n);
   }
   for (const r of rows) {
+    if (r.result === "LIMIT") r.result = "ok"; // over the angler's own limit, but its size was fine
     if (!num.has(`${r.boat_id}|${r.user_key}`)) {
       const n = (per.get(r.boat_id) ?? 0) + 1;
       per.set(r.boat_id, n);
@@ -66,13 +69,6 @@ export function summarise(rows: Row[]) {
       .map((r) => ({ species: r.species, lengthCm: r.length_cm, action: r.action }));
     const protectedFish = g.filter((r) => r.result === "PROTECTED").map((r) => ({ species: r.species, action: r.action }));
     const byHand = g.filter((r) => r.result === "hand").length;
-    // kept (not marked released) against the per-boat daily limit
-    const kept: Record<string, number> = {};
-    for (const r of g) if (r.species && r.action !== "released") kept[r.species] = (kept[r.species] ?? 0) + 1;
-    const limits = Object.entries(kept)
-      .map(([id, n]) => ({ species: id, n, limit: findSpecies(id)?.perBoat ?? null }))
-      .filter((x) => x.limit !== null && x.n > x.limit);
-    const limitVerdicts = g.filter((r) => r.result === "LIMIT").length;
     return {
       day: g[0].day,
       boatId: g[0].boat_id,
@@ -83,8 +79,8 @@ export function summarise(rows: Row[]) {
       undersized,
       protectedFish,
       byHand,
-      limits,
-      limitVerdicts,
+      limits: [], // always empty: pages opened before 25 Dec 2026 still read these two
+      limitVerdicts: 0,
     };
   });
 }

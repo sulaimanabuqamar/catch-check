@@ -19,8 +19,6 @@ type Day = {
   undersized: { species: string | null; lengthCm: number | null; action: string | null }[];
   protectedFish: { species: string | null; action: string | null }[];
   byHand: number;
-  limits: { species: string; n: number; limit: number }[];
-  limitVerdicts: number;
 };
 type Data = {
   company: { id: string; name: string } | null;
@@ -184,7 +182,6 @@ export default function FleetPage() {
                 <>
                   {t.fleetSummary(d.photos, d.fish)}
                   {under > 0 && <span className="block font-semibold text-release">{t.fleetUnder(under)}</span>}
-                  {d.limits.length > 0 && <span className="block font-semibold text-limit">{t.fleetOver(d.limits.length)}</span>}
                 </>
               }
               detail={
@@ -240,17 +237,7 @@ export default function FleetPage() {
                 ))}
               </Section>
             )}
-            {(day.byHand > 0 || day.limits.length > 0 || day.limitVerdicts > 0) && (
-              <div className="space-y-1 pt-4 text-footnote">
-                {day.byHand > 0 && <p className="text-limit">{t.fleetByHand(day.byHand)}</p>}
-                {day.limits.map((l) => (
-                  <p key={l.species} className="font-semibold text-limit">
-                    {t.fleetLimit(fishName(l.species), l.n, l.limit)}
-                  </p>
-                ))}
-                {day.limitVerdicts > 0 && <p className="text-limit">{t.fleetLimitVerdicts(day.limitVerdicts)}</p>}
-              </div>
-            )}
+            {day.byHand > 0 && <p className="pt-4 text-footnote text-limit">{t.fleetByHand(day.byHand)}</p>}
           </>
         )}
       </Sheet>
