@@ -417,8 +417,8 @@ if (!location.search.includes("static")) {
   v.addEventListener("ended", () => { if (slides[i].id === "demo") show(i + 1, true); });
   addEventListener("resize", fit);
   addEventListener("keydown", (e) => {
-    if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
-    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) show(i - 1);
     if (e.key === "f") document.documentElement.requestFullscreen?.();
   });
   addEventListener("click", () => show(i + 1));
