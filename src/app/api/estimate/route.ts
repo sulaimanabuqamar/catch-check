@@ -189,6 +189,13 @@ async function ask(
   );
 }
 
+// A fish photographed lengthways stands on its head or tail in the picture, and the model then misses fish it names
+// at once when they lie on their side (a plain grey Safi, 24 Dec 2026). This is the same photo turned on its side.
+async function onItsSide(image: string) {
+  const sharp = (await import("sharp")).default;
+  return (await sharp(Buffer.from(image, "base64")).rotate(270).jpeg({ quality: 88 }).toBuffer()).toString("base64");
+}
+
 // Turns one reading into a length, with the checks that decide whether to warn the angler.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function measure(out: any, w: number, h: number) {
@@ -384,7 +391,17 @@ export async function POST(req: Request) {
     const left = () => 23_500 - (Date.now() - t0);
     // No name: is it a toy or model? Then the 3 fish it looks most like are offered (the person picks, the app never
     // does), and the length is the toy's own size, measured when there is a tape in the photo.
+    // At the same time an upright photo is looked at once more on its side; a fish seen only there joins the choices.
+    let sideFish: string | null = null;
     if ((r.speciesId === null || r.speciesConfidence === "low") && left() > 5_000) {
+      const side =
+        h > w
+          ? onItsSide(image)
+              .then((turned) => ask(usage, key, turned, h, w, left(), stop.signal))
+              .then((o) => (IDS.includes(o.speciesId) && o.speciesConfidence !== "low" ? (o.speciesId as string) : null))
+              .catch(() => null)
+          : Promise.resolve(null);
+      if (h > w) tries++;
       try {
         tries++;
         const x = await ask(usage, key, image, w, h, left(), stop.signal, { schema: TOY_SCHEMA, text: toyPrompt(w, h) });
@@ -395,6 +412,7 @@ export async function POST(req: Request) {
             r = { ...r, lengthCm: Math.round(x.lengthCm * 2) / 2, method: "estimate", guess: !r.rulerVisible, unsure: x.lengthCm < 8 };
         }
       } catch {}
+      if (!r.toy) sideFish = await side;
     }
     if (!r.toy && (r.lengthCm === null || r.unsure) && left() > 5_000) {
       try {
@@ -404,6 +422,8 @@ export async function POST(req: Request) {
         if (score(r2) > score(r)) r = r2;
       } catch {}
     }
+    // never the answer by itself: the person picks
+    if (sideFish && sideFish !== r.speciesId && !r.candidates.includes(sideFish)) r = { ...r, candidates: [sideFish, ...r.candidates].slice(0, 3) };
     const no = await denied();
     if (no) return no;
     const g = await gateP;
