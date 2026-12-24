@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Catch Check script</title>
+<link rel="stylesheet" href="/presentation/fonts/plex.css">
+<style>
+:root { --ink: #0e3b43; --soft: #4f6f73; --line: #d3e0de; --luna: #1f7a80; --sul: #c8402f; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; color: var(--ink); background: #fff; max-width: 860px; margin: 0 auto; padding: 28px 20px 80px; -webkit-text-size-adjust: 100%; }
+h1 { font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; }
+header p { color: var(--soft); font-size: 16px; line-height: 1.5; margin-top: 8px; }
+nav { position: sticky; top: 0; background: #fff; display: flex; gap: 8px; padding: 14px 0; margin-top: 10px; border-bottom: 1px solid var(--line); z-index: 1; }
+button { font: inherit; font-size: 16px; font-weight: 600; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+section { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 24px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+section.dim { opacity: .3; }
+img { width: 100%; height: auto; display: block; border: 1px solid var(--line); }
+.at p { display: flex; justify-content: space-between; font-size: 15px; color: var(--soft); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.who { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+[data-who="Luna"] .who { color: var(--luna); }
+[data-who="Sulaiman"] .who { color: var(--sul); }
+.say { font-size: 23px; line-height: 1.45; text-wrap: pretty; }
+.note { font-size: 16px; line-height: 1.45; color: var(--soft); margin-top: 10px; }
+.note b { color: var(--ink); }
+@media (max-width: 640px) {
+  section { grid-template-columns: 1fr; gap: 12px; }
+  .at { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center; }
+  .at p { margin: 0; }
+}
+@media print { nav { display: none; } body { padding: 0; } .say { font-size: 17px; } section { padding: 12px 0; } }
+</style>
+</head>
+<body>
+<header>
+<h1>Catch Check script</h1>
+<p>Friday 25 December, 4:30 PM. Luna opens and closes, Sulaiman takes the middle. At a calm pace you finish at 2:46, and the organisers stop you at 3:00.</p>
+</header>
+<nav aria-label="Whose lines to show"><button aria-pressed="true" data-f="">Both</button><button aria-pressed="false" data-f="Luna">Luna</button><button aria-pressed="false" data-f="Sulaiman">Sulaiman</button></nav>
+<main>
+<section data-who="Luna"><div class="at"><img src="s1.jpg" width="480" height="270" alt="Slide 1"><p>Slide 1<span>0:00</span></p></div><div><p class="who">Luna</p><p class="say">Fifty thousand dirhams. That's what one person fishing for fun in Abu Dhabi was fined, for catching more fish than allowed in one day. The same limits cover everyone who fishes for fun in Al Dhafra, from Mirfa to Sila. And rules like these work: since 2018, Abu Dhabi's sustainable fishing score has gone from eight percent to one hundred.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Luna"><div class="at"><img src="s2.jpg" width="480" height="270" alt="Slide 2"><p>Slide 2<span>0:30</span></p></div><div><p class="who">Luna</p><p class="say">Most people don't know these rules by heart. Catch Check fixes that with one photo. It tells you the fish, its length, and how many you've kept today, so you know before you keep it.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Luna"><div class="at"><img src="s3.jpg" width="480" height="270" alt="Slide 3"><p>Slide 3<span>0:49</span></p></div><div><p class="who">Luna</p><p class="say">No other app we found knows Abu Dhabi's rules and measures the fish from a photo. Ours does both. Here it is working.</p><p class="note">Press to start the video.</p></div></section>
+<section data-who="video"><div class="at"><img src="s4.jpg" width="480" height="270" alt="Slide 4"><p>Slide 4<span>1:02</span></p></div><div><p class="who">Video</p><p class="note">Nobody talks for 41 seconds. It moves to slide 5 by itself, so don't press. Then <b>Sulaiman</b> starts.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s5.jpg" width="480" height="270" alt="Slide 5"><p>Slide 5<span>1:43</span></p></div><div><p class="who">Sulaiman</p><p class="say">Our iPhone app measured five fresh fish at a store. On average, it was two millimetres off.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s6.jpg" width="480" height="270" alt="Slide 6"><p>Slide 6<span>1:52</span></p></div><div><p class="who">Sulaiman</p><p class="say">Ten people signed up to test it, and everyone who finished a check gave it five stars.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s7.jpg" width="480" height="270" alt="Slide 7"><p>Slide 7<span>2:02</span></p></div><div><p class="who">Sulaiman</p><p class="say">Since the nineteenth of December, we've added the iPhone app, a whole catch in one photo, a map of where young fish are caught, and a page for fishing companies.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s8.jpg" width="480" height="270" alt="Slide 8"><p>Slide 8<span>2:18</span></p></div><div><p class="who">Sulaiman</p><p class="say">Anglers pay four ninety-nine a month. Fishing companies pay forty-nine ninety-nine per boat, and the owner sees every boat's catch.</p><p class="note">Press the right arrow.</p></div></section>
+<section data-who="Sulaiman"><div class="at"><img src="s9.jpg" width="480" height="270" alt="Slide 9"><p>Slide 9<span>2:30</span></p></div><div><p class="who">Sulaiman</p><p class="say">Next, we take it to the fishing groups of Al Dhafra. The fish and the code are on our table, so try it yourself.</p><p class="note">Press the right arrow. <b>Luna</b> takes the last slide.</p></div></section>
+<section data-who="Luna"><div class="at"><img src="s10.jpg" width="480" height="270" alt="Slide 10"><p>Slide 10<span>2:43</span></p></div><div><p class="who">Luna</p><p class="say">Catch Check: know before you keep.</p><p class="note">Stop here and leave the QR code on the screen.</p></div></section>
+</main>
+<script>
+const buttons = document.querySelectorAll("button");
+buttons.forEach((b) => b.addEventListener("click", () => {
+  buttons.forEach((x) => x.setAttribute("aria-pressed", x === b));
+  document.querySelectorAll("section").forEach((s) => s.classList.toggle("dim", !!b.dataset.f && s.dataset.who !== b.dataset.f));
+}));
+</script>
+</body>
+</html>
