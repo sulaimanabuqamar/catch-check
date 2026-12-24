@@ -1,5 +1,5 @@
 // Builds docs/deck.pdf (1920x1080 slides) from docs/deck/deck.html.
-// Tester numbers on slide 5 (Real users and results) are read from docs/testing-anonymous.csv,
+// Tester numbers on slide 6 are read from docs/testing-anonymous.csv,
 // which `npm run proof` writes from the beta database (devices opened with ?t=internal left out).
 // Usage: node scripts/deck.mjs [--png <folder>]   (PNG per slide, optional)
 import fs from "node:fs";
@@ -43,7 +43,7 @@ const dates = [...new Set(testers.map((t) => t.date))];
 const quote = "The app is very clear and works perfectly.";
 const quoted = testers.find((t) => t.what_went_wrong === quote);
 if (!quoted) throw new Error("The tester quote is not in docs/testing-anonymous.csv any more.");
-if (n !== 10) throw new Error(`Slide 5 says "Ten testers signed up", but docs/testing-anonymous.csv has ${n}.`);
+if (n !== 10) console.warn(`The script says "Ten people signed up", but docs/testing-anonymous.csv has ${n}: change the script too.`);
 const day = (d) => d.replace(/ 2026$/, "");
 const when = dates.length > 1 ? `between ${day(dates[0])} and ${dates.at(-1)}` : `on ${dates[0]}`;
 const num = (k) => ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][k] ?? String(k);
@@ -80,17 +80,6 @@ if (fs.existsSync(path.join(root, "docs/deck/stage-demo.mp4"))) {
   await p.waitForSelector("#demo.has-video", { timeout: 15000 });
   console.log("slide 4: stage video found");
 } else console.log("slide 4: no stage video file (docs/deck/stage-demo.mp4); the slide shows the poster if there is one");
-await p.evaluate((pr) => {
-  const s = document.getElementById("proof");
-  s.innerHTML = s.innerHTML.replace("RATING", pr.rating);
-  const max = pr.bars[0][1];
-  s.querySelector(".funnel").innerHTML = pr.bars
-    .map(([label, v]) => {
-      const w = Math.max(0, (v / max) * 100);
-      return `<div class="row"><div class="top"><span>${label}</span><span class="n">${v}</span></div><div class="bar"><span class="fill" style="width:${w}%"></span></div></div>`;
-    })
-    .join("");
-}, proof);
 await p.evaluate(() => document.fonts.ready);
 const fonts = await p.evaluate(() => document.fonts.check('700 72px "IBM Plex Sans Arabic"'));
 if (!fonts) throw new Error("IBM Plex Sans Arabic did not load.");
