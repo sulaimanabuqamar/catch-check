@@ -34,6 +34,8 @@ export type Species = {
   exceptions?: { source: string; note: string; from?: string; to?: string }[];
   /** Other common names anglers search by (search only, not shown). */
   aka?: string[];
+  /** What to look for in a photo, told to the AI only (never shown). */
+  look?: string;
   /** Set when the species is on neither EAD list: allowed with no size or daily limit, per this source. */
   openSource?: string;
 };
@@ -51,7 +53,7 @@ export const SPECIES: Species[] = [
   { id: "kanaad", local: "Kanaad", ar: "الكنعد", en: "Kingfish", aka: ["Narrow-barred Spanish mackerel"], latin: "Scomberomorus commerson", nameMatch: "order", minCm: null, perPerson: 3, perBoat: 12, limitSource: FS },
   { id: "shaari", local: "Shaari (Sheri)", ar: "الشعري", en: "Spangled emperor", latin: "Lethrinus nebulosus", nameMatch: "photo", minCm: 28, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
   { id: "zeraidi", local: "Zeraidi", ar: "الزريدي", en: "Golden trevally", latin: "Gnathanodon speciosus", nameMatch: "photo", minCm: 33, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
-  { id: "safi", local: "Safi", ar: "الصافي", en: "White-spotted spinefoot (rabbitfish)", latin: "Siganus canaliculatus", nameMatch: "photo", minCm: 24, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
+  { id: "safi", local: "Safi", ar: "الصافي", en: "White-spotted spinefoot (rabbitfish)", latin: "Siganus canaliculatus", look: "oval body, smooth leathery skin with no scales to see, tiny mouth, low spiny fins along the whole back and belly; dead fish are often plain grey with no spots", nameMatch: "photo", minCm: 24, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
   { id: "kofer", local: "Kofer", ar: "الكوفر", en: "King soldier bream", latin: "Argyrops spinifer", nameMatch: "photo", minCm: 24, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
   { id: "gabit", local: "Gabit", ar: "قابط", en: "Goldlined seabream", latin: "Rhabdosargus sarba", nameMatch: "photo", minCm: 25, perPerson: 3, perBoat: 12, limitSource: FS, lengthSource: L580 },
   { id: "dhila", local: "Dhila", ar: "ضلع", en: "Talang queenfish", latin: "Scomberoides commersonnianus", nameMatch: "order", minCm: null, perPerson: 3, perBoat: 12, limitSource: FS },
@@ -111,15 +113,19 @@ export const SPECIES: Species[] = [
   //     have no length on the Decree 580/2015 chart → open, shown as "no size or daily limit".
   ...(
     [
-      ["sultan-ibrahim", "Sultan Ibrahim", "سلطان إبراهيم", null, null],
+      // Hedi (also Hidi) is the market name for the same goatfish
+      ["sultan-ibrahim", "Sultan Ibrahim (Hedi)", "سلطان إبراهيم", "Goatfish", "Mullidae", ["Hidi"]],
+      // Arabic names as Al Ittihad (حلوايوه, 29 Apr 2010) and UAE fish shops (بياح) write them
+      ["biah", "Biah", "بياح", "Mullet", "Mugilidae", ["البياح"]],
+      ["halwayoo", "Halwayoo", "حلوايوه", "Amberjack", "Seriolina nigrofasciata, Seriola dumerili", ["الحلوايوه"]],
       ["kawakawa", "Kawakawa (tuna)", "التونة الصغيرة", "Kawakawa (little tunny)", "Euthynnus affinis"],
       ["yellowfin-tuna", "Yellowfin tuna", "التونة صفراء الزعانف", "Yellowfin tuna", "Thunnus albacares"],
       ["dorado", "Dorado", "الدورادو", "Mahi-mahi (dolphinfish)", "Coryphaena hippurus"],
       ["great-barracuda", "Great barracuda", "الباراكودا الكبيرة", "Great barracuda", "Sphyraena barracuda"],
-    ] as const
+    ] as [string, string, string, string, string, string[]?][]
   ).map(
-    ([id, local, ar, en, latin]): Species => ({
-      id, local, ar, en, latin, nameMatch: "none",
+    ([id, local, ar, en, latin, aka]): Species => ({
+      id, local, ar, en, latin, aka, nameMatch: "none",
       minCm: null, perPerson: null, perBoat: null, openSource: FS,
     }),
   ),

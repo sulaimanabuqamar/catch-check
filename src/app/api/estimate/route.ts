@@ -66,8 +66,19 @@ const SCHEMA = {
 
 const LIST = SPECIES.map(
   (s) =>
-    `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}`,
+    `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}${s.look ? ` [${s.look}]` : ""}`,
 ).join("\n");
+
+// The toy question keeps the list the toys on the team's table were tested with (23 and 24 Dec 2026).
+const ADDED = ["biah", "halwayoo"];
+const TOY_IDS = IDS.filter((id) => !ADDED.includes(id));
+const TOY_LIST = SPECIES.filter((s) => TOY_IDS.includes(s.id))
+  .map((s) =>
+    s.id === "sultan-ibrahim"
+      ? "sultan-ibrahim: Sultan Ibrahim / سلطان إبراهيم"
+      : `${s.id}: ${s.local}${s.en ? ` / ${s.en}` : ""} / ${s.ar}${s.latin ? ` (${s.latin})` : ""}`,
+  )
+  .join("\n");
 
 const prompt = (
   w: number,
@@ -94,9 +105,9 @@ const TOY_SCHEMA = {
   type: "object",
   properties: {
     toy: { type: "boolean" },
-    closest1: { type: "string", enum: IDS },
-    closest2: { type: "string", enum: IDS },
-    closest3: { type: "string", enum: IDS },
+    closest1: { type: "string", enum: TOY_IDS },
+    closest2: { type: "string", enum: TOY_IDS },
+    closest3: { type: "string", enum: TOY_IDS },
     scale: { type: "string" },
     lengthCm: { type: "number" },
   },
@@ -110,7 +121,7 @@ const toyPrompt = (w: number, h: number) => `A photo (${w}×${h} pixels) of a fi
 If toy is true, answer the rest for the toy. If it is false, the rest is not used: give any ids, "" and 0.
 
 2. closest1, closest2, closest3: three different ids from this list, the fish the toy looks most like, the best match first. Compare body shape, fins, tail, colours and markings. None has to be a perfect match.
-${LIST}
+${TOY_LIST}
 
 3. scale: one short sentence: what in the photo shows how big the toy is (a hand, a phone, a table edge, a tile, a shoe, the texture of a carpet or wood), or "nothing".
 
@@ -378,7 +389,7 @@ export async function POST(req: Request) {
         tries++;
         const x = await ask(usage, key, image, w, h, left(), stop.signal, { schema: TOY_SCHEMA, text: toyPrompt(w, h) });
         if (x.toy === true) {
-          const near = [...new Set<string>([x.closest1, x.closest2, x.closest3, ...r.candidates])].filter((id) => IDS.includes(id)).slice(0, 3);
+          const near = [...new Set<string>([x.closest1, x.closest2, x.closest3, ...r.candidates])].filter((id) => TOY_IDS.includes(id)).slice(0, 3);
           r = { ...r, toy: true, speciesId: null, candidates: near };
           if (r.method !== "points" && typeof x.lengthCm === "number" && x.lengthCm > 3 && x.lengthCm < 400)
             r = { ...r, lengthCm: Math.round(x.lengthCm * 2) / 2, method: "estimate", guess: !r.rulerVisible, unsure: x.lengthCm < 8 };

@@ -76,7 +76,7 @@ Hosting is not included in these numbers.
 | Separate English and Arabic (right-to-left) versions, chosen on first launch | Working |
 | "Check a fish" opens a menu: take a photo or choose one from the phone; tapping the ruler, nose and tail is the fallback when no ruler is read | Working |
 | Verdict: KEEP / RELEASE / PROTECTED / LIMIT REACHED with one short reason | Working |
-| Fish tab: 40 species, out-of-water photos, minimum size and daily limit | Working |
+| Fish tab: 42 species, out-of-water photos, minimum size and daily limit | Working |
 | Trips: fish kept per day against the daily limit, catch report draft to copy | Working — the draft is **not** EAD's official form |
 | Demo mode (sample trips; never sent or counted) | Working |
 | Rules & Privacy page (all sources, dates, unverified rows, photo credits) | Working |

@@ -62,6 +62,15 @@ test("every minimum length equals the Decree 580/2015 poster (21 fish)", () => {
   assert.deepEqual(withMin, Object.values(POSTER_NAMES).sort(), "a fish has a minimum length that is not on the poster");
 });
 
+test("the open fish are on neither factsheet list nor the poster, and point to the factsheet", () => {
+  const open = SPECIES.filter((s) => s.openSource);
+  assert.deepEqual(open.map((s) => s.id).sort(), ["biah", "dorado", "great-barracuda", "halwayoo", "kawakawa", "sultan-ibrahim", "yellowfin-tuna"]);
+  const named = [...Object.keys(SRC["ead-factsheet-2023"].dailyLimits), ...SRC["ead-factsheet-2023"].prohibited, ...Object.keys(SRC["md-580-2015"].minimumCm)].join(" ");
+  for (const w of ["mullet", "amberjack", "goatfish", "biah", "halwa", "sultan"]) assert.ok(!named.toLowerCase().includes(w), w);
+  for (const s of open) assert.deepEqual([s.openSource, s.minCm, s.perPerson, s.perBoat, check(s, 30, 0, DAY).type], ["ead-factsheet-2023", null, null, null, "KEEP"], s.id);
+  assert.equal(SPECIES.length, 42);
+});
+
 test("every fish the factsheet prohibits is PROTECTED at any size", () => {
   for (const [name, id] of Object.entries(PROHIBITED_IDS)) {
     assert.ok(SRC["ead-factsheet-2023"].prohibited.includes(name), name);
@@ -113,6 +122,9 @@ test("fish search finds a fish however its name is typed", async () => {
   assert.ok(ids("Lethrinus nebulosus").includes("shaari"), "Latin name");
   assert.ok(ids("grouper").includes("hamour"), "grouper");
   assert.ok(ids("spanish mackerel").includes("kanaad"), "Spanish mackerel");
+  for (const q of ["Hedi", "Hidi", "goatfish", "Sultan Ibrahim", "سلطان"]) assert.ok(ids(q).includes("sultan-ibrahim"), q);
+  for (const q of ["Biah", "Bia h", "mullet", "بياح", "البياح"]) assert.ok(ids(q).includes("biah"), q);
+  for (const q of ["Halwa", "Halwayo", "Halwayoo", "amberjack", "حلوايوه", "الحلوايوه"]) assert.ok(ids(q).includes("halwayoo"), q);
   assert.equal(ids("").length, SPECIES.length);
 });
 
