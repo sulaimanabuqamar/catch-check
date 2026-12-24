@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<title>Catch Check: Tatweer Hackathon Edition 2, Track 1, demo day</title>
+<!-- Source of docs/deck.pdf. Rebuild with: node scripts/deck.mjs -->
+<!-- the font is in this folder, so the deck needs no internet in the hall -->
+<link href="fonts/plex.css" rel="stylesheet">
+<!-- slide 6's tester numbers, written by scripts/deck.mjs from docs/testing-anonymous.csv -->
+<script src="proof.js"></script>
+<!-- slide 5's numbers: change them in this one file -->
+<script src="numbers.js"></script>
+<style>
+  :root {
+    --ink: #0e3b43; --ink-soft: #4f6f73; --sea: #1f7a80; --foam: #eef4f3;
+    --line: #d3e0de; --release: #c8402f; --keep: #1e7d4f;
+  }
+  @page { size: 1920px 1080px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #fff; }
+  body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .slide { width: 1920px; height: 1080px; position: relative; overflow: hidden; page-break-after: always; break-after: page; padding: 112px 128px 150px; display: flex; gap: 120px; justify-content: center; align-items: center; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .dark { background: var(--ink); color: #fff; }
+  .light { background: var(--foam); }
+  .text { flex: 0 1 860px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+  h1 { font-size: 80px; line-height: 1.06; font-weight: 700; letter-spacing: -0.01em; max-width: 860px; }
+  .lines { margin-top: 48px; display: flex; flex-direction: column; gap: 24px; max-width: 860px; }
+  .lines p { font-size: 34px; line-height: 1.4; font-weight: 400; }
+  .dark .lines p { color: #d9e7e5; }
+  .light .lines p { color: var(--ink); }
+  .lines b { font-weight: 600; }
+  .dark .lines b { color: #fff; }
+  .source { position: absolute; left: 128px; right: 128px; bottom: 44px; font-size: 17px; line-height: 1.45; }
+  .dark .source { color: #8fb0ae; }
+  .light .source { color: var(--ink-soft); }
+  .mark { position: absolute; right: 128px; top: 52px; font-size: 22px; font-weight: 600; letter-spacing: 0.01em; }
+  .dark .mark { color: #8fb0ae; } .light .mark { color: var(--sea); }
+
+  /* slide 1: the hook */
+  .hooktext { flex: 0 1 1080px; }
+  .hookslide .fish { flex: 0 0 470px; }
+  .hookslide .fish img { width: 470px; height: 679px; }
+  .hook { font-size: 196px; line-height: 0.95; letter-spacing: -0.03em; max-width: none; white-space: nowrap; color: var(--release); }
+  .hookline { margin-top: 40px; font-size: 52px; line-height: 1.2; font-weight: 600; max-width: 900px; }
+  .hooksrc { margin-top: 28px; font-size: 24px; color: var(--ink-soft); }
+  /* slide 1 */
+  .fish { flex: 0 0 560px; display: flex; flex-direction: column; justify-content: center; }
+  .fish img { width: 560px; height: 809px; object-fit: cover; border-radius: 28px; display: block; }
+  .fish figcaption { margin-top: 18px; font-size: 19px; color: #8fb0ae; }
+
+  /* phones */
+  .phones { flex: 0 0 auto; display: flex; gap: 32px; align-items: center; }
+  /* iPhone frame around each full-screen screenshot */
+  .phone { position: relative; width: 334px; padding: 12px; background: #1d1d1f; border-radius: 54px; box-shadow: inset 0 0 0 2px #3a3a3c; }
+  .phone .scr { position: relative; border-radius: 42px; overflow: hidden; background: #eef4f3; padding-bottom: 22px; }
+  .phone .scr::before { content: ""; display: block; height: 34px; background: #eef4f3; }
+  .phone .scr::after { content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); width: 92px; height: 26px; border-radius: 13px; background: #000; }
+  .phone img { width: 100%; display: block; }
+  .phone.dim .scr::before { background: #929896; } /* the app dims the page behind an open sheet */
+  .phones .cap { white-space: nowrap; }
+  .phone + figcaption, .cap { margin-top: 16px; font-size: 22px; color: var(--ink-soft); text-align: center; }
+  .dark .cap { color: #8fb0ae; }
+  .ar { font-family: "IBM Plex Sans Arabic", sans-serif; }
+
+  /* slide 5 */
+  .team { flex: 0 0 auto; display: flex; gap: 48px; align-items: flex-start; align-self: center; }
+  .person { width: 330px; text-align: center; }
+  .person img { margin: 0 auto; width: 300px; height: 300px; border-radius: 50%; object-fit: cover; display: block; border: 6px solid #fff; }
+  .person .name { margin-top: 28px; font-size: 32px; white-space: nowrap; font-weight: 700; }
+  .person .role { margin-top: 6px; font-size: 25px; color: var(--ink-soft); }
+  .links { display: flex; flex-direction: column; gap: 12px; font-size: 28px; white-space: nowrap; }
+  .scan { margin-top: 56px; display: flex; gap: 36px; align-items: center; }
+  .scan img { width: 200px; height: 200px; display: block; background: #fff; padding: 18px; border-radius: 20px; box-sizing: content-box; }
+  .scan .hint { margin-top: 18px; font-size: 24px; color: var(--ink-soft); }
+  .links a { color: var(--sea); font-weight: 600; text-decoration: none; }
+  .tag { margin-top: 56px; font-size: 44px; font-weight: 700; }
+  .tag .ar { margin-inline-start: 20px; color: var(--sea); }
+
+  /* slide 10: the code, large enough to scan from the seats */
+  .code { flex: 0 0 auto; text-align: center; }
+  .code img { width: 580px; height: 580px; display: block; margin: 0 auto 36px; background: #fff; padding: 32px; border-radius: 32px; box-sizing: content-box; }
+  .code .links { font-size: 34px; }
+  .code .hint { margin-top: 14px; font-size: 26px; color: #8fb0ae; }
+  /* slide 5: a screenshot taken on the phone itself: it has its own clock, so the frame adds no strip */
+  .big6 { margin-top: 44px; font-size: 230px; line-height: 0.95; font-weight: 700; letter-spacing: -0.03em; white-space: nowrap; }
+  .phone.own { width: 372px; }
+  .phone.own .scr { padding-bottom: 0; }
+  .phone.own .scr::before { display: none; }
+  .hookwho { margin-top: 44px; font-size: 34px; line-height: 1.35; max-width: 900px; }
+  /* slide 6: the stars, the quote, then the whole count in small text */
+  .stars { display: flex; gap: 18px; margin-bottom: 56px; }
+  .stars svg { width: 92px; height: 92px; fill: #f2b94b; }
+  .count { margin-top: 40px; font-size: 28px; line-height: 1.4; color: #8fb0ae; }
+  /* slide 9: the one photo, if there is one */
+  .market { flex: none; width: 520px; margin: 0; }
+  .market img { display: block; width: 520px; height: 740px; object-fit: cover; border-radius: 28px; }
+  .market figcaption { margin-top: 18px; font-size: 22px; text-align: center; color: #4a6b6a; }
+  .solo:has(.market) { justify-content: space-between; }
+  .solo:has(.market) .text { flex: 0 1 1180px; }
+  .solo:has(.market) h1 { font-size: 104px; }
+  /* slides 8 and 17: prices */
+  .facts.pay { margin-top: 52px; }
+  .facts.pay td { font-size: 34px; padding: 30px 0; max-width: 520px; }
+  .facts.pay .big { font-size: 68px; padding-inline-end: 48px; }
+  .facts.plans td { padding: 20px 0; font-size: 32px; }
+  .facts.plans .big { font-size: 48px; }
+  /* slide 10: the code */
+  .end h1 { font-size: 118px; line-height: 1.04; }
+  .addr { margin-top: 64px; font-size: 50px; font-weight: 600; white-space: nowrap; }
+  .by { margin-top: 20px; font-size: 34px; color: #d9e7e5; }
+  /* question slides: a number and what it is */
+  .facts { flex: 0 0 auto; border-collapse: collapse; }
+  .facts td { padding: 26px 0; font-size: 30px; line-height: 1.35; vertical-align: baseline; max-width: 560px; border-top: 2px solid var(--line); }
+  .dark .facts td { border-color: #2a5a62; }
+  .facts.results td { padding-block: 21px; max-width: 640px; }
+  .facts tr:first-child td { border-top: 0; }
+  .facts .big { font-size: 52px; font-weight: 700; color: var(--sea); white-space: nowrap; padding-inline-end: 44px; }
+  .dark .facts .big { color: #fff; }
+
+  /* text-only slides */
+  .solo .text { flex: 0 1 1560px; max-width: 1560px; }
+  .solo h1 { font-size: 118px; line-height: 1.04; max-width: 1560px; }
+  .solo .lines { margin-top: 64px; max-width: 1300px; }
+  .solo .lines p { font-size: 44px; }
+  .who { margin-top: 18px; font-size: 26px; line-height: 1.4; color: var(--ink-soft); max-width: 820px; }
+  blockquote.q { margin-top: 56px; font-size: 44px; }
+  .fish figcaption { text-align: center; }
+  .solo .lines p + p { margin-top: 0; }
+  .scan { margin-top: 64px; }
+  .dark .links a { color: #fff; }
+  .dark .scan .hint { color: #8fb0ae; }
+  .light .fish figcaption { color: var(--ink-soft); }
+  /* slide 4: the stage video fills the slide. It fades in from the slide colour and out to it, so the
+     slide and the video element share that colour and nothing dark shows before, during or after it. */
+  .video-slide { padding: 0; background: #eef4f3; }
+  #demo-video { display: block; width: 1920px; height: 1080px; object-fit: contain; background: #eef4f3; }
+  /* slide 5 after the video: its content comes in with a short fade */
+  @keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+  .slide.enter > * { animation: enter 0.3s ease-out both; }
+  /* presenting in a browser: one slide at a time, arrow keys or click; slide 4 plays its video */
+  body.present { position: fixed; inset: 0; background: #eef4f3; overflow: hidden; }
+  body.present .slide { position: absolute; left: 50%; top: 50%; transform-origin: center; display: none; }
+  body.present .slide.on { display: flex; }
+</style>
+</head>
+<body>
+
+<!-- 1. The hook: the fine (Gulf News, last updated 21 Feb 2025: EAD fined a recreational fisherman
+     AED 50,000 for exceeding the daily catch limit). The limits: EAD Decision No. 4 of 2023, recreational fishers across the emirate -->
+<section class="slide light hookslide">
+  <div class="mark">Catch Check</div>
+  <div class="text hooktext">
+    <h1 class="hook">AED&nbsp;50,000</h1>
+    <p class="hookline">fined for catching more fish than allowed in one day</p>
+    <p class="hooksrc">EAD, reported by Gulf News, Feb 2025</p>
+    <p class="hookwho">The same limits cover people who fish for fun in Al&nbsp;Dhafra, from Mirfa to&nbsp;Sila.</p>
+  </div>
+  <figure class="fish">
+    <img src="angler.jpg" alt="An angler lifting a hamour into his boat">
+    <figcaption>Scene made with Pavo AI</figcaption>
+  </figure>
+</section>
+
+<!-- 2. The solution in one sentence -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>One photo: keep or throw&nbsp;back</h1>
+    <div class="lines">
+      <p>Names the fish, measures it, counts today's&nbsp;catch.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-release.jpg" alt="Result: RELEASE, minimum 45 cm"></div></div><div class="cap">The answer</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-home-today.jpg" alt="Home: kept today, counted against the daily limit"></div></div><div class="cap">Today's catch</div></div>
+  </div>
+</section>
+
+<!-- 3. Why ours -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>Knows Abu Dhabi's rules, measures the&nbsp;fish</h1>
+    <div class="lines">
+      <p>No app we found does&nbsp;both.</p>
+      <p>Fishbrain, FishVerify and Fish Rules do&nbsp;neither.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="ar-home.jpg" alt="Arabic home screen"></div></div><div class="cap ar">بالعربية</div></div>
+  </div>
+</section>
+
+<!-- 4. The stage video, full screen and nothing else. It plays by itself when the slide comes up and moves on when it ends.
+     docs/deck/stage-demo.mp4 is the cut (to change the video, swap that file and nothing else); the PDF shows its first
+     clear frame, stage-demo-poster.jpg. -->
+<section class="slide video-slide" id="demo">
+  <video id="demo-video" src="stage-demo-web.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline></video>
+</section>
+
+<!-- 5. The iPhone app on 5 fresh fish at a store counter, 24 Dec 2026, iPhone 18 Pro, one measured photo each, against Rayan's
+     measurements: sea bream 30/30, mullet 43/43.5, amberjack 36.5/36.5, Safi 27/27, goatfish 29/29.5. Average miss 0.2 cm, worst 0.5.
+     Toys, 23 and 24 Dec (question slide "Test results"): 55 photos of 4 toy fish, 44 measured (average miss 0.40 cm, worst 1.24),
+     11 refused with a line saying what to do. The numbers come from numbers.js. -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>The iPhone app measures the&nbsp;fish</h1>
+    <p class="big6"><span data-n="fresh">0.2 cm</span></p>
+    <div class="lines">
+      <p>average miss on <span data-n="freshFish">5</span>&nbsp;fresh&nbsp;fish from a&nbsp;store</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone own"><div class="scr"><img src="ios-safi.jpg" alt="The iPhone app: a Safi with a dot on its nose and its tail tip, 27 cm"></div></div><div class="cap">A Safi, on an iPhone 18 Pro</div></div>
+  </div>
+</section>
+
+<!-- 6. The testers: the quote and the stars lead, the whole count under them. Numbers from proof.js. -->
+<section class="slide dark solo" id="proof">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <div class="stars" role="img" aria-label="Five stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.8l-6.3 3.4L7 14.1 1.8 9.2l7.1-.9z"/></svg></div>
+    <h1>"The app is very clear and works&nbsp;perfectly."</h1>
+    <div class="lines">
+      <p>Everyone who finished a check gave it RATING out of&nbsp;5.</p>
+    </div>
+    <p class="count">COUNT</p>
+  </div>
+</section>
+
+<!-- 7. New since 19 December. In git: whole catch 22 Dec 17:59 (e0aa2ce), page for fishing companies 22 Dec 21:48 (eeae986),
+     map 22 Dec 22:34 (a7baaff); iPhone app 23 Dec 20:11 (58e0719 in catch-check-ios). -->
+<section class="slide light">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>New since 19&nbsp;December</h1>
+    <div class="lines">
+      <p>The iPhone app, with the depth&nbsp;sensor</p>
+      <p>A whole catch in one&nbsp;photo</p>
+      <p>A map of where young fish are&nbsp;caught</p>
+      <p>A page for fishing&nbsp;companies</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-map.jpg" alt="Home: the switch for a whole catch, and the catch map with two 5 km circles off the Al Dhafra coast, team test data"></div></div><div class="cap">The map on Home (team test data)</div></div>
+  </div>
+</section>
+
+<!-- 8. Who pays (src/lib/plans.ts) -->
+<section class="slide dark">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>Anglers and fishing companies&nbsp;pay</h1>
+    <table class="facts pay"><tr><td class="big">AED 4.99</td><td>a month for each angler</td></tr><tr><td class="big">AED 49.99</td><td>a month for each boat. The owner sees every boat's&nbsp;catch.</td></tr></table>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-fleet.jpg" alt="Fleet page: catch by boat and day"></div></div><div class="cap">The owner's page (team test data)</div></div>
+  </div>
+  <p class="source">Payments run in Stripe test mode.</p>
+</section>
+
+<!-- 9. Next. The space on the right is kept for one photo from the fish market. To add it: save it as fish-market.jpg here
+     (upright, at least 520 x 740) and take the two comment marks off the figure below. Without it the slide stays as it is. -->
+<section class="slide light solo">
+  <div class="mark">Catch Check</div>
+  <div class="text">
+    <h1>Next: Al&nbsp;Dhafra's fishing&nbsp;groups</h1>
+    <div class="lines">
+      <p><b>18</b> fishing and boat organisations on our&nbsp;list.</p>
+      <p>Then our own fish model, trained on shared&nbsp;photos.</p>
+    </div>
+  </div>
+  <!--
+  <figure class="market"><img src="fish-market.jpg" alt="The fish market"><figcaption>PLACE, December 2026</figcaption></figure>
+  -->
+</section>
+
+<!-- 10. The code. The last slide of the pitch: it stays until someone presses. -->
+<section class="slide dark">
+  <div class="mark">Tatweer Hackathon Edition 2</div>
+  <div class="text end">
+    <h1>Know before you&nbsp;keep</h1>
+    <p class="addr">catch-check.abuqamar.dev</p>
+    <p class="by">Catch Check, by Team Celestial</p>
+  </div>
+  <div class="code">
+    <img src="qr-live.svg" alt="QR code for catch-check.abuqamar.dev">
+    <p class="hint">Scan to try it on your phone</p>
+  </div>
+</section>
+
+<!-- 11 onwards: for questions only, same arrow keys -->
+<section class="slide light">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>How it&nbsp;measures</h1>
+    <div class="lines">
+      <p><b>iPhone Pro, 12 to 18:</b> the app measures with the phone's depth&nbsp;sensor.</p>
+      <p><b>Every other phone:</b> the AI measures against a ruler in the photo, or&nbsp;estimates.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-points.jpg" alt="The length screen: marks on the ruler and on both ends of the fish"></div></div><div class="cap">Any phone, with a ruler</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-measure-it.jpg" alt="Result: Measure it"></div></div><div class="cap">An estimate too close to call</div></div>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>Test&nbsp;results</h1>
+    <div class="lines">
+    </div>
+  </div>
+  <table class="facts results"><tr><td class="big"><span data-n="fresh">0.2 cm</span></td><td>iPhone app: average miss on <span data-n="freshFish">5</span> fresh fish, one photo each. Worst miss: <span data-n="freshWorst">0.5 cm</span></td></tr><tr><td class="big"><span data-n="miss">0.4 cm</span></td><td>iPhone app: average miss on <span data-n="photos">44</span> photos of <span data-n="toys">4</span>&nbsp;toy fish. Worst miss: <span data-n="worst">1.2 cm</span></td></tr><tr><td class="big">58 of 64</td><td>whole-catch lengths within 1&nbsp;cm, 22&nbsp;December</td></tr><tr><td class="big">0.5 cm</td><td>average error for one fish beside a flat ruler, 14 test photos, 23&nbsp;December</td></tr><tr><td class="big">11 cm</td><td>average error with nothing to measure against, so near the minimum the app says Measure&nbsp;it</td></tr><tr><td class="big">52 of 52</td><td>automatic tests of the fishing rules passed</td></tr></table>
+</section>
+
+<section class="slide light">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>What the AI&nbsp;costs</h1>
+    <div class="lines">
+      <p>A plan used in full stays under <b>40%</b> of its price in AI&nbsp;cost.</p>
+    </div>
+  </div>
+  <table class="facts"><tr><td class="big">AED 0.054</td><td>one fish, average of 75 readings, 14 to 22 December</td></tr><tr><td class="big">AED 0.092</td><td>a whole-catch photo, which uses 2 photos of the plan</td></tr><tr><td class="big">AED 0.078</td><td>the same photo with our fish finder, in testing</td></tr></table>
+</section>
+
+<section class="slide dark solo">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>Privacy</h1>
+    <div class="lines">
+      <p>The AI reads each photo once, and we don't keep it unless you turn on sharing for training in&nbsp;Settings.</p>
+      <p>The map gets a 5&nbsp;km area only if you say yes. You can delete your account in&nbsp;Settings.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>The catch&nbsp;map</h1>
+    <div class="lines">
+      <p>Shown as <b>5&nbsp;km</b> circles, never the exact&nbsp;spot.</p>
+      <p>Red: many young fish were caught&nbsp;there.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone dim"><div class="scr"><img src="en-map-circle.jpg" alt="A red circle opened: Young fish here, consider moving on; 8 of 8 flagged undersized; team test data"></div></div><div class="cap">A red circle, opened (team test data)</div></div>
+  </div>
+</section>
+
+<section class="slide dark">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>Works with no&nbsp;signal</h1>
+    <div class="lines">
+      <p>The photo waits and is checked once you're&nbsp;back.</p>
+      <p>Type the length for an answer&nbsp;offline.</p>
+    </div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-queued.jpg" alt="No signal. Your photo is saved."></div></div><div class="cap">A photo waiting for signal</div></div>
+  </div>
+</section>
+
+<section class="slide light">
+  <div class="mark">For questions</div>
+  <div class="text">
+    <h1>All the&nbsp;plans</h1>
+    <table class="facts pay plans"><tr><td class="big">Free</td><td>10 photos a month</td></tr><tr><td class="big">AED 4.99</td><td>Angler: 36 photos a month</td></tr><tr><td class="big">AED 19.99</td><td>Fisherman: 147 photos a month</td></tr><tr><td class="big">AED 49.99</td><td>Boat: 368 photos a month for each&nbsp;boat</td></tr></table>
+    <div class="lines"><p>Typing a length is always&nbsp;free.</p></div>
+  </div>
+  <div class="phones">
+    <div><div class="phone"><div class="scr"><img src="en-plans.jpg" alt="Plans screen: Free, Angler, Fisherman, Boat"></div></div><div class="cap">The plans in the app</div></div>
+  </div>
+  <p class="source">Payments run in Stripe test mode.</p>
+</section>
+
+<script>
+// Slide 5's numbers come from numbers.js, slide 6's testers from proof.js (written by scripts/deck.mjs from the anonymised
+// tester file), so both show when presenting from this folder too, not only in the PDF.
+if (window.NUMBERS) document.querySelectorAll("[data-n]").forEach((e) => (e.textContent = window.NUMBERS[e.dataset.n].replace(" ", "\u00a0")));
+if (window.PROOF) {
+  const pr = window.PROOF, [up, photo, done] = pr.bars.map((x) => x[1]), s = document.getElementById("proof");
+  s.innerHTML = s.innerHTML.replace("RATING", pr.rating).replace("COUNT", `${up} signed up. ${photo} took a photo and got the AI's reading. ${done} finished a check.`);
+}
+// The stage video (slide 4) is found once docs/deck/stage-demo.mp4 loads.
+const v = document.getElementById("demo-video");
+if (navigator.serviceWorker?.controller) v.src = "https://catch-check.vercel.app/presentation/stage-demo-web.mp4";
+const hasVideo = () => document.getElementById("demo").classList.add("has-video");
+v.addEventListener("loadedmetadata", hasVideo);
+if (v.readyState >= 1) hasVideo();
+// Slide 10 is the end of the pitch and stays up until someone presses; 11 onwards are for questions.
+// Presenting: open this file in Chrome. Right arrow / space / click = next, left arrow = back, F = full screen.
+// Slide 4 plays the video with its sound as soon as it comes up and moves to slide 5 when the video ends.
+// The PDF build opens it with ?static, which keeps every slide on the page.
+if (!location.search.includes("static")) {
+  const slides = [...document.querySelectorAll(".slide")];
+  let i = 0;
+  document.body.classList.add("present");
+  const fit = () => slides.forEach((s) => (s.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`));
+  // while presenting, the video shows its own first frame (the slide colour), not the poster
+  v.removeAttribute("poster");
+  const show = (n, fromVideo = false) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => {
+      s.classList.toggle("on", k === i);
+      s.classList.toggle("enter", k === i && fromVideo);
+    });
+    // the area around the slide takes the slide's own colour, so a screen that is not 16:9 shows no dark bars
+    document.body.style.background = getComputedStyle(slides[i]).backgroundColor;
+    if (slides[i].id === "demo") { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+  };
+  v.addEventListener("ended", () => { if (slides[i].id === "demo") show(i + 1, true); });
+  addEventListener("resize", fit);
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+    if (e.key === "f") document.documentElement.requestFullscreen?.();
+  });
+  addEventListener("click", () => show(i + 1));
+  fit(); show(0);
+}
+</script>
+<script>
+let x0 = 0;
+addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+addEventListener("touchend", (e) => {
+  if (e.touches.length) return;
+  e.preventDefault();
+  const back = e.changedTouches[0].clientX - x0 > 60;
+  dispatchEvent(new KeyboardEvent("keydown", { key: back ? "ArrowLeft" : "ArrowRight" }));
+}, { passive: false });
+</script>
+</body>
+</html>
