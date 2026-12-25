@@ -139,6 +139,19 @@
   .plansheet small { font-size: 28px; font-weight: 400; color: var(--ink-soft); }
   .plansheet .keep { font-size: 68px; font-weight: 700; color: var(--keep); }
 
+  /* slide 2: why the limits exist */
+  .sea { justify-content: flex-start; }
+  .sea .text { flex: 0 0 760px; }
+  .sea h1 { font-size: 92px; max-width: 720px; }
+  .sea .lines { margin-top: 40px; max-width: 700px; }
+  .sea .lines p { font-size: 38px; }
+  .score { display: flex; gap: 72px; margin-top: 64px; }
+  .score b { display: block; font-size: 132px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+  .score span { display: block; margin-top: 10px; font-size: 30px; color: #8fb0ae; }
+  .scoreline { margin-top: 26px; font-size: 30px; color: #d9e7e5; }
+  .seapic { position: absolute; right: 0; top: 0; width: 980px; height: 1080px; object-fit: cover; object-position: 60% 50%; }
+  .sea .source { right: auto; width: 780px; }
+
   /* text-only slides */
   .solo .text { flex: 0 1 1560px; max-width: 1560px; }
   .solo h1 { font-size: 118px; line-height: 1.04; max-width: 1560px; }
@@ -183,7 +196,26 @@
   </figure>
 </section>
 
-<!-- 2. The solution in one sentence -->
+<!-- 2. Why the limits exist: the environment track. Index: EAD, 26 Jan 2026 (8% in 2018, 100% at the end of 2025; Aletihad, Aug 2026: every major
+     commercial species assessed is fished within sustainable limits). Reef: NOAA, taking key reef predators such as groupers disrupts marine
+     food webs. Hamour (Epinephelus coioides) is a grouper. -->
+<section class="slide dark sea">
+  <div class="text">
+    <h1>Why the limits&nbsp;exist</h1>
+    <div class="lines">
+      <p>Take too many fish, or take them too young, and the whole reef&nbsp;suffers.</p>
+    </div>
+    <div class="score">
+      <div><b>8%</b><span>2018</span></div>
+      <div><b>100%</b><span>2025</span></div>
+    </div>
+    <p class="scoreline">Abu Dhabi's Sustainable Fisheries&nbsp;Index</p>
+  </div>
+  <img class="seapic" src="hamour-sea.jpg" alt="A hamour swimming among small fish">
+  <p class="source">Index: Environment Agency, Abu Dhabi, January 2026. Reef: NOAA. Photo of a hamour: Bruce Deagle, CC BY 4.0.</p>
+</section>
+
+<!-- 3. The solution in one sentence -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
@@ -198,7 +230,7 @@
   </div>
 </section>
 
-<!-- 3. Why ours -->
+<!-- 4. Why ours -->
 <section class="slide light">
   <div class="mark">Catch Check</div>
   <div class="text">
@@ -213,14 +245,14 @@
   </div>
 </section>
 
-<!-- 4. The stage video, full screen and nothing else. It plays by itself when the slide comes up and moves on when it ends.
+<!-- 5. The stage video, full screen and nothing else. It plays by itself when the slide comes up and moves on when it ends.
      docs/deck/stage-demo.mp4 is the cut (to change the video, swap that file and nothing else); the PDF shows its first
      clear frame, stage-demo-poster.jpg. -->
 <section class="slide video-slide" id="demo">
   <video id="demo-video" src="stage-demo.mp4" poster="stage-demo-poster.jpg" preload="auto" playsinline></video>
 </section>
 
-<!-- 5. The iPhone app on 5 fresh fish at a store counter, 24 Dec 2026, iPhone 18 Pro, one measured photo each, against Rayan's
+<!-- 6. The iPhone app on 5 fresh fish at a store counter, 24 Dec 2026, iPhone 18 Pro, one measured photo each, against Rayan's
      measurements: sea bream 30/30, mullet 43/43.5, amberjack 36.5/36.5, Safi 27/27, goatfish 29/29.5. Average miss 0.2 cm, worst 0.5.
      Toys, 23 and 24 Dec (question slide "Test results"): 55 photos of 4 toy fish, 44 measured (average miss 0.40 cm, worst 1.24),
      11 refused with a line saying what to do. The numbers come from numbers.js. -->
@@ -236,7 +268,7 @@
   </div>
 </section>
 
-<!-- 6. The testers: the quote and the stars lead, the whole count under them. Numbers from proof.js. -->
+<!-- 7. The testers: the quote and the stars lead, the whole count under them. Numbers from proof.js. -->
 <section class="slide dark solo" id="proof">
   <div class="mark">Catch Check</div>
   <div class="text">
@@ -249,7 +281,7 @@
   </div>
 </section>
 
-<!-- 7. New since 19 December, one screen each. In git: whole catch 22 Dec 17:59 (e0aa2ce), page for fishing companies 22 Dec 21:48
+<!-- 8. New since 19 December, one screen each. In git: whole catch 22 Dec 17:59 (e0aa2ce), page for fishing companies 22 Dec 21:48
      (eeae986), map 22 Dec 22:34 (a7baaff); iPhone app 23 Dec 20:11 (58e0719 in catch-check-ios). -->
 <section class="slide light four">
   <div class="mark">Catch Check</div>
@@ -263,7 +295,7 @@
   <p class="source">The last three screens show team test&nbsp;data.</p>
 </section>
 
-<!-- 8. No signal: the iPhone measures, the person picks the fish, the rules are on the phone. Screen from an offline run of the iPhone
+<!-- 9. No signal: the iPhone measures, the person picks the fish, the rules are on the phone. Screen from an offline run of the iPhone
      app's page script on the live site, 25 Dec, with the store goatfish (29 cm). Naming the fish by AI needs signal. -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
@@ -279,7 +311,7 @@
   </div>
 </section>
 
-<!-- 9. Who pays, and what is left for us (src/lib/plans.ts): price less photos x AED 0.0543, the average AI cost of one photo:
+<!-- 10. Who pays, and what is left for us (src/lib/plans.ts): price less photos x AED 0.0543, the average AI cost of one photo:
      4.99 - 36 x 0.0543 = 3.04; 19.99 - 147 x 0.0543 = 12.01; 49.99 - 368 x 0.0543 = 30.01. Before card and hosting fees. -->
 <section class="slide light money">
   <div class="mark">Catch Check</div>
@@ -288,7 +320,7 @@
   <p class="source">We keep: what's left after the AI when every photo is used, before card and hosting fees. Payments run in Stripe test mode.</p>
 </section>
 
-<!-- 10. Next. The space on the right is kept for one photo from the fish market. To add it: save it as fish-market.jpg here
+<!-- 11. Next. The space on the right is kept for one photo from the fish market. To add it: save it as fish-market.jpg here
      (upright, at least 520 x 740) and take the two comment marks off the figure below. Without it the slide stays as it is. -->
 <section class="slide dark solo">
   <div class="mark">Catch Check</div>
@@ -304,7 +336,7 @@
   -->
 </section>
 
-<!-- 11. The code. The last slide of the pitch: it stays until someone presses. -->
+<!-- 12. The code. The last slide of the pitch: it stays until someone presses. -->
 <section class="slide light">
   <div class="mark">Tatweer Hackathon Edition 2</div>
   <div class="text end">
@@ -318,7 +350,7 @@
   </div>
 </section>
 
-<!-- 12 onwards: for questions only, same arrow keys -->
+<!-- 13 onwards: for questions only, same arrow keys -->
 <section class="slide dark">
   <div class="mark">For questions</div>
   <div class="text">
@@ -381,21 +413,21 @@
 </section>
 
 <script>
-// Slide 5's numbers come from numbers.js, slide 6's testers from proof.js (written by scripts/deck.mjs from the anonymised
+// Slide 6's numbers come from numbers.js, slide 7's testers from proof.js (written by scripts/deck.mjs from the anonymised
 // tester file), so both show when presenting from this folder too, not only in the PDF.
 if (window.NUMBERS) document.querySelectorAll("[data-n]").forEach((e) => (e.textContent = window.NUMBERS[e.dataset.n].replace(" ", "\u00a0")));
 if (window.PROOF) {
   const pr = window.PROOF, [up, photo, done] = pr.bars.map((x) => x[1]), s = document.getElementById("proof");
   s.innerHTML = s.innerHTML.replace("RATING", pr.rating).replace("COUNT", `${up} signed up. ${photo} took a photo and got the AI's reading. ${done} finished a check.`);
 }
-// The stage video (slide 4) is found once docs/deck/stage-demo.mp4 loads.
+// The stage video (slide 5) is found once docs/deck/stage-demo.mp4 loads.
 const v = document.getElementById("demo-video");
 const hasVideo = () => document.getElementById("demo").classList.add("has-video");
 v.addEventListener("loadedmetadata", hasVideo);
 if (v.readyState >= 1) hasVideo();
-// Slide 11 is the end of the pitch and stays up until someone presses; 12 onwards are for questions.
+// Slide 12 is the end of the pitch and stays up until someone presses; 13 onwards are for questions.
 // Presenting: open this file in Chrome. Right arrow / space / click = next, left arrow = back, F = full screen.
-// Slide 4 plays the video with its sound as soon as it comes up and moves to slide 5 when the video ends.
+// Slide 5 plays the video with its sound as soon as it comes up and moves to slide 6 when the video ends.
 // The PDF build opens it with ?static, which keeps every slide on the page.
 if (!location.search.includes("static")) {
   const slides = [...document.querySelectorAll(".slide")];

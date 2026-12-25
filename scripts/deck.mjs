@@ -1,5 +1,5 @@
 // Builds docs/deck.pdf (1920x1080 slides) from docs/deck/deck.html.
-// Tester numbers on slide 6 are read from docs/testing-anonymous.csv,
+// Tester numbers on slide 7 are read from docs/testing-anonymous.csv,
 // which `npm run proof` writes from the beta database (devices opened with ?t=internal left out).
 // Usage: node scripts/deck.mjs [--png <folder>]   (PNG per slide, optional)
 import fs from "node:fs";
@@ -68,7 +68,7 @@ const b = await chromium.launch({ channel: "chrome" });
 const p = await b.newPage({ viewport: { width: 1920, height: 1080 } });
 // ?static keeps every slide on the page (without it the file opens in presenting mode).
 await p.goto(pathToFileURL(path.join(root, "docs/deck/deck.html")).href + "?static", { waitUntil: "networkidle" });
-// Slide 4 shows the stage video once docs/deck/stage-demo.mp4 exists; wait for it so the PDF shows its poster.
+// Slide 5 shows the stage video once docs/deck/stage-demo.mp4 exists; wait for it so the PDF shows its poster.
 if (fs.existsSync(path.join(root, "docs/deck/stage-demo.mp4"))) {
   // the PDF shows the poster: the first frame of the video (POSTER_AT seconds picks another; needs ffmpeg)
   const poster = path.join(root, "docs/deck/stage-demo-poster.jpg");
@@ -78,8 +78,8 @@ if (fs.existsSync(path.join(root, "docs/deck/stage-demo.mp4"))) {
     await p.reload({ waitUntil: "networkidle" });
   }
   await p.waitForSelector("#demo.has-video", { timeout: 15000 });
-  console.log("slide 4: stage video found");
-} else console.log("slide 4: no stage video file (docs/deck/stage-demo.mp4); the slide shows the poster if there is one");
+  console.log("slide 5: stage video found");
+} else console.log("slide 5: no stage video file (docs/deck/stage-demo.mp4); the slide shows the poster if there is one");
 await p.evaluate(() => document.fonts.ready);
 const fonts = await p.evaluate(() => document.fonts.check('700 72px "IBM Plex Sans Arabic"'));
 if (!fonts) throw new Error("IBM Plex Sans Arabic did not load.");

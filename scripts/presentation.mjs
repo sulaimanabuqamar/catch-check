@@ -1,4 +1,4 @@
-// Puts the pitch deck on the site at /presentation: copies docs/deck, with a lighter copy of the slide 4 video, to public/presentation.
+// Puts the pitch deck on the site at /presentation: copies docs/deck, with a lighter copy of the slide 5 video, to public/presentation.
 // Run it after every change to the deck, before a deploy: node scripts/presentation.mjs
 import fs from "node:fs";
 const FROM = "docs/deck/", TO = "public/presentation/";

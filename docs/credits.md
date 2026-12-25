@@ -24,8 +24,11 @@ The Arabic screen was recorded after a typed 40 cm hamour check on a separate te
 
 Made by the team from licensed pictures; none is a photo of a catch.
 
-- Slide 9 (a photo waiting for signal): the faskar from [Acanthopagrus bifasciatus Pakistan 1.jpg](https://commons.wikimedia.org/wiki/File:Acanthopagrus_bifasciatus_Pakistan_1.jpg) by Muhammad Moazzam Khan, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), cut out and laid on [Wood planks](https://polyhaven.com/a/wood_planks) by Amal Kumar via Poly Haven (CC0).
 - Slide 13 (how it measures): the hamour from [Epinephelus coioides Thailand.jpg](https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_Thailand.jpg) by Sahat Ratmuangkhwang, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0), cut out and laid on the same planks, with a ruler drawn by the team.
+
+## Photo on the deck's slide 2
+
+- A live hamour: [Epinephelus coioides 129018144.jpg](https://commons.wikimedia.org/wiki/File:Epinephelus_coioides_129018144.jpg) by Bruce Deagle, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), cropped.
 
 ## Earlier files
 
