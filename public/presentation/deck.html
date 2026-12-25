@@ -109,7 +109,9 @@
   /* slide 10: the code */
   .end h1 { font-size: 118px; line-height: 1.04; }
   .addr { margin-top: 64px; font-size: 50px; font-weight: 600; white-space: nowrap; }
-  .by { margin-top: 20px; font-size: 34px; color: #d9e7e5; }
+  .light .by, .light .code .hint { color: var(--ink-soft); }
+  .by { margin-top: 20px; font-size: 34px; }
+  .dark .by { color: #d9e7e5; }
   /* question slides: a number and what it is */
   .facts { flex: 0 0 auto; border-collapse: collapse; }
   .facts td { padding: 26px 0; font-size: 30px; line-height: 1.35; vertical-align: baseline; max-width: 560px; border-top: 2px solid var(--line); }
@@ -118,6 +120,27 @@
   .facts tr:first-child td { border-top: 0; }
   .facts .big { font-size: 52px; font-weight: 700; color: var(--sea); white-space: nowrap; padding-inline-end: 44px; }
   .dark .facts .big { color: #fff; }
+
+  .miss { margin-top: 14px; font-size: 36px; line-height: 1.35; }
+  .big6 { font-size: 170px; }
+  .big6.second { margin-top: 36px; font-size: 104px; }
+  /* slide 7: four screens, one per new feature */
+  .four, .money { flex-direction: column; gap: 0; padding: 74px 128px 70px; }
+  .four h1, .money h1 { max-width: none; align-self: flex-start; }
+  .feats { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; width: 100%; margin-top: 40px; }
+  .feat { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .feat .phone, .feat .phone.own { width: 296px; }
+  .feat .scr { height: 648px; }
+  .fname { margin-top: 20px; font-size: 34px; line-height: 1.2; font-weight: 700; white-space: nowrap; }
+  .fsub { margin-top: 6px; font-size: 25px; line-height: 1.3; color: var(--ink-soft); white-space: nowrap; }
+  .four .source { bottom: 26px; }
+  /* slide 9: every plan and what is left for us */
+  .money { justify-content: center; }
+  .plansheet { width: 100%; border-collapse: collapse; margin-top: 56px; }
+  .plansheet th { font-size: 30px; font-weight: 500; color: var(--ink-soft); text-align: start; padding-bottom: 20px; }
+  .plansheet td { font-size: 52px; font-weight: 600; padding: 24px 0; border-top: 2px solid var(--line); white-space: nowrap; }
+  .plansheet small { font-size: 28px; font-weight: 400; color: var(--ink-soft); }
+  .plansheet .keep { font-size: 68px; font-weight: 700; color: var(--keep); }
 
   /* text-only slides */
   .solo .text { flex: 0 1 1560px; max-width: 1560px; }
@@ -209,9 +232,9 @@
   <div class="text">
     <h1>The iPhone app measures the&nbsp;fish</h1>
     <p class="big6"><span data-n="fresh">0.2 cm</span></p>
-    <div class="lines">
-      <p>average miss on <span data-n="freshFish">5</span>&nbsp;fresh&nbsp;fish from a&nbsp;store</p>
-    </div>
+    <p class="miss">average miss on <span data-n="freshFish">5</span>&nbsp;fresh&nbsp;fish from a&nbsp;store</p>
+    <p class="big6 second"><span data-n="miss">0.4 cm</span></p>
+    <p class="miss">average miss on <span data-n="photos">44</span>&nbsp;photos of toy&nbsp;fish</p>
   </div>
   <div class="phones">
     <div><div class="phone own"><div class="scr"><img src="ios-safi.jpg" alt="The iPhone app: a Safi with a dot on its nose and its tail tip, 27 cm"></div></div><div class="cap">A Safi, on an iPhone 18 Pro</div></div>
@@ -231,40 +254,47 @@
   </div>
 </section>
 
-<!-- 7. New since 19 December. In git: whole catch 22 Dec 17:59 (e0aa2ce), page for fishing companies 22 Dec 21:48 (eeae986),
-     map 22 Dec 22:34 (a7baaff); iPhone app 23 Dec 20:11 (58e0719 in catch-check-ios). -->
-<section class="slide light">
+<!-- 7. New since 19 December, one screen each. In git: whole catch 22 Dec 17:59 (e0aa2ce), page for fishing companies 22 Dec 21:48
+     (eeae986), map 22 Dec 22:34 (a7baaff); iPhone app 23 Dec 20:11 (58e0719 in catch-check-ios). -->
+<section class="slide light four">
   <div class="mark">Catch Check</div>
-  <div class="text">
-    <h1>New since 19&nbsp;December</h1>
-    <div class="lines">
-      <p>The iPhone app, with the depth&nbsp;sensor</p>
-      <p>A whole catch in one&nbsp;photo</p>
-      <p>A map of where young fish are&nbsp;caught</p>
-      <p>A page for fishing&nbsp;companies</p>
-    </div>
+  <h1>New since 19&nbsp;December</h1>
+  <div class="feats">
+    <div class="feat"><div class="phone own"><div class="scr"><img src="ios-measure.jpg" alt="The iPhone app: a fish measured by the iPhone, 30.5 cm"></div></div><p class="fname">The iPhone app</p><p class="fsub">Measures with the depth&nbsp;sensor</p></div>
+    <div class="feat"><div class="phone"><div class="scr"><img src="en-batch.jpg" alt="Five fish found in one photo, with the ones to check marked"></div></div><p class="fname">Several fish, one photo</p><p class="fsub">Marks the ones to&nbsp;check</p></div>
+    <div class="feat"><div class="phone"><div class="scr"><img src="en-map.jpg" alt="Home, with the catch map: circles off the Al Dhafra coast"></div></div><p class="fname">The catch map</p><p class="fsub">Red where young fish are&nbsp;caught</p></div>
+    <div class="feat"><div class="phone"><div class="scr"><img src="en-fleet.jpg" alt="The owner's page: catch by boat and day, 6 flagged undersized"></div></div><p class="fname">A page for boat owners</p><p class="fsub">What each boat&nbsp;caught</p></div>
   </div>
-  <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-map.jpg" alt="Home: the switch for a whole catch, and the catch map with two 5 km circles off the Al Dhafra coast, team test data"></div></div><div class="cap">The map on Home (team test data)</div></div>
-  </div>
+  <p class="source">Screens show a toy fish, a test photo and team test data.</p>
 </section>
 
-<!-- 8. Who pays (src/lib/plans.ts) -->
+<!-- 8. No signal: the saved photo, 23 Dec 03:16 (1afb41a) -->
 <section class="slide dark">
   <div class="mark">Catch Check</div>
   <div class="text">
-    <h1>Anglers and fishing companies&nbsp;pay</h1>
-    <table class="facts pay"><tr><td class="big">AED 4.99</td><td>a month for each angler</td></tr><tr><td class="big">AED 49.99</td><td>a month for each boat. The owner sees every boat's&nbsp;catch.</td></tr></table>
+    <h1>Works with no&nbsp;signal</h1>
+    <div class="lines">
+      <p>The photo waits and is checked once you're&nbsp;back.</p>
+      <p>Type the length for an answer&nbsp;offline.</p>
+    </div>
   </div>
   <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-fleet.jpg" alt="Fleet page: catch by boat and day"></div></div><div class="cap">The owner's page (team test data)</div></div>
+    <div><div class="phone"><div class="scr"><img src="en-queued.jpg" alt="No signal. Your photo is saved."></div></div><div class="cap">A photo waiting for signal</div></div>
   </div>
-  <p class="source">Payments run in Stripe test mode.</p>
 </section>
 
-<!-- 9. Next. The space on the right is kept for one photo from the fish market. To add it: save it as fish-market.jpg here
+<!-- 9. Who pays, and what is left for us (src/lib/plans.ts): price less photos x AED 0.0543, the average AI cost of one photo:
+     4.99 - 36 x 0.0543 = 3.04; 19.99 - 147 x 0.0543 = 12.01; 49.99 - 368 x 0.0543 = 30.01. Before card and hosting fees. -->
+<section class="slide light money">
+  <div class="mark">Catch Check</div>
+  <h1>Anglers and fishing companies&nbsp;pay</h1>
+  <table class="plansheet"><tr><th>Plan</th><th>Price a month</th><th>Photos a month</th><th>We keep</th></tr><tr><td>Free</td><td>AED 0</td><td>10</td><td class="keep">&nbsp;</td></tr><tr><td>Angler</td><td>AED 4.99</td><td>36</td><td class="keep">AED 3</td></tr><tr><td>Fisherman</td><td>AED 19.99</td><td>147</td><td class="keep">AED 12</td></tr><tr><td>Boat<small> for each boat</small></td><td>AED 49.99</td><td>368</td><td class="keep">AED 30</td></tr></table>
+  <p class="source">We keep: what's left after the AI when every photo is used, before card and hosting fees. Payments run in Stripe test mode.</p>
+</section>
+
+<!-- 10. Next. The space on the right is kept for one photo from the fish market. To add it: save it as fish-market.jpg here
      (upright, at least 520 x 740) and take the two comment marks off the figure below. Without it the slide stays as it is. -->
-<section class="slide light solo">
+<section class="slide dark solo">
   <div class="mark">Catch Check</div>
   <div class="text">
     <h1>Next: Al&nbsp;Dhafra's fishing&nbsp;groups</h1>
@@ -278,8 +308,8 @@
   -->
 </section>
 
-<!-- 10. The code. The last slide of the pitch: it stays until someone presses. -->
-<section class="slide dark">
+<!-- 11. The code. The last slide of the pitch: it stays until someone presses. -->
+<section class="slide light">
   <div class="mark">Tatweer Hackathon Edition 2</div>
   <div class="text end">
     <h1>Know before you&nbsp;keep</h1>
@@ -292,8 +322,8 @@
   </div>
 </section>
 
-<!-- 11 onwards: for questions only, same arrow keys -->
-<section class="slide light">
+<!-- 12 onwards: for questions only, same arrow keys -->
+<section class="slide dark">
   <div class="mark">For questions</div>
   <div class="text">
     <h1>How it&nbsp;measures</h1>
@@ -354,33 +384,6 @@
   </div>
 </section>
 
-<section class="slide dark">
-  <div class="mark">For questions</div>
-  <div class="text">
-    <h1>Works with no&nbsp;signal</h1>
-    <div class="lines">
-      <p>The photo waits and is checked once you're&nbsp;back.</p>
-      <p>Type the length for an answer&nbsp;offline.</p>
-    </div>
-  </div>
-  <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-queued.jpg" alt="No signal. Your photo is saved."></div></div><div class="cap">A photo waiting for signal</div></div>
-  </div>
-</section>
-
-<section class="slide light">
-  <div class="mark">For questions</div>
-  <div class="text">
-    <h1>All the&nbsp;plans</h1>
-    <table class="facts pay plans"><tr><td class="big">Free</td><td>10 photos a month</td></tr><tr><td class="big">AED 4.99</td><td>Angler: 36 photos a month</td></tr><tr><td class="big">AED 19.99</td><td>Fisherman: 147 photos a month</td></tr><tr><td class="big">AED 49.99</td><td>Boat: 368 photos a month for each&nbsp;boat</td></tr></table>
-    <div class="lines"><p>Typing a length is always&nbsp;free.</p></div>
-  </div>
-  <div class="phones">
-    <div><div class="phone"><div class="scr"><img src="en-plans.jpg" alt="Plans screen: Free, Angler, Fisherman, Boat"></div></div><div class="cap">The plans in the app</div></div>
-  </div>
-  <p class="source">Payments run in Stripe test mode.</p>
-</section>
-
 <script>
 // Slide 5's numbers come from numbers.js, slide 6's testers from proof.js (written by scripts/deck.mjs from the anonymised
 // tester file), so both show when presenting from this folder too, not only in the PDF.
@@ -395,7 +398,7 @@ if (navigator.serviceWorker?.controller) v.src = "https://catch-check.vercel.app
 const hasVideo = () => document.getElementById("demo").classList.add("has-video");
 v.addEventListener("loadedmetadata", hasVideo);
 if (v.readyState >= 1) hasVideo();
-// Slide 10 is the end of the pitch and stays up until someone presses; 11 onwards are for questions.
+// Slide 11 is the end of the pitch and stays up until someone presses; 12 onwards are for questions.
 // Presenting: open this file in Chrome. Right arrow / space / click = next, left arrow = back, F = full screen.
 // Slide 4 plays the video with its sound as soon as it comes up and moves to slide 5 when the video ends.
 // The PDF build opens it with ?static, which keeps every slide on the page.
